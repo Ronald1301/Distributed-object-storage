@@ -1,0 +1,31 @@
+{
+  "get": {
+    "client_error": {
+      "is_ray_actor_error": true,
+      "type": "ActorDiedError"
+    },
+    "effect_observed_before_kill": true,
+    "get_read_observation": {
+      "found": true,
+      "sha256": "1167c7a393d3abc160ce96dfb3d4b8da827517bb3dadefd28a567d59b367b237",
+      "size": 33
+    },
+    "injection_point": "después del efecto local y antes de devolver la respuesta",
+    "operation": "GET",
+    "put_blob_persisted_after_kill": null,
+    "seconds_until_kill": 0.089
+  },
+  "put": {
+    "client_error": {
+      "is_ray_actor_error": true,
+      "type": "ActorDiedError"
+    },
+    "effect_observed_before_kill": true,
+    "get_read_observation": null,
+    "injection_point": "después del efecto local y antes de devolver la respuesta",
+    "operation": "PUT",
+    "put_blob_persisted_after_kill": true,
+    "seconds_until_kill": 0.083
+  },
+  "ray_version": "2.60.0"
+}

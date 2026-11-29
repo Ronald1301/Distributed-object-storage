@@ -1,0 +1,10 @@
+{
+  "ray_version": "2.60.0",
+  "ready_result": [
+    "fast-result"
+  ],
+  "slow_finished_immediately_after_wait": false,
+  "slow_finished_later": true,
+  "slow_task_result": "slow-result",
+  "unready_count_after_wait": 1
+}

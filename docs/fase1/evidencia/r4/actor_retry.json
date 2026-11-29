@@ -1,0 +1,13 @@
+{
+  "client_error": null,
+  "client_result": "16310a0f0a45af5c58452b4d43f5ca69d514e65501000000",
+  "max_restarts": 1,
+  "max_task_retries": 1,
+  "ray_version": "2.60.0",
+  "retry_reused_task_id": true,
+  "task_id_first_execution": "16310a0f0a45af5c58452b4d43f5ca69d514e65501000000",
+  "task_ids_seen_in_effect_log": [
+    "16310a0f0a45af5c58452b4d43f5ca69d514e65501000000",
+    "16310a0f0a45af5c58452b4d43f5ca69d514e65501000000"
+  ]
+}
