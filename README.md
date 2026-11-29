@@ -17,6 +17,66 @@ Cliente ──HTTP──▶ Gateway :8080 ──▶ storage1 / storage2 / storag
                      └──▶ PostgreSQL (metadatos: objetos, versiones, réplicas, nodos)
 ```
 
+## Empezar desde cero: qué versión ejecutar
+
+Este repositorio tiene dos líneas de trabajo con objetivos distintos:
+
+| Versión | Para qué sirve | Qué puedes abrir |
+|---|---|---|
+| `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
+| `ray-prototype` | Prototipo académico de actores Ray y experimentos de fallos. R6 (`ray_proto/driver.py`) todavía está pendiente; no es el servicio completo de la tabla anterior. | Los informes HTML de los experimentos en `docs/fase1/evidencia/r4/`. No tiene una interfaz `/ui`. |
+
+### Levantar el sistema nativo y ver la interfaz
+
+Necesitas Git, Docker con Docker Compose v2 y un navegador. Clona la rama nativa:
+
+```bash
+git clone --branch native-v1 https://github.com/Ronald1301/Distributed-object-storage.git
+cd Distributed-object-storage
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Cuando los contenedores aparezcan como `healthy`, abre **<http://localhost:8080/ui>**. La interfaz muestra nodos, réplicas y eventos mientras usas el almacén. Prueba una operación desde otra terminal:
+
+```bash
+python scripts/p16.py status
+python scripts/p16.py seed 3
+```
+
+Para detener el servicio y conservar sus datos:
+
+```bash
+docker compose down
+```
+
+Para detenerlo y borrar los volúmenes con los datos:
+
+```bash
+docker compose down -v
+```
+
+### Abrir y repetir los experimentos Ray
+
+Los informes ya guardados se pueden consultar sin instalar Ray: abre `docs/fase1/experimentos.md` y sigue los enlaces “informe visual”. Para generar HTML de nuevo a partir de los JSON existentes, clona `ray-prototype` y ejecuta desde la raíz:
+
+```bash
+git clone --branch ray-prototype https://github.com/Ronald1301/Distributed-object-storage.git ray-project
+cd ray-project
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\python.exe -m pip install "ray==2.60.0"
+.\.venv\Scripts\python.exe -m ray_proto.experiments.render_reports
+# Linux:
+# .venv/bin/python -m pip install "ray==2.60.0"
+# .venv/bin/python -m ray_proto.experiments.render_reports
+```
+
+Los resultados visuales y su salida JSON quedan en `docs/fase1/evidencia/r4/`. Abre en el navegador los archivos `actor_failure.html`, `ray_wait.html`, `actor_retry.html`, `latency.html` y `concurrent_put.html`. Cada informe es un HTML autocontenido; el bloque “Salida JSON completa” conserva los valores de la evidencia original. Para ejecutar de nuevo un escenario, consulta el comando exacto y sus límites en [`docs/fase1/experimentos.md`](docs/fase1/experimentos.md).
+
+Los escenarios se ejecutaron en Windows con Python 3.14.10 y Ray 2.60.0. En Linux, crea el entorno virtual como arriba y usa `.venv/bin/python`; el comportamiento debe verificarse en el entorno donde se vaya a presentar. Los experimentos usan Ray local en una sola máquina y no levantan el servicio HTTP ni sus componentes de Docker Compose.
+
+---
 ## Contrato que ofrece el sistema
 
 | | |

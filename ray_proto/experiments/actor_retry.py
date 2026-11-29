@@ -1,4 +1,5 @@
 """Observa el resultado y task ID al reintentar una tarea de actor (issue #33)."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import ray
 
-from ray_proto.experimentos.common import (
+from ray_proto.experiments.common import (
     emit,
     init_ray,
     shutdown_ray,
@@ -59,16 +60,20 @@ def main() -> None:
             except ray.exceptions.RayError as exc:
                 client_error = type(exc).__name__
             task_ids = trace.read_text(encoding="utf-8").splitlines()
-            emit({
-                "ray_version": ray.__version__,
-                "max_restarts": 1,
-                "max_task_retries": 1,
-                "task_id_first_execution": task_id_first,
-                "task_ids_seen_in_effect_log": task_ids,
-                "retry_reused_task_id": len(task_ids) > 1 and len(set(task_ids)) == 1,
-                "client_result": client_result,
-                "client_error": client_error,
-            }, args.output)
+            emit(
+                {
+                    "ray_version": ray.__version__,
+                    "max_restarts": 1,
+                    "max_task_retries": 1,
+                    "task_id_first_execution": task_id_first,
+                    "task_ids_seen_in_effect_log": task_ids,
+                    "retry_reused_task_id": len(task_ids) > 1
+                    and len(set(task_ids)) == 1,
+                    "client_result": client_result,
+                    "client_error": client_error,
+                },
+                args.output,
+            )
     finally:
         shutdown_ray(started)
 

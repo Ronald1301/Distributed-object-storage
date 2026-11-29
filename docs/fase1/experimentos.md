@@ -26,15 +26,21 @@ Referencias de vocabulario: [Lab 0: notas del profesor](../../Clases/Lab0/Lab0%2
 Desde la raíz del repo, con Ray ya instalado en `.venv`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.actor_failure --output docs/fase1/evidencia/r4/actor_failure.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.ray_wait --output docs/fase1/evidencia/r4/ray_wait.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.actor_retry --output docs/fase1/evidencia/r4/actor_retry.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.latency --delay 1.5 --output docs/fase1/evidencia/r4/latency.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.concurrent_put --output docs/fase1/evidencia/r4/concurrent_put.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.actor_failure --output docs/fase1/evidencia/r4/actor_failure.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.ray_wait --output docs/fase1/evidencia/r4/ray_wait.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.actor_retry --output docs/fase1/evidencia/r4/actor_retry.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.latency --delay 1.5 --output docs/fase1/evidencia/r4/latency.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.concurrent_put --output docs/fase1/evidencia/r4/concurrent_put.json
 ```
 
 En Linux, sustituye el ejecutable por `.venv/bin/python`. Cada archivo JSON enlazado abajo
-es la salida guardada por una ejecución real en el entorno indicado arriba.
+es la salida guardada por una ejecución real en el entorno indicado arriba. Cada guion crea además un informe HTML autocontenido junto al JSON. Para generar de nuevo los informes usando las evidencias guardadas, sin repetir los experimentos:
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.render_reports
+```
+
+En Linux: `.venv/bin/python -m ray_proto.experiments.render_reports`.
 
 ## Escenarios y resultados observados
 
@@ -56,7 +62,7 @@ leído (33 bytes, SHA-256
 `1167c7a393d3abc160ce96dfb3d4b8da827517bb3dadefd28a567d59b367b237`), pero el cliente no
 recibió los bytes. Es un **resultado ambiguo** para el llamante aunque el efecto ya ocurrió.
 
-**Evidencia:** [salida PUT/GET](evidencia/r4/actor_failure.json) · [guion](../../ray_proto/experimentos/actor_failure.py).
+**Evidencia:** [salida PUT/GET](evidencia/r4/actor_failure.json) · [informe visual](evidencia/r4/actor_failure.html) · [guion](../../ray_proto/experiments/actor_failure.py).
 
 ### 2. `ray.wait`: tarea todavía no lista
 
@@ -71,7 +77,7 @@ marca de fin y se espera el resultado de la tarea lenta.
 de la tarea lenta todavía no existía al volver de `ray.wait`; más tarde apareció y
 `ray.get` devolvió `slow-result`. En esta ejecución, la tarea no lista **siguió ejecutándose**.
 
-**Evidencia:** [salida de `ray.wait`](evidencia/r4/ray_wait.json) · [guion](../../ray_proto/experimentos/ray_wait.py).
+**Evidencia:** [salida de `ray.wait`](evidencia/r4/ray_wait.json) · [informe visual](evidencia/r4/ray_wait.html) · [guion](../../ray_proto/experiments/ray_wait.py).
 
 ### 3. Reintento de una tarea de actor y su ID
 
@@ -88,7 +94,7 @@ escribieron el mismo ID
 y no recibió error. El efecto instrumentado aparece dos veces, así que compartir ID de tarea
 no evita por sí mismo duplicar efectos: hace falta idempotencia de aplicación.
 
-**Evidencia:** [salida del reintento](evidencia/r4/actor_retry.json) · [guion](../../ray_proto/experimentos/actor_retry.py).
+**Evidencia:** [salida del reintento](evidencia/r4/actor_retry.json) · [informe visual](evidencia/r4/actor_retry.html) · [guion](../../ray_proto/experiments/actor_retry.py).
 
 ### 4. Latencia artificial en un nodo
 
@@ -102,7 +108,7 @@ lento duerme 1,5 s antes de ejecutar cada PUT; el rápido no añade retraso.
 el mismo checksum correcto y 19 bytes. El ensayo inyecta latencia de aplicación en el actor;
 no simula latencia de red.
 
-**Evidencia:** [salida de latencia](evidencia/r4/latency.json) · [guion](../../ray_proto/experimentos/latency.py).
+**Evidencia:** [salida de latencia](evidencia/r4/latency.json) · [informe visual](evidencia/r4/latency.html) · [guion](../../ray_proto/experiments/latency.py).
 
 ### 5. Dos PUT concurrentes sobre la misma clave
 
@@ -119,7 +125,7 @@ versión activa fue A y su checksum coincidió con el blob leído. Es el orden d
 no una garantía de que A gane siempre. Se observaron dos commits serializados en el actor; no
 se probó el driver completo, la política de conflictos condicionales ni un cliente HTTP.
 
-**Evidencia:** [salida de PUT concurrentes](evidencia/r4/concurrent_put.json) · [guion](../../ray_proto/experimentos/concurrent_put.py).
+**Evidencia:** [salida de PUT concurrentes](evidencia/r4/concurrent_put.json) · [informe visual](evidencia/r4/concurrent_put.html) · [guion](../../ray_proto/experiments/concurrent_put.py).
 
 ## Límites de la evidencia
 
