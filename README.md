@@ -97,7 +97,7 @@ Este repositorio tiene dos líneas de trabajo con objetivos distintos:
 | Versión | Para qué sirve | Qué puedes abrir |
 |---|---|---|
 | `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
-| `ray-prototype` | Prototipo académico de actores Ray. R6 (#32) espera aprobación en PR #58; EX6 (#46) y los experimentos del driver están listos en PR apilado #59, cuya base es #58 hasta que Agustín lo fusione. No es el servicio HTTP/Docker de la versión nativa. | Los informes R4 en `docs/fase1/evidencia/r4/` y R6/EX6 en `docs/fase1/evidencia/r6/`. Los flujos adaptados están en [`escenarios/ray/README.md`](escenarios/ray/README.md). No tiene interfaz `/ui`. |
+| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. No es el servicio HTTP/Docker de la versión nativa. | Los informes de los experimentos de actores en `docs/fase1/evidencia/r4/` y los del driver en `docs/fase1/evidencia/r6/`. Los flujos adaptados están en [`escenarios/ray/README.md`](escenarios/ray/README.md). No tiene interfaz `/ui`. |
 
 ### Levantar el sistema nativo y ver la interfaz
 
@@ -149,7 +149,7 @@ Los resultados visuales y su salida JSON quedan en `docs/fase1/evidencia/r4/`. A
 
 Los escenarios se ejecutaron en Windows con Python 3.14.10 y Ray 2.60.0. En Linux, crea el entorno virtual como arriba y usa `.venv/bin/python`; el comportamiento debe verificarse en el entorno donde se vaya a presentar. Los experimentos usan Ray local en una sola máquina y no levantan el servicio HTTP ni sus componentes de Docker Compose.
 
-### Probar las operaciones del driver Ray (R6/EX6)
+### Probar las operaciones del driver Ray
 
 Estos guiones llaman a `RayObjectDriver` para probar el ciclo PUT/GET/LIST/DELETE, la
 lectura tras caída/corrupción, PUT parcial y ambiguo, latencia, concurrencia y el rechazo de

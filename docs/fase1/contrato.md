@@ -5,9 +5,9 @@ el sistema. Es el contrato de la versión de la Fase 1 y la referencia para la v
 nativa final; los códigos HTTP de `native-v1` se dan como equivalencia. Cuando una cifra
 es un parámetro, se indica su valor por defecto.
 
-Contrastado el 29-nov-2026 con la versión final de la capa de operaciones de la Fase 1
-(issues #32 y #46) y con sus experimentos (`experimentos.md`). Donde la implementación
-todavía no cumple algo, se dice en el propio punto.
+Contrastado con la versión final de la capa de operaciones de la Fase 1 y con sus
+experimentos (`experimentos.md`). Donde la implementación todavía no cumple algo, se dice
+en el propio punto.
 
 ## 1. Modelo
 
@@ -241,8 +241,7 @@ tolerancia a la caída de una máquina):
 | Nodo lento | `latency` | El PUT espera a la copia lenta |
 | Máquinas distintas | `placement` | Con todos los nodos en la misma máquina, el PUT se rechaza |
 
-Las salidas están en `evidencia/r6/`, que llega con el PR #59 (el 29-nov-2026 todavía no
-estaba integrado en la rama de la versión de la Fase 1).
+Las salidas están en `evidencia/r6/`.
 
 ## 8. Resumen para el cliente
 

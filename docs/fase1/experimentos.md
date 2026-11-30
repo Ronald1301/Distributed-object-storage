@@ -1,11 +1,11 @@
-# Experimentos de la versión Ray (R4, issue #33)
+# Experimentos de la versión Ray
 
 **Fecha:** 29-nov-2026 · **Entorno:** Windows, Python 3.14.10, Ray 2.60.0, clúster
 local de una sola máquina. Cada ejecución usa directorios temporales en el workspace.
 
 Los cinco primeros experimentos se ejecutaron antes de integrar el driver; ensayan las
 interfaces reales de `StorageNode` y `MetadataService`, no un flujo end-to-end. La sección
-R6/EX6, añadida en la rama de trabajo posterior, ejercita además el driver y registra sus
+de operaciones del driver, añadida después, ejercita además el driver y registra sus
 límites. Ninguna prueba local demuestra aislamiento entre máquinas físicas.
 
 ## Vocabulario y alcance
@@ -141,9 +141,9 @@ se probó el driver completo, la política de conflictos condicionales ni un cli
 - Los resultados cubren Ray 2.60.0/Python 3.14.10 en Windows y no se generalizan a otras
   versiones o sistemas operativos.
 
-## Operaciones del driver Ray (R6 #32 y EX6 #46)
+## Operaciones del driver Ray
 
-Estos escenarios usan `ray_proto/driver.py` y las interfaces de los actores R2/R3. Ejecuta
+Estos escenarios usan `ray_proto/driver.py` y las interfaces de los actores `StorageNode` y `MetadataService`. Ejecuta
 cada comando desde la raíz del repositorio; las salidas JSON y los informes HTML se guardan
 en `docs/fase1/evidencia/r6/`.
 
