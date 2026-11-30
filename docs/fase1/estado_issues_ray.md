@@ -39,6 +39,8 @@ locales. Un issue sólo se considera integrado cuando el PR correspondiente se f
 | [#38 — mapa del middleware nativo](https://github.com/Ronald1301/Distributed-object-storage/issues/38) | Pendiente; no es la extensión Ray #48, ya cerrada. | Agustín continúa el mapa nativo. |
 | [#46 — EX6, extensión de R6](https://github.com/Ronald1301/Distributed-object-storage/issues/46) | Implementada localmente en `feat/46-ray-quorum`: `ray.wait`/`ray.get`, ACK exitosos, retry con el mismo `request_id`, commit idempotente, placement estricto, tests y evidencia reproducible. | Crear PR apilado sobre #58 y esperar review/merge. La prueba local demuestra rechazo de actores co-ubicados; no demuestra separación física positiva. |
 
+**Actualización de PR:** [#59](https://github.com/Ronald1301/Distributed-object-storage/pull/59) está abierto contra `feat/32-ray-driver`, con Agustín solicitado como revisor. Tras integrar #58, cambiar su base a `ray-prototype`.
+
 Siguen abiertos también los issues originales #3, #4, #5, #7, #8 y #9–#25, salvo los
 marcados arriba como cerrados. Ver sus responsables y requisitos directamente en GitHub.
 
