@@ -32,7 +32,9 @@ class StorageNodeTests(unittest.TestCase):
         if os.name == "nt":
             # The native BlobStore fsyncs directories on Linux; Windows cannot
             # open a directory with os.open, so exercise that code path elsewhere.
-            self.directory_fsync_patcher = patch.object(storage_actor._blob_store, "_fsync_dir")
+            self.directory_fsync_patcher = patch.object(
+                storage_actor._blob_store, "_fsync_dir"
+            )
             self.directory_fsync_patcher.start()
         self.node = _StorageNode(self.root)
 
@@ -52,7 +54,9 @@ class StorageNodeTests(unittest.TestCase):
             {"blob_id": self.BLOB_ID, "sha256": expected, "size": len(data)},
         )
         self.assertEqual(self.node.get(self.BLOB_ID), data)
-        metadata = json.loads((self.root / "blobs" / f"{self.BLOB_ID}.meta.json").read_text())
+        metadata = json.loads(
+            (self.root / "blobs" / f"{self.BLOB_ID}.meta.json").read_text()
+        )
         self.assertEqual(metadata["sha256"], expected)
         self.assertEqual(metadata["object_id"], "object-1")
         self.assertEqual(metadata["size"], len(data))
@@ -133,7 +137,14 @@ class StorageNodeRayRestartTests(unittest.TestCase):
 
         namespace = f"storage-tests-{uuid.uuid4().hex}"
         name = f"storage-{uuid.uuid4().hex}"
-        actor = create_named_storage_node(root, name=name, namespace=namespace)
+        ray_node_id = self.ray.nodes()[0]["NodeID"]
+        actor = create_named_storage_node(
+            root,
+            name=name,
+            namespace=namespace,
+            ray_node_id=ray_node_id,
+        )
+        self.assertEqual(self.ray.get(actor.ray_node_id.remote()), ray_node_id)
 
         def kill_detached_actor() -> None:
             try:
@@ -173,9 +184,13 @@ class StorageNodeRayRestartTests(unittest.TestCase):
                 time.sleep(0.2)
 
         self.assertIsNotNone(pid_after, "el actor no volvió a aceptar llamadas")
-        self.assertNotEqual(pid_before, pid_after, "Ray no reinició el proceso del actor")
+        self.assertNotEqual(
+            pid_before, pid_after, "Ray no reinició el proceso del actor"
+        )
         self.assertEqual(
             self.ray.get(restarted_actor.get.remote(self.BLOB_ID), timeout=30), data
         )
+
+
 if __name__ == "__main__":
     unittest.main()

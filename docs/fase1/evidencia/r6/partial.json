@@ -1,0 +1,15 @@
+{
+  "active_object": null,
+  "alive_ray_nodes": 1,
+  "error": "PUT exp-partial did not reach W=2; failures={'node-c': 'RayTaskError(RuntimeError): \\x1b[36mray::ExperimentStorageNode.put()\\x1b[39m (pid=29044, ip=127.0.0.1, actor_id=20e84f1bca24e2a1aa7d689f01000000, repr=<driver_operations.ExperimentStorageNode object at 0x0000015048888590>)\\n  File \"python\\\\\\\\ray\\\\\\\\_raylet.pyx\", line 2205, in ray._raylet.execute_task\\n  File \"python\\\\\\\\ray\\\\\\\\_raylet.pyx\", line 2147, in ray._raylet.execute_task.function_executor\\n  File \"D:\\\\Mrs Projects\\\\Distributed-object-storage\\\\.venv\\\\Lib\\\\site-packages\\\\ray\\\\_private\\\\function_manager.py\", line 740, in actor_method_executor\\n    return method(__ray_actor, *args, **kwargs)\\n  File \"D:\\\\Mrs Projects\\\\Distributed-object-storage\\\\.venv\\\\Lib\\\\site-packages\\\\ray\\\\util\\\\tracing\\\\tracing_helper.py\", line 487, in _resume_span\\n    return method(self, *_args, **_kwargs)\\n  File \"D:\\\\Mrs Projects\\\\Distributed-object-storage\\\\ray_proto\\\\experiments\\\\driver_operations.py\", line 57, in put\\n    raise RuntimeError(\"injected replica failure before storage effect\")\\nRuntimeError: injected replica failure before storage effect'}",
+  "experiment_group": "R6/EX6",
+  "inventories_after_cleanup": {
+    "node-a": 0,
+    "node-b": 0,
+    "node-c": 0
+  },
+  "listed_objects": [],
+  "ray_version": "2.60.0",
+  "request_id": "exp-partial",
+  "scenario": "partial-put-does-not-publish"
+}

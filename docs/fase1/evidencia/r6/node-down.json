@@ -1,0 +1,35 @@
+{
+  "active_second_object": true,
+  "alive_ray_nodes": 1,
+  "experiment_group": "R6/EX6",
+  "failed_storage_actor": "node-a",
+  "put_during_failure_reached_quorum": true,
+  "put_retry_history": [
+    {
+      "attempt": 1,
+      "blob_id": "01M8MVA7PQZ869N0J0Z0WV3WB4",
+      "failures": {
+        "node-a": "ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`."
+      },
+      "request_id": "exp-during-failure",
+      "successful_nodes": [
+        "node-b"
+      ]
+    },
+    {
+      "attempt": 2,
+      "blob_id": "01M8MVA7QENN71FHM1KGXC88ZR",
+      "failures": {
+        "node-a": "ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`."
+      },
+      "request_id": "exp-during-failure",
+      "successful_nodes": [
+        "node-b",
+        "node-c"
+      ]
+    }
+  ],
+  "ray_version": "2.60.0",
+  "read_after_failure_succeeded": true,
+  "scenario": "read-and-write-with-one-storage-actor-down"
+}

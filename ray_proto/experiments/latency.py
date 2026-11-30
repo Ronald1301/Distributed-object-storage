@@ -1,4 +1,5 @@
 """Inyecta latencia de aplicación en un StorageNode y compara PUT (issue #33)."""
+
 from __future__ import annotations
 
 import argparse
@@ -8,7 +9,7 @@ from pathlib import Path
 
 import ray
 
-from ray_proto.experimentos.common import (
+from ray_proto.experiments.common import (
     emit,
     init_ray,
     prepare_blob_store_for_windows,
@@ -39,7 +40,9 @@ def measure(actor, blob_id: str, data: bytes, checksum: str) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", help="guarda el resultado JSON aquí")
-    parser.add_argument("--delay", type=float, default=1.5, help="retardo artificial en segundos")
+    parser.add_argument(
+        "--delay", type=float, default=1.5, help="retardo artificial en segundos"
+    )
     args = parser.parse_args()
     started = init_ray()
     try:
@@ -53,12 +56,15 @@ def main() -> None:
             slow_result = measure(slow, "01ARZ3NDEKTSV4RRFFQ69G5FAW", data, checksum)
             ray.kill(fast, no_restart=True)
             ray.kill(slow, no_restart=True)
-            emit({
-                "ray_version": ray.__version__,
-                "injected_delay_s": args.delay,
-                "fast_node_put": fast_result,
-                "slow_node_put": slow_result,
-            }, args.output)
+            emit(
+                {
+                    "ray_version": ray.__version__,
+                    "injected_delay_s": args.delay,
+                    "fast_node_put": fast_result,
+                    "slow_node_put": slow_result,
+                },
+                args.output,
+            )
     finally:
         shutdown_ray(started)
 

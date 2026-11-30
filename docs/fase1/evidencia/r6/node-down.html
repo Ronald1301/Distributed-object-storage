@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Node Down · Experimento R6/EX6</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background: #f3f6fb; color: #172033; }
+    body { margin: 0; }
+    header { padding: 2.5rem max(1.25rem, calc((100% - 1040px) / 2));
+      color: white; background: linear-gradient(120deg, #172554, #2563eb); }
+    header p { margin: .4rem 0 0; color: #dbeafe; }
+    main { max-width: 1040px; margin: 1.5rem auto; padding: 0 1.25rem 3rem; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: .8rem; margin-bottom: 1rem; }
+    .metric, .panel { background: white; border: 1px solid #dce4f0; border-radius: 14px;
+      box-shadow: 0 5px 20px #1725540a; }
+    .metric { padding: 1rem; } .metric span { display: block; color: #526078; font-size: .86rem; }
+    .metric strong { display: block; margin-top: .35rem; overflow-wrap: anywhere; }
+    .panel { padding: 1.1rem 1.25rem; margin-top: 1rem; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); } h2 { margin-top: 0; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .8rem; }
+    .result { padding: 1rem; border-radius: 10px; background: #f4f7fc; overflow-wrap: anywhere; }
+    .result h3 { margin: 0 0 .6rem; color: #1d4ed8; }
+    dl { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: .4rem .8rem; margin: 0; }
+    dt { color: #526078; } dd { margin: 0; font-weight: 600; }
+    pre { max-height: 32rem; overflow: auto; padding: 1rem; border-radius: 10px;
+      color: #e2e8f0; background: #111827; font-size: .86rem; }
+    a { color: #1d4ed8; } footer { margin-top: 1.5rem; color: #526078; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header><h1>Node Down</h1><p>Informe visual autocontenido · Fase 1, experimento R6/EX6</p></header>
+  <main>
+    <section class="metrics" aria-label="Indicadores"><article class="metric"><span>Ray Version</span><strong>2.60.0</strong></article></section>
+    <section class="panel"><h2>Resultados</h2><div class="result-grid"><article class="result"><h3>Scenario</h3><dl><dt>valor</dt><dd>read-and-write-with-one-storage-actor-down</dd></dl></article>
+<article class="result"><h3>Failed Storage Actor</h3><dl><dt>valor</dt><dd>node-a</dd></dl></article>
+<article class="result"><h3>Read After Failure Succeeded</h3><dl><dt>valor</dt><dd>True</dd></dl></article>
+<article class="result"><h3>Put During Failure Reached Quorum</h3><dl><dt>valor</dt><dd>True</dd></dl></article>
+<article class="result"><h3>Put Retry History</h3><dl><dt>valor</dt><dd>[{&quot;attempt&quot;: 1, &quot;blob_id&quot;: &quot;01M8MVA7PQZ869N0J0Z0WV3WB4&quot;, &quot;failures&quot;: {&quot;node-a&quot;: &quot;ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`.&quot;}, &quot;request_id&quot;: &quot;exp-during-failure&quot;, &quot;successful_nodes&quot;: [&quot;node-b&quot;]}, {&quot;attempt&quot;: 2, &quot;blob_id&quot;: &quot;01M8MVA7QENN71FHM1KGXC88ZR&quot;, &quot;failures&quot;: {&quot;node-a&quot;: &quot;ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`.&quot;}, &quot;request_id&quot;: &quot;exp-during-failure&quot;, &quot;successful_nodes&quot;: [&quot;node-b&quot;, &quot;node-c&quot;]}]</dd></dl></article>
+<article class="result"><h3>Active Second Object</h3><dl><dt>valor</dt><dd>True</dd></dl></article>
+<article class="result"><h3>Experiment Group</h3><dl><dt>valor</dt><dd>R6/EX6</dd></dl></article>
+<article class="result"><h3>Ray Version</h3><dl><dt>valor</dt><dd>2.60.0</dd></dl></article>
+<article class="result"><h3>Alive Ray Nodes</h3><dl><dt>valor</dt><dd>1</dd></dl></article></div></section>
+    <section class="panel"><h2>Salida JSON completa</h2><details><summary>Mostrar evidencia sin resumir</summary>
+      <pre><code>{
+  &quot;active_second_object&quot;: true,
+  &quot;alive_ray_nodes&quot;: 1,
+  &quot;experiment_group&quot;: &quot;R6/EX6&quot;,
+  &quot;failed_storage_actor&quot;: &quot;node-a&quot;,
+  &quot;put_during_failure_reached_quorum&quot;: true,
+  &quot;put_retry_history&quot;: [
+    {
+      &quot;attempt&quot;: 1,
+      &quot;blob_id&quot;: &quot;01M8MVA7PQZ869N0J0Z0WV3WB4&quot;,
+      &quot;failures&quot;: {
+        &quot;node-a&quot;: &quot;ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`.&quot;
+      },
+      &quot;request_id&quot;: &quot;exp-during-failure&quot;,
+      &quot;successful_nodes&quot;: [
+        &quot;node-b&quot;
+      ]
+    },
+    {
+      &quot;attempt&quot;: 2,
+      &quot;blob_id&quot;: &quot;01M8MVA7QENN71FHM1KGXC88ZR&quot;,
+      &quot;failures&quot;: {
+        &quot;node-a&quot;: &quot;ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 7015be7a364aa03b1ffb98e901000000\n\tpid: 34448\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`.&quot;
+      },
+      &quot;request_id&quot;: &quot;exp-during-failure&quot;,
+      &quot;successful_nodes&quot;: [
+        &quot;node-b&quot;,
+        &quot;node-c&quot;
+      ]
+    }
+  ],
+  &quot;ray_version&quot;: &quot;2.60.0&quot;,
+  &quot;read_after_failure_succeeded&quot;: true,
+  &quot;scenario&quot;: &quot;read-and-write-with-one-storage-actor-down&quot;
+}</code></pre></details></section>
+    <footer>Generado a partir de la salida JSON guardada. Los datos no se recalculan ni se alteran.</footer>
+  </main>
+</body>
+</html>

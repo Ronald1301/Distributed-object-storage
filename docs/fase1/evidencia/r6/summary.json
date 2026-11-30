@@ -1,0 +1,18 @@
+{
+  "alive_ray_nodes": 1,
+  "completed_scenarios": [
+    "lifecycle",
+    "concurrent",
+    "partial",
+    "ambiguous",
+    "metadata-ambiguous",
+    "placement",
+    "read-failover",
+    "node-down",
+    "corrupt-fallback",
+    "latency"
+  ],
+  "experiment_group": "R6/EX6",
+  "ray_version": "2.60.0",
+  "scenario": "all-driver-operations"
+}

@@ -1,4 +1,5 @@
 """Mata StorageNode durante PUT/GET y mide resultado ambiguo (issue #33)."""
+
 from __future__ import annotations
 
 import argparse
@@ -9,7 +10,7 @@ from pathlib import Path
 
 import ray
 
-from ray_proto.experimentos.common import (
+from ray_proto.experiments.common import (
     emit,
     init_ray,
     prepare_blob_store_for_windows,
@@ -26,9 +27,13 @@ class PausingStorageNode:
         prepare_blob_store_for_windows()
         self.node = _StorageNode(root)
 
-    def put_then_pause(self, blob_id: str, data: bytes, checksum: str, reached: str) -> dict:
+    def put_then_pause(
+        self, blob_id: str, data: bytes, checksum: str, reached: str
+    ) -> dict:
         self.node.put(blob_id, data, checksum)
-        Path(reached).write_text("PUT persistido; respuesta todavía no enviada", encoding="utf-8")
+        Path(reached).write_text(
+            "PUT persistido; respuesta todavía no enviada", encoding="utf-8"
+        )
         while True:
             time.sleep(0.05)
 
@@ -36,7 +41,9 @@ class PausingStorageNode:
         result = self.node.get(blob_id)
         evidence = {
             "found": result is not None,
-            "sha256": hashlib.sha256(result).hexdigest() if result is not None else None,
+            "sha256": hashlib.sha256(result).hexdigest()
+            if result is not None
+            else None,
             "size": len(result) if result is not None else None,
         }
         Path(reached).write_text(json.dumps(evidence), encoding="utf-8")
@@ -63,7 +70,9 @@ def run_case(operation: str, root: Path, case_dir: Path) -> dict:
     if operation == "get":
         prepare_blob_store_for_windows()
         _StorageNode(root).put(blob_id, data, checksum)
-    actor = PausingStorageNode.options(max_restarts=0, max_task_retries=0).remote(str(root))
+    actor = PausingStorageNode.options(max_restarts=0, max_task_retries=0).remote(
+        str(root)
+    )
 
     reached = case_dir / f"{operation}-efecto-observado"
     started_at = time.monotonic()

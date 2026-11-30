@@ -1,0 +1,12 @@
+{
+  "active_version": 1,
+  "alive_ray_nodes": 1,
+  "commit_effect_observed_before_kill": true,
+  "experiment_group": "R6/EX6",
+  "get_checksum_matches": true,
+  "metadata_commit_invocations": 2,
+  "ray_version": "2.60.0",
+  "request_id": "exp-metadata-stable-id",
+  "scenario": "metadata-commit-reply-lost",
+  "visible_objects": 1
+}

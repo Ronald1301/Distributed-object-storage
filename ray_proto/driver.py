@@ -1,14 +1,15 @@
-"""Application driver for Ray-backed object operations (issue #32).
+"""Ray-backed object operations (issues #32 and #46).
 
-The driver keeps the existing StorageNode and MetadataService actor contracts.
-Storage actor placement is logical in this first pass; pinning actors to distinct
-physical Ray nodes is tracked separately in issue #46.
+The driver keeps the StorageNode and MetadataService contracts, waits for a
+write quorum, verifies successful ObjectRefs, and requires RF actors on distinct
+physical Ray nodes by default. Single-node experiments can opt out explicitly.
 """
 
 from __future__ import annotations
 
 import hashlib
 import re
+import time
 import uuid
 from collections import Counter
 from collections.abc import Mapping
@@ -35,13 +36,24 @@ class InsufficientNodes(DriverError):
     """Fewer than the configured number of writable storage members are active."""
 
 
+class NodePlacementError(InsufficientNodes):
+    """Active StorageNodes do not occupy the required distinct Ray nodes."""
+
+
 class WriteQuorumError(DriverError):
     """The driver could not store the requested number of replicas."""
 
-    def __init__(self, request_id: str, required: int, failures: dict[str, str]):
+    def __init__(
+        self,
+        request_id: str,
+        required: int,
+        failures: dict[str, str],
+        attempts: list[dict[str, Any]] | None = None,
+    ):
         self.request_id = request_id
         self.required = required
         self.failures = failures
+        self.attempts = attempts or []
         super().__init__(
             f"PUT {request_id} did not reach W={required}; failures={failures}"
         )
@@ -68,11 +80,10 @@ class RayObjectDriver:
     ``StorageNode`` handles. Call :meth:`register_storage_node` for each actor
     before using it. The metadata actor remains the authority for membership.
 
-    PUT starts all replicas for an attempt before awaiting any result, validates
-    each returned ObjectRef with ``ray.get``, and commits only after W successful
-    writes. A new blob ID is used for every storage attempt; request IDs stay
-    stable across caller retries. Unreferenced blobs from failed/replayed attempts
-    are deleted best-effort.
+    PUT starts replicas in parallel, uses ``ray.wait`` to collect W ready refs,
+    validates each with ``ray.get``, then commits only after W successful writes.
+    A new blob ID is used for each storage attempt; request IDs stay stable across
+    storage and metadata retries. Unreferenced blobs are deleted best-effort.
     """
 
     def __init__(
@@ -83,6 +94,7 @@ class RayObjectDriver:
         replication_factor: int = DEFAULT_RF,
         write_acks: int = DEFAULT_WRITE_ACKS,
         max_write_attempts: int = DEFAULT_MAX_WRITE_ATTEMPTS,
+        require_distinct_nodes: bool = True,
     ) -> None:
         if ray is None:
             raise RuntimeError("Ray is required to use RayObjectDriver")
@@ -97,6 +109,7 @@ class RayObjectDriver:
         self.replication_factor = replication_factor
         self.write_acks = write_acks
         self.max_write_attempts = max_write_attempts
+        self.require_distinct_nodes = require_distinct_nodes
         self._orphan_candidates: set[tuple[str, str]] = set()
 
     @classmethod
@@ -107,6 +120,7 @@ class RayObjectDriver:
         replication_factor: int = DEFAULT_RF,
         write_acks: int = DEFAULT_WRITE_ACKS,
         max_write_attempts: int = DEFAULT_MAX_WRITE_ATTEMPTS,
+        require_distinct_nodes: bool = True,
     ) -> RayObjectDriver:
         """Attach to active named StorageNodes registered in MetadataService.
 
@@ -132,6 +146,7 @@ class RayObjectDriver:
             replication_factor=replication_factor,
             write_acks=write_acks,
             max_write_attempts=max_write_attempts,
+            require_distinct_nodes=require_distinct_nodes,
         )
 
     def register_storage_node(
@@ -177,7 +192,7 @@ class RayObjectDriver:
         checksum = hashlib.sha256(data).hexdigest()
         reserved = self._metadata_call("reserve", bucket, key)
         object_id = reserved["id"]
-        candidates = self._placement_candidates()
+        candidates = self._distinct_ray_candidates(self._placement_candidates())
         preference = preference_list(object_id, candidates)
         if len(preference) < self.write_acks:
             raise InsufficientNodes(
@@ -191,6 +206,7 @@ class RayObjectDriver:
         rank = {node_id: index for index, node_id in enumerate(preference)}
         failure_counts: Counter[str] = Counter()
         failures: dict[str, str] = {}
+        attempt_history: list[dict[str, Any]] = []
         for _attempt in range(1, self.max_write_attempts + 1):
             targets = sorted(
                 preference, key=lambda node_id: (failure_counts[node_id], rank[node_id])
@@ -202,23 +218,43 @@ class RayObjectDriver:
                 )
                 for node_id in targets
             }
-            successes = []
-            for node_id, ref in refs.items():
-                try:
-                    ray.get(ref)
-                    successes.append(node_id)
-                    failures.pop(node_id, None)
-                except ray.exceptions.RayError as exc:
-                    failure_counts[node_id] += 1
-                    failures[node_id] = f"{type(exc).__name__}: {exc}"
+            successes: list[str] = []
+            pending = list(refs.values())
+            ref_to_node = {ref: node_id for node_id, ref in refs.items()}
+            while pending and len(successes) < self.write_acks:
+                ready, pending = ray.wait(
+                    pending,
+                    num_returns=min(self.write_acks - len(successes), len(pending)),
+                )
+                for ref in ready:
+                    node_id = ref_to_node[ref]
+                    try:
+                        ray.get(ref)
+                        successes.append(node_id)
+                        failures.pop(node_id, None)
+                    except ray.exceptions.RayError as exc:
+                        ambiguous = isinstance(exc, ray.exceptions.RayActorError)
+                        failures[node_id] = (
+                            f"{'ambiguous ' if ambiguous else ''}"
+                            f"{type(exc).__name__}: {exc}"
+                        )
+                        failure_counts[node_id] += 1
+            attempt_history.append(
+                {
+                    "attempt": _attempt,
+                    "request_id": stable_request_id,
+                    "blob_id": blob_id,
+                    "successful_nodes": list(successes),
+                    "failures": dict(failures),
+                }
+            )
             if len(successes) < self.write_acks:
                 self._discard_unreferenced(blob_id, targets)
                 continue
 
             committed = False
             try:
-                obj, created = self._metadata_call(
-                    "commit_version",
+                obj, created = self._commit_version_idempotently(
                     object_id=object_id,
                     blob_id=blob_id,
                     size=len(data),
@@ -237,7 +273,7 @@ class RayObjectDriver:
                     # Check MetadataService before deleting any attempted blob.
                     self._discard_unreferenced(blob_id, targets)
 
-            current_replicas = self._metadata_call("replicas_of", object_id)
+            current_replicas = self._metadata_read("replicas_of", object_id)
             stored_on = sorted(
                 row["node_id"]
                 for row in current_replicas
@@ -257,9 +293,12 @@ class RayObjectDriver:
                 "desired": preference[: self.replication_factor],
                 "failures": dict(failures),
                 "request_id": stable_request_id,
+                "attempts": attempt_history,
             }
 
-        raise WriteQuorumError(stable_request_id, self.write_acks, failures)
+        raise WriteQuorumError(
+            stable_request_id, self.write_acks, failures, attempts=attempt_history
+        )
 
     def get(self, key: str, *, bucket: str = DEFAULT_BUCKET) -> bytes:
         """Read a valid replica, marking missing/corrupt copies and falling back."""
@@ -414,6 +453,63 @@ class RayObjectDriver:
                 f"RF={self.replication_factor} requires active actors; found {len(candidates)}"
             )
         return candidates
+
+    def _distinct_ray_candidates(self, candidates: list[Candidate]) -> list[Candidate]:
+        """Keep one member per physical Ray node and require enough distinct nodes."""
+        if not self.require_distinct_nodes:
+            return candidates
+        hosts: set[str] = set()
+        distinct: list[Candidate] = []
+        for candidate in candidates:
+            actor = self.storage_nodes[candidate.node_id]
+            try:
+                node_id = ray.get(actor.ray_node_id.remote())
+            except (AttributeError, ray.exceptions.RayError) as exc:
+                raise NodePlacementError(
+                    f"cannot verify Ray node for StorageNode {candidate.node_id}: {exc}"
+                ) from exc
+            if not isinstance(node_id, str) or not node_id:
+                raise NodePlacementError(
+                    f"StorageNode {candidate.node_id} did not report a Ray node ID"
+                )
+            if node_id not in hosts:
+                hosts.add(node_id)
+                distinct.append(candidate)
+        if len(distinct) < self.replication_factor:
+            raise NodePlacementError(
+                f"RF={self.replication_factor} requires distinct physical Ray nodes; "
+                f"found {len(distinct)} for {len(candidates)} active StorageNodes"
+            )
+        return distinct
+
+    def _commit_version_idempotently(self, **kwargs: Any) -> tuple[dict, bool]:
+        """Retry an ambiguous metadata reply with the original request ID.
+
+        MetadataService records the request ID atomically with the version. If it
+        committed before its actor died, replaying the same call returns that
+        result instead of creating a second visible version.
+        """
+        last_error: ray.exceptions.RayActorError | None = None
+        for _attempt in range(self.max_write_attempts + 3):
+            try:
+                return self._metadata_call("commit_version", **kwargs)
+            except ray.exceptions.RayActorError as exc:
+                last_error = exc
+                time.sleep(min(0.1 * (_attempt + 1), 0.5))
+        assert last_error is not None
+        raise last_error
+
+    def _metadata_read(self, method: str, *args: Any, **kwargs: Any) -> Any:
+        """Retry an actor read while MetadataService is restarting."""
+        last_error: ray.exceptions.RayActorError | None = None
+        for attempt in range(self.max_write_attempts + 3):
+            try:
+                return self._metadata_call(method, *args, **kwargs)
+            except ray.exceptions.RayActorError as exc:
+                last_error = exc
+                time.sleep(min(0.1 * (attempt + 1), 0.5))
+        assert last_error is not None
+        raise last_error
 
     def _metadata_call(self, method: str, *args: Any, **kwargs: Any) -> Any:
         remote_method = getattr(self.metadata, method)
