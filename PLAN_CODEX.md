@@ -25,7 +25,7 @@ Reparto C: Ronald se queda con la logística (ramas, README, `ai_use`, AGENTS.md
 | R6 | Operaciones put/get/delete/list con réplicas e idempotencia | Ronald 🤖 | 5 | 27–28 nov | R6/EX6 integradas en `ray-prototype` por PR #61; issues #32/#46 cerrados |
 | R7 | Contrato de comportamiento/API | Agustín 🤖 | 2 | 26–27 nov | Contrato integrado por PR #60; issue #36 cerrado |
 | R8 | Mapa de dependencias del middleware | Agustín 🤖 | 3 | 29 nov | Extensión Ray #48 integrada por PR #55; issue #38 del mapa nativo sigue abierto |
-| R9 | `ai_use`, README y actualización de AGENTS.md/plan | Ronald 🤖 | 2 | 29–30 nov | En preparación en esta rama; template exacto no aparece en el repo público del curso; issue #34 se cierra al integrar el PR |
+| R9 | `ai_use`, README y actualización de AGENTS.md/plan | Ronald 🤖 | 2 | 29–30 nov | PR #62 abierto contra `main`; template exacto no aparece en el repo público del curso; issue #34 se cierra al integrar el PR |
 
 Total hasta el 1 dic: Ronald 14 pts, Agustín 10 pts. R6/EX6 ya están integradas en `ray-prototype`; no repetirlas. La tarea pendiente de Ronald para la entrega es cerrar R9 y revisar el PR final `ray-prototype` → `main` con Agustín. El plan de fechas se mantiene en `PIPELINE.md`. El reparto de la Fase 2 y la rama `native-v2` se deciden después de la entrega del 1 dic.
 
@@ -219,7 +219,7 @@ Sesión con @agustin030902. Para prepararla puedes pedirle a Codex:
 | R6/#32 y EX6/#46 | Integradas en `ray-prototype` por PR #61; issues cerrados. | No repetir la implementación. |
 | R7/#36 | Contrato integrado por PR #60; issue cerrado. | Mantener el texto coherente si cambia el comportamiento del driver. |
 | R5/#37 | Parcial; issue abierto. | Agustín actualiza los flujos PUT/GET contra el driver y regenera SVG/PNG obsoletos. |
-| R9/#34 | Este PR actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`. | Agustín revisa y fusiona el PR; después se cierra el issue. |
+| R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`. | Agustín revisa y fusiona el PR; después se cierra el issue. |
 | #38 | Sigue asignado a Agustín; corresponde al mapa para la versión nativa. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
 | PR #54 (`ray-prototype` → `main`) | Abierto; requiere revisión de Agustín. | Revisar la integración completa tras R9 y el diagrama actualizado. |
 | UI nativa sobre el motor Ray | Trabajo posterior; todavía no tiene issue/PR propio. | Crear una tarea separada después de estabilizar el contrato y el driver. |

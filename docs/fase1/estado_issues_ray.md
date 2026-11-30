@@ -5,7 +5,7 @@
 ## Resumen
 
 - **Completadas e integradas:** R2 (#31/#45), R3 (#35/#47), R4 (#33), R6/EX6 (#32/#46), R7 (#36) y la extensión Ray del mapa (#48).
-- **R9 (#34):** este PR añade `ai_use`, el paso a paso de README y actualiza el plan y las reglas para agentes. El issue se cierra al fusionar este PR.
+- **R9 (#34):** [PR #62](https://github.com/Ronald1301/Distributed-object-storage/pull/62) añade `ai_use`, el paso a paso de README y actualiza el plan y las reglas para agentes. El issue se cierra al fusionar este PR.
 - **Pendientes de documentación Ray:** #37, diagrama actualizado al driver y regeneración de imágenes exportadas.
 - **Pendiente fuera de Ray:** #38 continúa asignado a Agustín para el mapa de dependencias de la versión nativa.
 
@@ -24,7 +24,7 @@
 
 | Issue / trabajo | Estado y próximo paso |
 |---|---|
-| [#34 — R9](https://github.com/Ronald1301/Distributed-object-storage/issues/34) | PR actual. Incluye el bloque `ai_use`, guía de las dos versiones y actualización de `AGENTS.md`/`PLAN_CODEX.md`. |
+| [#34 — R9](https://github.com/Ronald1301/Distributed-object-storage/issues/34) | [PR #62](https://github.com/Ronald1301/Distributed-object-storage/pull/62), abierto contra `main`. Incluye el bloque `ai_use`, guía de las dos versiones y actualización de `AGENTS.md`/`PLAN_CODEX.md`. |
 | [#37 — R5, arquitectura Ray](https://github.com/Ronald1301/Distributed-object-storage/issues/37) | El diagrama de componentes está en [arquitectura.md](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/arquitectura.md), pero hay que cotejar los flujos con el driver integrado y regenerar las imágenes SVG/PNG que se documentan como obsoletas. Responsable asignado: Agustín. |
 | [#54 — integración de Ray a `main`](https://github.com/Ronald1301/Distributed-object-storage/pull/54) | PR abierto; Agustín figura como revisor requerido. |
 | Limitaciones descritas en el contrato | El driver puede fallar al inspeccionar un actor caído aunque haya otros sanos; algunos errores de metadata se propagan como errores Ray; las llamadas no tienen timeout. Están documentadas en [contrato.md](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/contrato.md), pero requieren una tarea de código aparte. |
