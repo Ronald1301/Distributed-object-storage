@@ -17,6 +17,105 @@ Cliente ──HTTP──▶ Gateway :8080 ──▶ storage1 / storage2 / storag
                      └──▶ PostgreSQL (metadatos: objetos, versiones, réplicas, nodos)
 ```
 
+## Empezar desde cero: qué versión ejecutar
+
+Este repositorio tiene dos líneas de trabajo con objetivos distintos:
+
+| Versión | Para qué sirve | Qué puedes abrir |
+|---|---|---|
+| `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
+| `ray-prototype` | Prototipo académico de actores Ray. R6 (#32) espera aprobación en PR #58; EX6 (#46) y los experimentos del driver están listos en PR apilado #59, cuya base es #58 hasta que Agustín lo fusione. No es el servicio HTTP/Docker de la versión nativa. | Los informes R4 en `docs/fase1/evidencia/r4/` y R6/EX6 en `docs/fase1/evidencia/r6/`. Los flujos adaptados están en [`escenarios/ray/README.md`](escenarios/ray/README.md). No tiene interfaz `/ui`. |
+
+### Levantar el sistema nativo y ver la interfaz
+
+Necesitas Git, Docker con Docker Compose v2 y un navegador. Clona la rama nativa:
+
+```bash
+git clone --branch native-v1 https://github.com/Ronald1301/Distributed-object-storage.git
+cd Distributed-object-storage
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Cuando los contenedores aparezcan como `healthy`, abre **<http://localhost:8080/ui>**. La interfaz muestra nodos, réplicas y eventos mientras usas el almacén. Prueba una operación desde otra terminal:
+
+```bash
+python scripts/p16.py status
+python scripts/p16.py seed 3
+```
+
+Para detener el servicio y conservar sus datos:
+
+```bash
+docker compose down
+```
+
+Para detenerlo y borrar los volúmenes con los datos:
+
+```bash
+docker compose down -v
+```
+
+### Abrir y repetir los experimentos Ray
+
+Los informes ya guardados se pueden consultar sin instalar Ray: abre `docs/fase1/experimentos.md` y sigue los enlaces “informe visual”. Para generar HTML de nuevo a partir de los JSON existentes, clona `ray-prototype` y ejecuta desde la raíz:
+
+```bash
+git clone --branch ray-prototype https://github.com/Ronald1301/Distributed-object-storage.git ray-project
+cd ray-project
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\python.exe -m pip install "ray==2.60.0"
+.\.venv\Scripts\python.exe -m ray_proto.experiments.render_reports
+# Linux:
+# .venv/bin/python -m pip install "ray==2.60.0"
+# .venv/bin/python -m ray_proto.experiments.render_reports
+```
+
+Los resultados visuales y su salida JSON quedan en `docs/fase1/evidencia/r4/`. Abre en el navegador los archivos `actor_failure.html`, `ray_wait.html`, `actor_retry.html`, `latency.html` y `concurrent_put.html`. Cada informe es un HTML autocontenido; el bloque “Salida JSON completa” conserva los valores de la evidencia original. Para ejecutar de nuevo un escenario, consulta el comando exacto y sus límites en [`docs/fase1/experimentos.md`](docs/fase1/experimentos.md).
+
+Los escenarios se ejecutaron en Windows con Python 3.14.10 y Ray 2.60.0. En Linux, crea el entorno virtual como arriba y usa `.venv/bin/python`; el comportamiento debe verificarse en el entorno donde se vaya a presentar. Los experimentos usan Ray local en una sola máquina y no levantan el servicio HTTP ni sus componentes de Docker Compose.
+
+### Probar las operaciones del driver Ray (R6/EX6)
+
+Estos guiones llaman a `RayObjectDriver` para probar el ciclo PUT/GET/LIST/DELETE, la
+lectura tras caída/corrupción, PUT parcial y ambiguo, latencia, concurrencia y el rechazo de
+réplicas co-ubicadas. Con Ray instalado en `.venv`, desde la raíz:
+
+La revisión contra la metodología y las brechas de escenarios F/W están en
+[`docs/fase1/cobertura_orientacion_p16.md`](docs/fase1/cobertura_orientacion_p16.md).
+Los ensayos nuevos sobre esas brechas (hipótesis, límites, resultados y evidencia JSON/HTML)
+están en [`docs/fase1/experimentos_brechas_p16.md`](docs/fase1/experimentos_brechas_p16.md).
+
+Para repetirlos en Ray local:
+
+```bash
+python -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+En PowerShell utiliza `\.venv\Scripts\python.exe` si Ray está instalado en `.venv`.
+Estos ensayos simulan fallos en las llamadas de actores, no fallos de red físicos; los
+resultados y limitaciones están descritos en el informe enlazado.
+
+```bash
+python -m ray_proto.experiments.driver_operations lifecycle --output docs/fase1/evidencia/r6/lifecycle.json
+python -m ray_proto.experiments.driver_operations node-down --output docs/fase1/evidencia/r6/node-down.json
+python -m ray_proto.experiments.driver_operations corrupt-fallback --output docs/fase1/evidencia/r6/corrupt-fallback.json
+python -m ray_proto.experiments.driver_operations partial --output docs/fase1/evidencia/r6/partial-put.json
+python -m ray_proto.experiments.driver_operations ambiguous --output docs/fase1/evidencia/r6/ambiguous-retry.json
+python -m ray_proto.experiments.driver_operations metadata-ambiguous --output docs/fase1/evidencia/r6/metadata-ambiguous.json
+python -m ray_proto.experiments.driver_operations latency --delay 1.5 --output docs/fase1/evidencia/r6/slow-replica.json
+python -m ray_proto.experiments.driver_operations concurrent --output docs/fase1/evidencia/r6/concurrent-put.json
+python -m ray_proto.experiments.driver_operations placement --output docs/fase1/evidencia/r6/physical-placement.json
+```
+
+En PowerShell usa `\.venv\Scripts\python.exe` en lugar de `python` si tu entorno no está
+activado. Cada comando produce un JSON de evidencia y un HTML junto a él. El cluster local
+tiene una sola máquina; estos experimentos no prueban separación física ni reparación
+automática. Revisa [la correspondencia con los escenarios nativos](escenarios/ray/README.md)
+antes de la demo.
+
+---
 ## Contrato que ofrece el sistema
 
 | | |

@@ -10,10 +10,10 @@ donde todavía no hay evidencia, se marca `TODO` con el issue que la aportará.
   consultada el 29-nov-2026.
 - Contraste con el código instalado: los valores por defecto se comprobaron en el código
   fuente de Ray 2.60.1, no solo en la documentación (ver [§4](#4-valores-por-defecto-comprobados-en-ray-2601)).
-- Evidencia propia: tests de `ray_proto/tests/` y
-  [`dependencias-notas.md`](dependencias-notas.md). Los experimentos de caída, nodo lento y
-  concurrencia (#33) y el driver (#32) **todavía no existen**; lo que depende de ellos queda
-  en `TODO`.
+- Evidencia propia: tests de `ray_proto/tests/`, operaciones R6/EX6 y
+  [`dependencias-notas.md`](dependencias-notas.md). Los resultados ejecutados están en
+  `evidencia/r4/` y `evidencia/r6/`; los `TODO` restantes identifican límites como la prueba
+  física multi-host, no cambios aún no implementados del driver.
 
 ## 1. Resumen
 
@@ -22,11 +22,11 @@ donde todavía no hay evidencia, se marca `TODO` con el issue que la aportará.
 | 1 | Nodos con estado que sobrevivan a una caída | Reinicio del proceso del actor (`max_restarts`), sin conservar la memoria | El disco del nodo sobrevive y el actor vuelve al mismo nodo | ¿Quién reinicia el proceso y cómo reconstruye su estado? | Sí |
 | 2 | Encontrar los servicios | Actores con nombre por namespace; `detached` los desacopla del driver | El nodo cabeza (registro de nombres) está disponible | ¿Cómo se encuentran los nodos sin un registro de nombres? | Sí |
 | 3 | Serializar las mutaciones de metadatos | Un actor síncrono ejecuta sus llamadas de una en una | Un único actor basta (y es un SPOF declarado) | ¿Quién serializa los commits sin un actor único? | Sí |
-| 4 | Reintentar tareas que fallan | `max_retries` (3) solo ante muerte del worker o del nodo; no es exactly-once | Reejecutar una escritura de réplica es seguro (`blob_id` nuevo por intento) | ¿Qué política de reintentos y qué clave de idempotencia? | `TODO` (#32) |
-| 5 | Saber si una llamada a un actor se ejecutó | A lo sumo una vez por defecto; el error no dice si se ejecutó | El cliente reintenta con el mismo `request_id` | ¿Cómo se trata el resultado ambiguo y dónde se guardan las claves? | Parcial; `TODO` (#33) |
-| 6 | Escritura con quórum W | `ray.wait(num_returns=W)` separa listas y no listas | "Lista" no es "con éxito"; las no listas siguen o no (sin confirmar) | ¿Cómo se espera a W confirmaciones y qué se hace con las tardías? | `TODO` (#33, #46) |
-| 7 | Réplicas en máquinas distintas | `SPREAD` solo "intenta"; afinidad de nodo y placement groups; recursos lógicos | En local, todas las "réplicas" comparten la misma máquina | ¿Cómo se asigna cada nodo de almacenamiento a una máquina distinta? | Parcial; `TODO` |
-| 8 | Mover los bytes al nodo | Object store y `ObjectRef`; sin recuperación si muere el dueño | Un `ObjectRef` es solo transporte; lo duradero está en disco | ¿Cómo viajan los bytes (streaming, troceado) y qué pasa si se corta? | Parcial; `TODO` (#32, #33) |
+| 4 | Reintentar tareas que fallan | `max_retries` (3) solo ante muerte del worker o del nodo; no es exactly-once | Cada intento de PUT tiene un blob ID nuevo y conserva el `request_id` de la operación | ¿Qué política de reintentos y qué clave de idempotencia? | Código `driver.py`; `test_storage_retry_uses_new_blob_but_keeps_one_visible_version` |
+| 5 | Saber si una llamada a un actor se ejecutó | A lo sumo una vez por defecto; el error no dice si se ejecutó | RayActorError es ambiguo; el driver reintenta y la metadata hace idempotente el commit por `request_id` | ¿Cómo se trata el resultado ambiguo y dónde se guardan las claves? | `test_actor_error_after_put_effect_retries_same_request_id`; `evidencia/r6/ambiguous.json` |
+| 6 | Escritura con quórum W | `ray.wait(num_returns=W)` devuelve refs listas; `ray.get` observa el resultado | Sólo se cuentan los `ray.get` exitosos; con RF=W=2 el driver espera ambas respuestas | ¿Cómo se espera a W confirmaciones y qué se hace con las tardías? | `driver.py`; e2e de PUT parcial; `evidencia/r6/partial.json` y `latency.json` |
+| 7 | Réplicas en máquinas distintas | `SPREAD` solo "intenta"; `NodeAffinitySchedulingStrategy(..., soft=False)` fija el actor | El modo estricto descarta actores co-ubicados; el entorno local no prueba separación física | ¿Cómo se asigna cada nodo de almacenamiento a una máquina distinta? | Factory `create_named_storage_node(ray_node_id=...)`; e2e local rechaza el clúster de un nodo; prueba multi-host sigue `TODO` |
+| 8 | Mover los bytes al nodo | Object store y `ObjectRef`; sin recuperación si muere el dueño | El `ObjectRef` transporta; el blob y sidecar en disco son duraderos | ¿Cómo viajan los bytes (streaming, troceado) y qué pasa si se corta? | E2E driver de GET/PUT y test de efecto ambiguo; la caída del driver sigue `TODO` |
 | 9 | Observabilidad | Dashboard, API de estado, logs y métricas; foto no garantizada | Es para depurar, no un detector de fallos | ¿Qué salud, métricas y eventos expone cada componente? | Sí |
 | 10 | Que el clúster no caiga entero | Sin tolerancia a fallos del GCS, si cae el nodo cabeza cae todo el clúster | El nodo cabeza no cae | ¿Cómo se evita un componente central de membresía? | `TODO` |
 
@@ -120,13 +120,14 @@ recogía.
   - Solo reintenta si muere el worker o la máquina. `retry_exceptions` vale `False`: los
     errores de la aplicación no se reintentan.
   - La página no habla de idempotencia.
-- **Qué hace la aplicación:** el prototipo todavía no lanza tareas normales: el driver
-  (#32) no existe. El plan es que cada intento de escritura use un `blob_id` nuevo, de modo
-  que reejecutarlo solo deja un blob huérfano y nunca pisa otro.
-- **Supuesto:** reejecutar una escritura de réplica es seguro porque el blob es inmutable
-  y nuevo en cada intento.
-- **Evidencia propia:** `TODO` (#32): no hay código que use `max_retries`. Los valores por
-  defecto sí están comprobados en el código instalado (§4).
+- **Qué hace la aplicación:** el driver no delega reintentos ciegamente en `max_retries`:
+  clasifica las respuestas, crea un `blob_id` nuevo por intento y conserva el `request_id`
+  de la operación. El commit del MetadataService es idempotente por ese ID.
+- **Supuesto:** un blob inmutable con ID nuevo no pisa una copia confirmada; los blobs sin
+  referencia se limpian al volver a estar disponible su StorageNode.
+- **Evidencia propia:** `RayObjectDriver.put`, `test_storage_retry_uses_new_blob_but_keeps_one_visible_version`
+  y `evidencia/r6/ambiguous.json`. Los valores por defecto de Ray siguen comprobados
+  en el código instalado (§4).
 - **Pregunta nativa:** ¿cuántos reintentos, con qué espera, y qué errores se reintentan?
   La clave de idempotencia la pone la aplicación, igual que ahora.
 
@@ -138,20 +139,18 @@ recogía.
   - Se puede recibir `RayActorError` aunque la tarea se haya ejecutado, por ejemplo si el
     actor muere justo después.
   - Con `max_task_retries` distinto de 0 la ejecución pasa a ser al menos una vez.
-- **Qué hace la aplicación:**
-  - El MetadataService fija `max_task_retries=0`, para que Ray no reejecute a ciegas una
-    mutación.
-  - `commit_version(request_id=…)` es idempotente: un reintento del mismo PUT devuelve la
-    versión ya confirmada.
-  - El StorageNode deja el valor por defecto (0) sin fijarlo.
-- **Supuesto:** el driver reintenta con el mismo `request_id`, dentro de la ventana de las
-  últimas 10 000 peticiones.
+- **Qué hace la aplicación:** el driver trata `RayActorError` como ambiguo. Reintenta las
+  escrituras con blob ID nuevo y `request_id` estable; si la respuesta del commit se pierde,
+  repite el commit con el mismo ID, que devuelve la versión confirmada si ya se aplicó.
+- **Supuesto:** el registro de request IDs del MetadataService se limita a las últimas
+  10 000 peticiones y sobrevive mientras sobrevivan WAL y disco.
 - **Evidencia propia:**
   - `test_retry_with_same_request_id_does_not_create_a_second_version` y
     `test_request_ids_survive_a_restart`.
   - `ActorUnavailableError` observado durante el reinicio (fila 1).
-  - `TODO` (#33): qué ve el cliente cuando el actor cae justo después de ejecutar la tarea,
-    y si los reintentos conservan el id de tarea.
+  - `test_actor_error_after_put_effect_retries_same_request_id` mata el actor después de
+    persistir y antes de responder; `evidencia/r6/ambiguous.json` registra el error,
+    los blobs por intento, el ID estable y la versión visible.
 - **Pregunta nativa:** el timeout ambiguo de los laboratorios: ¿dónde se guardan las claves
   de idempotencia para que sobrevivan a una caída y cuánto tiempo?
 
@@ -165,12 +164,14 @@ recogía.
   - "Lista" significa que el objeto está en el object store.
   - La página **no** dice si cancela las tareas no listas ni si una referencia lista puede
     contener una excepción.
-- **Qué hace la aplicación:** todavía nada; el driver (#32) no existe. El plan es hacer
-  `ray.get` de cada referencia lista y contar solo los éxitos.
-- **Supuesto:** "lista" no es "con éxito". No se sabe si las tareas no listas siguen
-  ejecutándose y pueden escribir tarde.
-- **Evidencia propia:** `TODO` (#33, #46): comprobar si las no listas siguen ejecutándose y
-  si una referencia lista puede traer un error.
+- **Qué hace la aplicación:** el driver espera con
+  `ray.wait(num_returns=restantes_hasta_W)` y hace `ray.get` de cada ref lista. Cuenta sólo
+  retornos normales como ACK; los errores no publican una versión.
+- **Supuesto:** para RF=2/W=2, el PUT espera las dos respuestas; `ray.wait` no cancela las
+  refs que siguen ejecutándose y no se responde antes de W ACK.
+- **Evidencia propia:** `evidencia/r4/ray_wait.json` muestra una tarea no lista que siguió
+  ejecutándose; `evidencia/r6/partial.json` y `latency.json` ejercitan el quórum del
+  driver. El comportamiento con timeout sigue fuera del alcance.
 - **Pregunta nativa:** ¿cómo se espera a W confirmaciones con un plazo, y qué se hace con
   una escritura que llega después de responder al cliente?
 
@@ -184,18 +185,17 @@ recogía.
   - Los placement groups sirven para agrupar actores.
   - Los recursos son lógicos, detectados a partir del hardware. La página no dice que Ray
     aísle físicamente nada.
-- **Qué hace la aplicación:**
-  - Los StorageNode se crean sin afinidad ni recursos.
-  - El MetadataService acepta `resources` (p. ej. `{"p16_metadata": 1}`) para volver
-    siempre al nodo que tiene su directorio.
+- **Qué hace la aplicación:** `create_named_storage_node(..., ray_node_id=...)` fija el
+  actor con `NodeAffinitySchedulingStrategy(soft=False)`. Antes de PUT, el driver consulta
+  `ray_node_id()` y conserva un actor por host físico. `require_distinct_nodes=False` se usa
+  explícitamente sólo en pruebas/experimentos locales.
 - **Supuesto:** en el clúster local de un solo nodo, todos los StorageNode corren en la
   misma máquina. Dos réplicas en "nodos distintos" son dos actores distintos, **no** dos
   máquinas, así que no hay aislamiento de fallos entre ellas.
-- **Evidencia propia:**
-  - Todos los tests corren en un solo nodo (`ray.init(num_cpus=…)`).
-  - `TODO`: fijar cada StorageNode a su nodo y probarlo en varios nodos (#32). La fila
-    "Dónde corre el actor" de [dependencias-notas.md](dependencias-notas.md) también marca
-    `TODO`: no se ha probado con varios nodos.
+- **Evidencia propia:** `test_strict_placement_rejects_two_actors_on_one_ray_node` y el
+  escenario `placement` muestran que el modo estricto rechaza un clúster local de un nodo.
+  La afinidad dura está implementada y la factory valida el ID real. `TODO`: probar réplicas
+  en un clúster de al menos dos máquinas.
 - **Pregunta nativa:** ¿cómo se garantiza que cada nodo de almacenamiento es una máquina o
   un contenedor distinto con su propio disco? (`native-v1` lo hace con un contenedor y un
   volumen por nodo.)
@@ -208,10 +208,9 @@ recogía.
     recuperación y se lanza `OwnerDiedError`.
   - Lo creado con `ray.put` no se recupera.
   - Los resultados de tareas de actor solo se reconstruyen si `max_task_retries` no es 0.
-- **Qué hace la aplicación:**
-  - Los bytes viajan como argumento de `StorageNode.put`, que los escribe en disco
-    (temporal + `fsync` + renombrado) antes de confirmar.
-  - Los metadatos guardan `blob_id` y `node_id`, nunca un `ObjectRef`.
+- **Qué hace la aplicación:** los bytes viajan como argumento de `StorageNode.put`, que los
+  escribe en disco (temporal + `fsync` + renombrado) antes de confirmar. Los metadatos
+  guardan `blob_id` y `node_id`, nunca un `ObjectRef`.
 - **Supuesto:** un `ObjectRef` es solo transporte. Si el driver (el dueño) muere a mitad de
   un PUT, los bytes en tránsito se pierden y el cliente tiene que reintentar.
 - **Evidencia propia:**
@@ -219,7 +218,9 @@ recogía.
     ([metadata_actor.py](../../ray_proto/metadata_actor.py)).
   - `test_put_writes_blob_and_checksum_sidecar` y
     `test_checksum_mismatch_does_not_publish_partial_blob`.
-  - `TODO` (#33): matar el driver a mitad de un PUT y observar el error.
+  - `ray_proto/tests/e2e_test.py` cubre PUT/GET/DELETE/LIST, fallback por checksum, PUT
+    parcial y resultado ambiguo tras muerte de actor. Caída del driver a mitad de PUT sigue
+    `TODO`.
 - **Pregunta nativa:** ¿cómo se envían los bytes (HTTP en streaming, troceado con checksum
   por bloque) y cómo se reanuda o se descarta una transferencia cortada?
 

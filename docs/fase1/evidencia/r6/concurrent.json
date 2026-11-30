@@ -1,0 +1,21 @@
+{
+  "active_checksum_matches_get": true,
+  "active_version": 2,
+  "alive_ray_nodes": 1,
+  "experiment_group": "R6/EX6",
+  "ray_version": "2.60.0",
+  "scenario": "concurrent-put-same-key",
+  "visible_objects": 1,
+  "writes": [
+    {
+      "checksum": "64aa58ba1095a409a109e03157b9b44fda3bde8ac1f54d17dbdc6b30c6cc5831",
+      "request_id": "exp-concurrent-B",
+      "version": 1
+    },
+    {
+      "checksum": "09b2330114f21483390259ffb7b68e20a67316e29d897308e5a30cfaecdec093",
+      "request_id": "exp-concurrent-A",
+      "version": 2
+    }
+  ]
+}

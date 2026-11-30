@@ -3,19 +3,21 @@
 **Fecha:** 29-nov-2026 · **Entorno:** Windows, Python 3.14.10, Ray 2.60.0, clúster
 local de una sola máquina. Cada ejecución usa directorios temporales en el workspace.
 
-Los guiones ensayan las interfaces reales de `StorageNode` y `MetadataService`, pero el
-driver de R6 (`ray_proto/driver.py`) todavía no existe en esta rama. Por tanto, son pruebas
-de actores y de los pasos de PUT/GET que exponen esas interfaces, no una prueba end-to-end
-del servicio ni de un quórum de réplicas.
+Los cinco primeros experimentos se ejecutaron antes de integrar el driver; ensayan las
+interfaces reales de `StorageNode` y `MetadataService`, no un flujo end-to-end. La sección
+R6/EX6, añadida en la rama de trabajo posterior, ejercita además el driver y registra sus
+límites. Ninguna prueba local demuestra aislamiento entre máquinas físicas.
 
 ## Vocabulario y alcance
 
-Uso términos vistos en los laboratorios: **caída de proceso (crash-stop)**, **operación en
-vuelo**, **respuesta perdida**, **resultado ambiguo**, **retraso**, **concurrencia**,
-**serialización**, **reintento** y **efecto duplicado**. La carpeta `Clases/` del repo no
-contiene una tabla que asocie las etiquetas **F0–F21** a escenarios concretos. No asigno
-números F para no inventar una correspondencia; si el curso tiene esa tabla en otro
-material, queda pendiente añadir sus etiquetas exactas.
+Uso el vocabulario y las etiquetas del [catálogo oficial de escenarios F0–F21 y
+W1–W8](https://matcom.github.io/distributed-systems-2026/es/labs/scenarios/). La taxonomía
+está publicada en el sitio del curso, aunque no forme parte de la carpeta local `Clases/`.
+La correspondencia exacta de cada experimento ejecutado, y los casos del catálogo que aún
+faltan o no aplican a P16, están en
+[`cobertura_orientacion_p16.md`](cobertura_orientacion_p16.md). No todos los F son
+requisitos del object store: por ejemplo, F13/F14 presuponen 2PC y F19 presupone CRDT,
+mecanismos que el diseño actual no declara.
 
 Referencias de vocabulario: [Lab 0: notas del profesor](../../Clases/Lab0/Lab0%20-%20Notas%20del%20profesor.md),
 [Lab 1: solución en Python](<../../Clases/Lab1 - Materiales/Lab1 - Notas de la solución del laboratorio.md>) y
@@ -26,15 +28,21 @@ Referencias de vocabulario: [Lab 0: notas del profesor](../../Clases/Lab0/Lab0%2
 Desde la raíz del repo, con Ray ya instalado en `.venv`:
 
 ```powershell
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.actor_failure --output docs/fase1/evidencia/r4/actor_failure.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.ray_wait --output docs/fase1/evidencia/r4/ray_wait.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.actor_retry --output docs/fase1/evidencia/r4/actor_retry.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.latency --delay 1.5 --output docs/fase1/evidencia/r4/latency.json
-.\.venv\Scripts\python.exe -m ray_proto.experimentos.concurrent_put --output docs/fase1/evidencia/r4/concurrent_put.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.actor_failure --output docs/fase1/evidencia/r4/actor_failure.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.ray_wait --output docs/fase1/evidencia/r4/ray_wait.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.actor_retry --output docs/fase1/evidencia/r4/actor_retry.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.latency --delay 1.5 --output docs/fase1/evidencia/r4/latency.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.concurrent_put --output docs/fase1/evidencia/r4/concurrent_put.json
 ```
 
 En Linux, sustituye el ejecutable por `.venv/bin/python`. Cada archivo JSON enlazado abajo
-es la salida guardada por una ejecución real en el entorno indicado arriba.
+es la salida guardada por una ejecución real en el entorno indicado arriba. Cada guion crea además un informe HTML autocontenido junto al JSON. Para generar de nuevo los informes usando las evidencias guardadas, sin repetir los experimentos:
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.render_reports
+```
+
+En Linux: `.venv/bin/python -m ray_proto.experiments.render_reports`.
 
 ## Escenarios y resultados observados
 
@@ -56,7 +64,7 @@ leído (33 bytes, SHA-256
 `1167c7a393d3abc160ce96dfb3d4b8da827517bb3dadefd28a567d59b367b237`), pero el cliente no
 recibió los bytes. Es un **resultado ambiguo** para el llamante aunque el efecto ya ocurrió.
 
-**Evidencia:** [salida PUT/GET](evidencia/r4/actor_failure.json) · [guion](../../ray_proto/experimentos/actor_failure.py).
+**Evidencia:** [salida PUT/GET](evidencia/r4/actor_failure.json) · [informe visual](evidencia/r4/actor_failure.html) · [guion](../../ray_proto/experiments/actor_failure.py).
 
 ### 2. `ray.wait`: tarea todavía no lista
 
@@ -71,7 +79,7 @@ marca de fin y se espera el resultado de la tarea lenta.
 de la tarea lenta todavía no existía al volver de `ray.wait`; más tarde apareció y
 `ray.get` devolvió `slow-result`. En esta ejecución, la tarea no lista **siguió ejecutándose**.
 
-**Evidencia:** [salida de `ray.wait`](evidencia/r4/ray_wait.json) · [guion](../../ray_proto/experimentos/ray_wait.py).
+**Evidencia:** [salida de `ray.wait`](evidencia/r4/ray_wait.json) · [informe visual](evidencia/r4/ray_wait.html) · [guion](../../ray_proto/experiments/ray_wait.py).
 
 ### 3. Reintento de una tarea de actor y su ID
 
@@ -88,7 +96,7 @@ escribieron el mismo ID
 y no recibió error. El efecto instrumentado aparece dos veces, así que compartir ID de tarea
 no evita por sí mismo duplicar efectos: hace falta idempotencia de aplicación.
 
-**Evidencia:** [salida del reintento](evidencia/r4/actor_retry.json) · [guion](../../ray_proto/experimentos/actor_retry.py).
+**Evidencia:** [salida del reintento](evidencia/r4/actor_retry.json) · [informe visual](evidencia/r4/actor_retry.html) · [guion](../../ray_proto/experiments/actor_retry.py).
 
 ### 4. Latencia artificial en un nodo
 
@@ -102,7 +110,7 @@ lento duerme 1,5 s antes de ejecutar cada PUT; el rápido no añade retraso.
 el mismo checksum correcto y 19 bytes. El ensayo inyecta latencia de aplicación en el actor;
 no simula latencia de red.
 
-**Evidencia:** [salida de latencia](evidencia/r4/latency.json) · [guion](../../ray_proto/experimentos/latency.py).
+**Evidencia:** [salida de latencia](evidencia/r4/latency.json) · [informe visual](evidencia/r4/latency.html) · [guion](../../ray_proto/experiments/latency.py).
 
 ### 5. Dos PUT concurrentes sobre la misma clave
 
@@ -119,7 +127,7 @@ versión activa fue A y su checksum coincidió con el blob leído. Es el orden d
 no una garantía de que A gane siempre. Se observaron dos commits serializados en el actor; no
 se probó el driver completo, la política de conflictos condicionales ni un cliente HTTP.
 
-**Evidencia:** [salida de PUT concurrentes](evidencia/r4/concurrent_put.json) · [guion](../../ray_proto/experimentos/concurrent_put.py).
+**Evidencia:** [salida de PUT concurrentes](evidencia/r4/concurrent_put.json) · [informe visual](evidencia/r4/concurrent_put.html) · [guion](../../ray_proto/experiments/concurrent_put.py).
 
 ## Límites de la evidencia
 
@@ -132,3 +140,68 @@ se probó el driver completo, la política de conflictos condicionales ni un cli
   del directorio, no soportado por ese sistema. El código del producto no se modificó.
 - Los resultados cubren Ray 2.60.0/Python 3.14.10 en Windows y no se generalizan a otras
   versiones o sistemas operativos.
+
+## Operaciones del driver Ray (R6 #32 y EX6 #46)
+
+Estos escenarios usan `ray_proto/driver.py` y las interfaces de los actores R2/R3. Ejecuta
+cada comando desde la raíz del repositorio; las salidas JSON y los informes HTML se guardan
+en `docs/fase1/evidencia/r6/`.
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations lifecycle --output docs/fase1/evidencia/r6/lifecycle.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations read-failover --output docs/fase1/evidencia/r6/read-failover.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations node-down --output docs/fase1/evidencia/r6/node-down.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations corrupt-fallback --output docs/fase1/evidencia/r6/corrupt-fallback.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations partial --output docs/fase1/evidencia/r6/partial-put.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations ambiguous --output docs/fase1/evidencia/r6/ambiguous-retry.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations metadata-ambiguous --output docs/fase1/evidencia/r6/metadata-ambiguous.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations latency --delay 1.5 --output docs/fase1/evidencia/r6/slow-replica.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations concurrent --output docs/fase1/evidencia/r6/concurrent-put.json
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations placement --output docs/fase1/evidencia/r6/physical-placement.json
+```
+
+Para ejecutar el conjunto en un solo clúster local y generar todos los pares JSON/HTML:
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+```
+
+En Linux, sustituye el ejecutable por `.venv/bin/python`. Los escenarios locales configuran
+explícitamente `require_distinct_nodes=False` para poder ejecutar varias réplicas en el
+clúster local de una máquina. `placement` usa el modo estricto y debe rechazar esa topología;
+la factory `create_named_storage_node(..., ray_node_id=...)` permite fijar un actor a un nodo
+con afinidad dura. Hace falta un clúster con al menos dos nodos Ray para observar la
+separación física real.
+
+### Resultados observados en esta ejecución
+
+**Entorno:** Windows, Python 3.14.10, Ray 2.60.0; clúster local con un solo Ray node.
+Los tres StorageNode eran actores distintos en ese mismo host. Los archivos JSON son la
+evidencia completa y el HTML se generó a partir de esos JSON, sin recalcular los resultados.
+
+| Escenario | Resultado observado | Evidencia |
+|---|---|---|
+| Ciclo de vida PUT/GET/LIST/DELETE | Dos réplicas respondieron; GET conservó el SHA-256; LIST pasó de 1 objeto a 0 después de DELETE. | [JSON](evidencia/r6/lifecycle.json) · [HTML](evidencia/r6/lifecycle.html) |
+| PUT concurrentes sobre la misma clave | B confirmó versión 1 y A versión 2 en esta corrida; quedó un objeto visible y el checksum activo coincidió con GET. El orden no es determinista. | [JSON](evidencia/r6/concurrent.json) · [HTML](evidencia/r6/concurrent.html) |
+| Fallo antes de llegar a W | Se obtuvo `WriteQuorumError`; no quedó objeto activo/listado y los tres inventarios quedaron vacíos. | [JSON](evidencia/r6/partial.json) · [HTML](evidencia/r6/partial.html) |
+| `ActorDiedError` después del efecto PUT | La marca confirmó escritura antes de matar al actor. El cliente observó el error ambiguo; se usó `exp-ambiguous-stable-id` en ambos intentos con blob IDs distintos. El segundo intento llegó a W, quedó una versión visible y el blob huérfano se limpió tras reponer el actor. | [JSON](evidencia/r6/ambiguous.json) · [HTML](evidencia/r6/ambiguous.html) |
+| MetadataService cae después de confirmar | El primer commit quedó en WAL antes de matar al actor. Se observaron dos invocaciones con el mismo `request_id`; tras el reinicio quedó una versión y el checksum de GET coincidió. | [JSON](evidencia/r6/metadata-ambiguous.json) · [HTML](evidencia/r6/metadata-ambiguous.html) |
+| Lectura tras caída de actor StorageNode | Se mató `node-b`; GET devolvió los bytes y checksum desde la otra réplica. | [JSON](evidencia/r6/read-failover.json) · [HTML](evidencia/r6/read-failover.html) |
+| PUT con un actor caído | Tras matar `node-a`, el GET existente siguió leyendo y un PUT nuevo alcanzó W en el segundo intento usando `node-b` y `node-c`. | [JSON](evidencia/r6/node-down.json) · [HTML](evidencia/r6/node-down.html) |
+| Réplica corrupta y fallback | GET devolvió los bytes originales; MetadataService registró `node-a=CORRUPT` y `node-c=OK`. | [JSON](evidencia/r6/corrupt-fallback.json) · [HTML](evidencia/r6/corrupt-fallback.html) |
+| Nodo lento durante PUT | Con demora configurada de 1,5 s, PUT tardó 3,756 s en total y obtuvo dos ACK. El tiempo incluye inicio/gestión local de Ray y no mide latencia de red. | [JSON](evidencia/r6/latency.json) · [HTML](evidencia/r6/latency.html) |
+| Colocación física estricta | Los tres actores reportaron el mismo Ray node ID. El driver rechazó PUT con `RF=2 requires distinct physical Ray nodes`; no se demostró tolerancia a caída de máquina. | [JSON](evidencia/r6/placement.json) · [HTML](evidencia/r6/placement.html) |
+
+La corrida agregada está en [summary.json](evidencia/r6/summary.json) ·
+[summary.html](evidencia/r6/summary.html). Para regenerar todos los resultados y los
+informes, ejecuta el comando `all` de la sección anterior; los ensayos modifican datos
+temporales y no usan el Gateway/Docker nativo.
+
+## Escenarios adicionales de cobertura P16 y curso
+
+Los ensayos de llamada fallida, aislamiento/heal a nivel de actor, pérdida permanente de
+réplica tras ACK, doble caída, perfil de carga acotado y objetos grandes están documentados
+con sus límites y resultados en
+[`experimentos_brechas_p16.md`](experimentos_brechas_p16.md). Sus JSON y HTML están en
+[`evidencia/curso-p16/`](evidencia/curso-p16/). No representan particiones IP ni una campaña
+de sobrecarga sostenida.

@@ -1,0 +1,14 @@
+{
+  "alive_ray_nodes": 1,
+  "experiment_group": "R6/EX6",
+  "physical_separation_demonstrated": false,
+  "put_rejected": true,
+  "ray_nodes_by_storage_actor": {
+    "node-a": "7a706003b34500eebf0592c4d63cd6aebbd156230659ab85214579d0",
+    "node-b": "7a706003b34500eebf0592c4d63cd6aebbd156230659ab85214579d0",
+    "node-c": "7a706003b34500eebf0592c4d63cd6aebbd156230659ab85214579d0"
+  },
+  "ray_version": "2.60.0",
+  "reason": "RF=2 requires distinct physical Ray nodes; found 1 for 3 active StorageNodes",
+  "scenario": "physical-node-placement-guard"
+}

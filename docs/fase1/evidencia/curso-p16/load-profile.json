@@ -1,0 +1,43 @@
+{
+  "alive_ray_nodes": 1,
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "levels": [
+    {
+      "completed_with_quorum": 1,
+      "elapsed_s": 0.05,
+      "latency_p50_s": 0.049,
+      "latency_p95_s": 0.049,
+      "logical_puts": 1,
+      "payload_bytes_each": 65536,
+      "simultaneous_clients": 1,
+      "storage_attempts": 1,
+      "throughput_puts_per_s": 20.188
+    },
+    {
+      "completed_with_quorum": 4,
+      "elapsed_s": 0.185,
+      "latency_p50_s": 0.121,
+      "latency_p95_s": 0.183,
+      "logical_puts": 4,
+      "payload_bytes_each": 65536,
+      "simultaneous_clients": 4,
+      "storage_attempts": 4,
+      "throughput_puts_per_s": 21.635
+    },
+    {
+      "completed_with_quorum": 12,
+      "elapsed_s": 0.541,
+      "latency_p50_s": 0.294,
+      "latency_p95_s": 0.536,
+      "logical_puts": 12,
+      "payload_bytes_each": 65536,
+      "simultaneous_clients": 12,
+      "storage_attempts": 12,
+      "throughput_puts_per_s": 22.168
+    }
+  ],
+  "ray_version": "2.60.0",
+  "scenario": "bounded-concurrent-load-profile",
+  "scope_limit": "This is a bounded local load profile, not sustained open-loop overload; no queue-depth or admission-control metric is exposed.",
+  "workload": "closed-loop simultaneous PUT bursts; actor processing delay 25 ms"
+}

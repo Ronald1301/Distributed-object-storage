@@ -1,4 +1,5 @@
 """Comprueba si una tarea no lista en ray.wait continúa ejecutándose (issue #33)."""
+
 from __future__ import annotations
 
 import argparse
@@ -7,7 +8,7 @@ from pathlib import Path
 
 import ray
 
-from ray_proto.experimentos.common import (
+from ray_proto.experiments.common import (
     emit,
     init_ray,
     shutdown_ray,
@@ -46,14 +47,17 @@ def main() -> None:
             immediate = slow_finished.exists()
             ready_results = [ray.get(ref) for ref in ready]
             slow_result = ray.get(slow, timeout=10)
-            emit({
-                "ray_version": ray.__version__,
-                "ready_result": ready_results,
-                "unready_count_after_wait": len(remaining),
-                "slow_finished_immediately_after_wait": immediate,
-                "slow_finished_later": slow_finished.exists(),
-                "slow_task_result": slow_result,
-            }, args.output)
+            emit(
+                {
+                    "ray_version": ray.__version__,
+                    "ready_result": ready_results,
+                    "unready_count_after_wait": len(remaining),
+                    "slow_finished_immediately_after_wait": immediate,
+                    "slow_finished_later": slow_finished.exists(),
+                    "slow_task_result": slow_result,
+                },
+                args.output,
+            )
     finally:
         shutdown_ray(started_ray)
 
