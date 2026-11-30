@@ -1,0 +1,13 @@
+{
+  "acknowledged_replicas": [
+    "node-a",
+    "node-b"
+  ],
+  "alive_ray_nodes": 1,
+  "configured_delay_s": 1.5,
+  "experiment_group": "R6/EX6",
+  "observed_put_s": 3.756,
+  "ray_version": "2.60.0",
+  "request_id": "exp-slow-put",
+  "scenario": "slow-replica-put"
+}

@@ -1,0 +1,50 @@
+{
+  "alive_ray_nodes": 1,
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "ray_version": "2.60.0",
+  "results": [
+    {
+      "acknowledged_replicas": [
+        "node-a",
+        "node-c"
+      ],
+      "actual_sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be",
+      "bytes": 262144,
+      "checksum_matches": true,
+      "expected_sha256": "31a1f9dea0169551092d05e8bf4a446228c8c3eb4c9b713c66adcb7fd53c89be",
+      "get_s": 0.016,
+      "put_s": 0.038
+    },
+    {
+      "acknowledged_replicas": [
+        "node-b",
+        "node-c"
+      ],
+      "actual_sha256": "7e6b459d5bccff6d5d99aade45d2e2180ab8f2186b1c1ce86bea1c49be5619d6",
+      "bytes": 4194304,
+      "checksum_matches": true,
+      "expected_sha256": "7e6b459d5bccff6d5d99aade45d2e2180ab8f2186b1c1ce86bea1c49be5619d6",
+      "get_s": 0.023,
+      "put_s": 0.043
+    },
+    {
+      "acknowledged_replicas": [
+        "node-a",
+        "node-c"
+      ],
+      "actual_sha256": "bd9b5fdbeb867ac8c1ea33e6deacf9d7a5cf6a0e79e3af7d69ba2eebddb3a3e2",
+      "bytes": 16777216,
+      "checksum_matches": true,
+      "expected_sha256": "bd9b5fdbeb867ac8c1ea33e6deacf9d7a5cf6a0e79e3af7d69ba2eebddb3a3e2",
+      "get_s": 0.042,
+      "put_s": 0.085
+    }
+  ],
+  "scenario": "w8-large-object-roundtrip",
+  "scope_limit": "Ray driver buffers the full bytes value; this does not prove streaming or the native 64 MiB API limit.",
+  "sizes_tested_bytes": [
+    262144,
+    4194304,
+    16777216
+  ]
+}
