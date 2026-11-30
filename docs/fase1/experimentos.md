@@ -10,12 +10,14 @@ límites. Ninguna prueba local demuestra aislamiento entre máquinas físicas.
 
 ## Vocabulario y alcance
 
-Uso términos vistos en los laboratorios: **caída de proceso (crash-stop)**, **operación en
-vuelo**, **respuesta perdida**, **resultado ambiguo**, **retraso**, **concurrencia**,
-**serialización**, **reintento** y **efecto duplicado**. La carpeta `Clases/` del repo no
-contiene una tabla que asocie las etiquetas **F0–F21** a escenarios concretos. No asigno
-números F para no inventar una correspondencia; si el curso tiene esa tabla en otro
-material, queda pendiente añadir sus etiquetas exactas.
+Uso el vocabulario y las etiquetas del [catálogo oficial de escenarios F0–F21 y
+W1–W8](https://matcom.github.io/distributed-systems-2026/es/labs/scenarios/). La taxonomía
+está publicada en el sitio del curso, aunque no forme parte de la carpeta local `Clases/`.
+La correspondencia exacta de cada experimento ejecutado, y los casos del catálogo que aún
+faltan o no aplican a P16, están en
+[`cobertura_orientacion_p16.md`](cobertura_orientacion_p16.md). No todos los F son
+requisitos del object store: por ejemplo, F13/F14 presuponen 2PC y F19 presupone CRDT,
+mecanismos que el diseño actual no declara.
 
 Referencias de vocabulario: [Lab 0: notas del profesor](../../Clases/Lab0/Lab0%20-%20Notas%20del%20profesor.md),
 [Lab 1: solución en Python](<../../Clases/Lab1 - Materiales/Lab1 - Notas de la solución del laboratorio.md>) y

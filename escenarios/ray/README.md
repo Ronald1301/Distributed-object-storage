@@ -25,6 +25,13 @@ MetadataService y tres StorageNode temporales y guarda un JSON y un HTML autocon
 
 ## Correspondencia con los guiones nativos
 
+La [`baseline.txt` de la rama `native-v1`](https://github.com/Ronald1301/Distributed-object-storage/blob/native-v1/escenarios/baseline.txt) sube dos archivos, detiene un nodo,
+espera la re-replicaciÃ³n y verifica checksums antes/despuÃ©s. Su equivalente aproximado en
+Ray es ejecutar `lifecycle` como W1 y luego `node-down`/`read-failover`; la corrida `all`
+actual no es una comparaciÃ³n de rendimiento porque se ejecuta en un solo Ray node y no mide
+throughput ni percentiles. La evidencia nativa debe generarse en `native-v1`; ese archivo no
+estÃ¡ presente en la rama del prototipo Ray.
+
 | Guion nativo | Adaptación disponible en Ray | Diferencias que siguen pendientes |
 |---|---|---|
 | [`archivo.txt`](../archivo.txt) | `lifecycle` cubre PUT, GET con SHA-256, LIST y DELETE; `corrupt-fallback` altera una réplica y prueba la lectura de la copia válida. | No hay operaciones de terminal `HEAD`, `locate` ni `events`. La colocación se puede consultar en metadatos/código, pero aún no existe una API equivalente de inspección. |

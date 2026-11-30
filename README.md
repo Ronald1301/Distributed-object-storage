@@ -82,6 +82,9 @@ Estos guiones llaman a `RayObjectDriver` para probar el ciclo PUT/GET/LIST/DELET
 lectura tras caída/corrupción, PUT parcial y ambiguo, latencia, concurrencia y el rechazo de
 réplicas co-ubicadas. Con Ray instalado en `.venv`, desde la raíz:
 
+La revisión contra la metodología y las brechas de escenarios F/W están en
+[`docs/fase1/cobertura_orientacion_p16.md`](docs/fase1/cobertura_orientacion_p16.md).
+
 ```bash
 python -m ray_proto.experiments.driver_operations lifecycle --output docs/fase1/evidencia/r6/lifecycle.json
 python -m ray_proto.experiments.driver_operations node-down --output docs/fase1/evidencia/r6/node-down.json

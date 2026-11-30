@@ -1,59 +1,51 @@
 # Estado de issues del proyecto
 
-**Revisado:** 29 de noviembre de 2026. Estado contrastado con GitHub y con las ramas
-locales. Un issue sólo se considera integrado cuando el PR correspondiente se fusiona.
+**Revisado:** 29 de noviembre de 2026. Estado contrastado con GitHub y las ramas disponibles.
 
 ## Resumen
 
 - Cerrados: #1, #2, #6, #30, #31, #33, #35, #45, #47 y #48.
-- R6/#32 está implementada en PR #58, que espera revisión de Agustín.
-- EX6/#46 está implementada en `feat/46-ray-quorum`, apilada sobre #58. Su PR debe
-  esperar a que #58 se integre y después cambiar su base a `ray-prototype`.
-- Ninguno de los PRs de R6/EX6 debe fusionarse por Ronald: corresponde la aprobación del
-  otro integrante, como establece el flujo del equipo.
+- [R6/#32](https://github.com/Ronald1301/Distributed-object-storage/issues/32) espera la revisión de Agustín en [PR #58](https://github.com/Ronald1301/Distributed-object-storage/pull/58).
+- [EX6/#46](https://github.com/Ronald1301/Distributed-object-storage/issues/46) está implementada en [PR #59](https://github.com/Ronald1301/Distributed-object-storage/pull/59), apilada hacia `feat/32-ray-driver`; tras integrar #58 se cambia la base de #59 a `ray-prototype`.
+- Los PR de R6/EX6 requieren aprobación y merge del otro integrante.
 
-## Cerrados
+## Issues cerrados
 
 | Issue | Trabajo integrado |
 |---|---|
-| [#1](https://github.com/Ronald1301/Distributed-object-storage/issues/1) | Ramas y flujo de PR, PRs [#26](https://github.com/Ronald1301/Distributed-object-storage/pull/26) y [#27](https://github.com/Ronald1301/Distributed-object-storage/pull/27) |
-| [#2](https://github.com/Ronald1301/Distributed-object-storage/issues/2) | Limpieza del repo, PR [#28](https://github.com/Ronald1301/Distributed-object-storage/pull/28) |
-| [#6](https://github.com/Ronald1301/Distributed-object-storage/issues/6) | Tests del reconciliador, PR [#29](https://github.com/Ronald1301/Distributed-object-storage/pull/29) |
-| [#30](https://github.com/Ronald1301/Distributed-object-storage/issues/30) | Ramas y escenario base, PRs [#40](https://github.com/Ronald1301/Distributed-object-storage/pull/40) y [#41](https://github.com/Ronald1301/Distributed-object-storage/pull/41) |
-| [#31](https://github.com/Ronald1301/Distributed-object-storage/issues/31) | StorageNode, PR [#42](https://github.com/Ronald1301/Distributed-object-storage/pull/42) |
-| [#33](https://github.com/Ronald1301/Distributed-object-storage/issues/33) | Experimentos Ray R4, PR [#57](https://github.com/Ronald1301/Distributed-object-storage/pull/57); se verificó que caída PUT/GET, latencia, concurrencia y documentación/evidencia cumplen el criterio del issue |
-| [#35](https://github.com/Ronald1301/Distributed-object-storage/issues/35) | MetadataService y WAL, PRs [#43](https://github.com/Ronald1301/Distributed-object-storage/pull/43) y [#51](https://github.com/Ronald1301/Distributed-object-storage/pull/51) |
-| [#45](https://github.com/Ronald1301/Distributed-object-storage/issues/45) | Reinicio de StorageNode, PR [#49](https://github.com/Ronald1301/Distributed-object-storage/pull/49); cerrado en GitHub durante esta tarea |
-| [#47](https://github.com/Ronald1301/Distributed-object-storage/issues/47) | MetadataService detached, PRs [#51](https://github.com/Ronald1301/Distributed-object-storage/pull/51) y [#52](https://github.com/Ronald1301/Distributed-object-storage/pull/52); cerrado durante esta tarea |
-| [#48](https://github.com/Ronald1301/Distributed-object-storage/issues/48) | Mapa comparativo Ray, PR [#55](https://github.com/Ronald1301/Distributed-object-storage/pull/55); cerrado durante esta tarea |
+| [#1](https://github.com/Ronald1301/Distributed-object-storage/issues/1) | Flujo de ramas y PRs #26/#27 |
+| [#2](https://github.com/Ronald1301/Distributed-object-storage/issues/2) | Limpieza de repositorio, PR #28 |
+| [#6](https://github.com/Ronald1301/Distributed-object-storage/issues/6) | Tests del reconciliador, PR #29 |
+| [#30](https://github.com/Ronald1301/Distributed-object-storage/issues/30) | Ramas y escenario base, PRs #40/#41 |
+| [#31](https://github.com/Ronald1301/Distributed-object-storage/issues/31) | StorageNode, PR #42 |
+| [#33](https://github.com/Ronald1301/Distributed-object-storage/issues/33) | Experimentos Ray de crash PUT/GET, nodo lento, concurrencia y evidencia, PR #57 |
+| [#35](https://github.com/Ronald1301/Distributed-object-storage/issues/35) | MetadataService/WAL, PRs #43/#51 |
+| [#45](https://github.com/Ronald1301/Distributed-object-storage/issues/45) | Reinicio de StorageNode, PR #49 |
+| [#47](https://github.com/Ronald1301/Distributed-object-storage/issues/47) | MetadataService detached, PRs #51/#52 |
+| [#48](https://github.com/Ronald1301/Distributed-object-storage/issues/48) | Mapa de dependencias Ray, PR #55 |
 
-## Abiertos y estado del trabajo
+## Issues abiertos
 
-| Issue | Estado actual | Próximo paso |
+| Issue | Estado | Próximo paso |
 |---|---|---|
-| [#32 — R6, operaciones Ray](https://github.com/Ronald1301/Distributed-object-storage/issues/32) | Implementada en [`feat/32-ray-driver`](https://github.com/Ronald1301/Distributed-object-storage/pull/58); PR #58 abierto a `ray-prototype`, Agustín solicitado como revisor. | Esperar aprobación y merge de Agustín. |
-| [#33 — R4, experimentos Ray](https://github.com/Ronald1301/Distributed-object-storage/issues/33) | Los cinco experimentos originales están en PR #57. Esta rama añade reportes HTML y escenarios del driver para CRUD, fallos, latencia, concurrencia, quórum y ubicación. | Incluir la ampliación en el PR apilado y cerrar después del merge si cubre el criterio del issue. |
-| [#34 — R9, ai_use/README/plan](https://github.com/Ronald1301/Distributed-object-storage/issues/34) | Sin PR que lo complete. | Preparar guía y cambios requeridos por el issue. |
-| [#36 — contrato de comportamiento](https://github.com/Ronald1301/Distributed-object-storage/issues/36) | PR #53 se cerró sin merge. | Retomar el contrato desde el comportamiento actual. |
-| [#37 — arquitectura Ray](https://github.com/Ronald1301/Distributed-object-storage/issues/37) | Diagrama base en PR #56; esta rama actualiza los flujos PUT/GET y escenarios en `docs/fase1/arquitectura.md`. | Revisar los cambios tras integrar #58 y el PR apilado. |
-| [#38 — mapa del middleware nativo](https://github.com/Ronald1301/Distributed-object-storage/issues/38) | Pendiente; no es la extensión Ray #48, ya cerrada. | Agustín continúa el mapa nativo. |
-| [#46 — EX6, extensión de R6](https://github.com/Ronald1301/Distributed-object-storage/issues/46) | Implementada localmente en `feat/46-ray-quorum`: `ray.wait`/`ray.get`, ACK exitosos, retry con el mismo `request_id`, commit idempotente, placement estricto, tests y evidencia reproducible. | Crear PR apilado sobre #58 y esperar review/merge. La prueba local demuestra rechazo de actores co-ubicados; no demuestra separación física positiva. |
+| [#32 — R6](https://github.com/Ronald1301/Distributed-object-storage/issues/32) | PR #58 abierto a `ray-prototype`, Agustín solicitado como revisor. | Esperar aprobación/merge. |
+| [#34 — R9](https://github.com/Ronald1301/Distributed-object-storage/issues/34) | Sin PR que lo complete. | Preparar `ai_use`, guía de ejecución Ray y documentación solicitada. |
+| [#36 — contrato de comportamiento](https://github.com/Ronald1301/Distributed-object-storage/issues/36) | PR #53 se cerró sin merge. | Retomar contrato desde el comportamiento actual. |
+| [#37 — arquitectura Ray](https://github.com/Ronald1301/Distributed-object-storage/issues/37) | PR #56 aporta el diagrama; los flujos del driver se actualizaron en PR #59. | Revisar después de integrar #58 y retargetear #59. |
+| [#38 — mapa del middleware nativo](https://github.com/Ronald1301/Distributed-object-storage/issues/38) | Pendiente, asignado a Agustín. | Completar el mapa nativo; no confundir con #48, ya cerrado. |
+| [#46 — EX6](https://github.com/Ronald1301/Distributed-object-storage/issues/46) | PR #59 abierto contra `feat/32-ray-driver`, Agustín solicitado como revisor. | Fusionar #58 primero; cambiar base de #59 a `ray-prototype`; esperar revisión/merge. |
 
-**Actualización de PR:** [#59](https://github.com/Ronald1301/Distributed-object-storage/pull/59) está abierto contra `feat/32-ray-driver`, con Agustín solicitado como revisor. Tras integrar #58, cambiar su base a `ray-prototype`.
+Los issues originales #3–#25 que no aparecen en las tablas anteriores siguen abiertos.
+Consultar GitHub para sus responsables y criterios vigentes.
 
-Siguen abiertos también los issues originales #3, #4, #5, #7, #8 y #9–#25, salvo los
-marcados arriba como cerrados. Ver sus responsables y requisitos directamente en GitHub.
+## Por qué R6 tiene base y extensión
 
-## Por qué R6 tuvo un PR base y una extensión
-
-El issue #32 especifica las operaciones del driver, RF=2/W=2, HRW, idempotencia,
-checksum/fallback, DELETE/LIST y pruebas. La extensión #46 exige manejo explícito de
-respuestas de actor ambiguas, `ray.wait` para reunir ACKs y colocación en nodos distintos.
-Por eso #58 puede completar su alcance y aun así dejar trabajo para EX6. La rama actual
-implementa ambos alcances de forma apilada; el orden de integración sigue siendo primero
-#58 y luego el PR de #46.
+El issue #32 pide el driver y las operaciones Ray, RF=2/W=2, HRW, idempotencia,
+checksum/fallback, DELETE/LIST y pruebas. El issue #46 añade `ray.wait`/`ray.get`, ACK
+reales, respuestas ambiguas y colocación de réplicas en nodos distintos. Por eso #58 cubre
+el issue base y #59, apilado, cubre EX6. La integración debe conservar ese orden.
 
 ## Identificadores EX
 
-Las extensiones son issues separados: EX2=#45, EX6=#46, EX3=#47 y EX8=#48. Sus números
-oficiales son los IDs de GitHub; las etiquetas EX sólo ayudan a relacionarlas con R2/R6/R3/R8.
+Las extensiones son issues separados: EX2=#45, EX6=#46, EX3=#47 y EX8=#48. Los números de
+issue son las referencias oficiales; las etiquetas EX sólo ayudan a relacionarlas con R2/R6/R3/R8.
