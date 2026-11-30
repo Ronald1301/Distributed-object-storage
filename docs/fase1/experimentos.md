@@ -196,3 +196,12 @@ La corrida agregada está en [summary.json](evidencia/r6/summary.json) ·
 [summary.html](evidencia/r6/summary.html). Para regenerar todos los resultados y los
 informes, ejecuta el comando `all` de la sección anterior; los ensayos modifican datos
 temporales y no usan el Gateway/Docker nativo.
+
+## Escenarios adicionales de cobertura P16 y curso
+
+Los ensayos de llamada fallida, aislamiento/heal a nivel de actor, pérdida permanente de
+réplica tras ACK, doble caída, perfil de carga acotado y objetos grandes están documentados
+con sus límites y resultados en
+[`experimentos_brechas_p16.md`](experimentos_brechas_p16.md). Sus JSON y HTML están en
+[`evidencia/curso-p16/`](evidencia/curso-p16/). No representan particiones IP ni una campaña
+de sobrecarga sostenida.

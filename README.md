@@ -84,6 +84,18 @@ réplicas co-ubicadas. Con Ray instalado en `.venv`, desde la raíz:
 
 La revisión contra la metodología y las brechas de escenarios F/W están en
 [`docs/fase1/cobertura_orientacion_p16.md`](docs/fase1/cobertura_orientacion_p16.md).
+Los ensayos nuevos sobre esas brechas (hipótesis, límites, resultados y evidencia JSON/HTML)
+están en [`docs/fase1/experimentos_brechas_p16.md`](docs/fase1/experimentos_brechas_p16.md).
+
+Para repetirlos en Ray local:
+
+```bash
+python -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+En PowerShell utiliza `\.venv\Scripts\python.exe` si Ray está instalado en `.venv`.
+Estos ensayos simulan fallos en las llamadas de actores, no fallos de red físicos; los
+resultados y limitaciones están descritos en el informe enlazado.
 
 ```bash
 python -m ray_proto.experiments.driver_operations lifecycle --output docs/fase1/evidencia/r6/lifecycle.json

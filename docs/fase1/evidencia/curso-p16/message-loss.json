@@ -1,0 +1,38 @@
+{
+  "active_version": 1,
+  "alive_ray_nodes": 1,
+  "attempt_history": [
+    {
+      "attempt": 1,
+      "blob_id": "01M8N5RPPXWNZDV31PW66V79AF",
+      "failures": {
+        "node-b": "RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=<course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70>)\n  File \"python\\\\ray\\\\_raylet.pyx\", line 2205, in ray._raylet.execute_task\n  File \"python\\\\ray\\\\_raylet.pyx\", line 2147, in ray._raylet.execute_task.function_executor\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\", line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\", line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\", line 61, in put\n    raise ConnectionError(\"injected lost actor call before PUT effect\")\nConnectionError: injected lost actor call before PUT effect"
+      },
+      "request_id": "course-f4-message-loss-stable-id",
+      "successful_nodes": [
+        "node-c"
+      ]
+    },
+    {
+      "attempt": 2,
+      "blob_id": "01M8N5RPQAPH413BT56VV32NNT",
+      "failures": {
+        "node-b": "RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=<course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70>)\n  File \"python\\\\ray\\\\_raylet.pyx\", line 2205, in ray._raylet.execute_task\n  File \"python\\\\ray\\\\_raylet.pyx\", line 2147, in ray._raylet.execute_task.function_executor\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\", line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\", line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \"D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\", line 61, in put\n    raise ConnectionError(\"injected lost actor call before PUT effect\")\nConnectionError: injected lost actor call before PUT effect"
+      },
+      "request_id": "course-f4-message-loss-stable-id",
+      "successful_nodes": [
+        "node-c",
+        "node-a"
+      ]
+    }
+  ],
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "get_checksum_matches": true,
+  "injected_drops": 1,
+  "injected_node": "node-b",
+  "injection_layer": "storage actor method boundary; not packet loss",
+  "ray_version": "2.60.0",
+  "request_id": "course-f4-message-loss-stable-id",
+  "scenario": "f4-bounded-application-call-loss",
+  "visible_versions": 1
+}
