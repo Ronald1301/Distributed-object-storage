@@ -1,7 +1,7 @@
 # Experimentos para cubrir brechas de P16
 
-**Fecha de ejecución:** 29 de noviembre de 2026  
-**Entorno:** Windows, Python 3.14.10, Ray 2.60.0, un único nodo Ray local. Los tres actores de almacenamiento se ejecutaron en el mismo host.  
+**Fecha de ejecución:** 29 de noviembre de 2026
+**Entorno:** Windows, Python 3.14.10, Ray 2.60.0, un único nodo Ray local. Los tres actores de almacenamiento se ejecutaron en el mismo host.
 **Propósito:** añadir evidencia experimental para los casos que la auditoría de cobertura identificó como faltantes. Estos ensayos son sobre el driver Ray y no sustituyen la ejecución de los guiones nativos.
 
 ## Cómo reproducir
