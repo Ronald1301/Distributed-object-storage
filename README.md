@@ -24,6 +24,66 @@ El trabajo se organiza por fases. Cada cambio se integra mediante un pull reques
 
 Los PR de la versión nativa de referencia deben dirigirse a `native-v1`; los del prototipo, a `ray-prototype`. Los cambios documentales generales pueden proponerse contra `main`.
 
+### Ejecutar la versión nativa (`native-v1`)
+
+Esta es la versión con API HTTP y UI. Clona su rama y levanta los servicios con Docker Compose:
+
+```bash
+git clone --branch native-v1 https://github.com/Ronald1301/Distributed-object-storage.git native-project
+cd native-project
+docker compose up -d --build --wait
+```
+
+Abre <http://localhost:8080/ui>. Para comprobar el servicio usa `docker compose ps` y
+`python scripts/p16.py status`. Los requisitos, comandos de uso y opciones para detener el
+sistema están en las secciones siguientes de este README.
+
+### Ejecutar y probar la versión Ray
+
+`ray-prototype` contiene los actores y el driver de las operaciones P16, además de los
+experimentos. Es un prototipo de biblioteca/driver: no levanta la API HTTP ni la UI de
+`native-v1`. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
+separación física entre máquinas.
+
+Clona la rama y crea un entorno virtual:
+
+```bash
+git clone --branch ray-prototype https://github.com/Ronald1301/Distributed-object-storage.git ray-project
+cd ray-project
+python -m venv .venv
+```
+
+Instala Ray y ejecuta las pruebas. La evidencia del driver se generó con Ray 2.60.0 en
+Windows; el mapa de dependencias registra además una comprobación con Ray 2.60.1 en macOS.
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\python.exe -m pip install "ray==2.60.0"
+.\.venv\Scripts\python.exe -m unittest discover -s ray_proto\tests -p "test_*.py"
+.\.venv\Scripts\python.exe -m unittest ray_proto.tests.e2e_test
+```
+
+```bash
+# Linux / macOS
+.venv/bin/python -m pip install "ray==2.60.0"
+.venv/bin/python -m unittest discover -s ray_proto/tests -p 'test_*.py'
+.venv/bin/python -m unittest ray_proto.tests.e2e_test
+```
+
+Para repetir los experimentos, usa los comandos desde la raíz de ese clon:
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+.\.venv\Scripts\python.exe -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+```bash
+.venv/bin/python -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+.venv/bin/python -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+En el clon Ray consulta el [manual de experimentos](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/experimentos.md), la [auditoría P16](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/cobertura_orientacion_p16.md) y los [experimentos de brechas](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/experimentos_brechas_p16.md). Para levantar la versión nativa con HTTP y UI, sigue las instrucciones de Docker de este README; no mezcles sus comandos con el prototipo Ray.
+
 ```
 Cliente ──HTTP──▶ Gateway :8080 ──▶ storage1 / storage2 / storage3 (+ storage4 opcional)
                      │                   (cada uno con su propio volumen Docker)
@@ -320,6 +380,23 @@ docs/COMANDOS.md           referencia de todos los comandos
 - **Ver qué está pasando**: `docker compose logs -f gateway` o `python3 scripts/p16.py events 50`.
 
 ---
+
+<!-- ai_use:start -->
+## ai_use — Declaración de uso de inteligencia artificial
+
+- **Herramienta registrada:** OpenAI Codex.
+- **Uso:** apoyo para explorar el repositorio, preparar y revisar cambios de código,
+  redactar y mantener documentación, y preparar guiones de experimentación.
+- **Decisiones y responsabilidad:** las decisiones de diseño distribuido y la aceptación
+  de cambios corresponden a Ronald y Agustín. El equipo revisa las propuestas y responde
+  por el código y los documentos integrados.
+- **Resultados:** los informes experimentales deben reflejar sólo ejecuciones observadas;
+  la asistencia de IA no sustituye la ejecución ni la revisión de la evidencia.
+- **Alcance de esta declaración:** registra el uso de Codex visible en el trabajo del repo.
+  Cada integrante debe añadir otras herramientas que haya usado para producir aportes al
+  proyecto antes de la entrega.
+
+<!-- ai_use:end -->
 
 ## Enunciado inicial del proyecto
 
