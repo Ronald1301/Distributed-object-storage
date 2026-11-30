@@ -4,6 +4,7 @@ Evidencia para el mapa de dependencias (#38): reinicio real del actor por Ray,
 descubrimiento por nombre, vida del actor ``detached`` más allá de su driver (#47)
 y tipo de las excepciones a través de Ray.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -76,19 +77,32 @@ class MetadataServiceRayTests(unittest.TestCase):
         )
 
     def tearDown(self) -> None:
+        # Close the WAL before killing the actor so Windows can remove its temp dir.
+        try:
+            ray.get(self.actor.close.remote(), timeout=10)
+        except ray.exceptions.RayError:
+            pass
         ray.kill(self.actor, no_restart=True)
         self.temp_dir.cleanup()
 
     def commit(self, key: str, data: bytes) -> dict:
         reserved = ray.get(self.actor.reserve.remote("b", key))
-        obj, _ = ray.get(self.actor.commit_version.remote(
-            object_id=reserved["id"], blob_id=metadata_actor.new_ulid(), size=len(data),
-            checksum=hashlib.sha256(data).hexdigest(), content_type="text/plain",
-            user_metadata={}, node_ids=["storage1", "storage2"],
-        ))
+        obj, _ = ray.get(
+            self.actor.commit_version.remote(
+                object_id=reserved["id"],
+                blob_id=metadata_actor.new_ulid(),
+                size=len(data),
+                checksum=hashlib.sha256(data).hexdigest(),
+                content_type="text/plain",
+                user_metadata={},
+                node_ids=["storage1", "storage2"],
+            )
+        )
         return obj
 
-    def wait_restarted(self, old_pid: int, timeout_s: float = 60) -> tuple[dict, list[str]]:
+    def wait_restarted(
+        self, old_pid: int, timeout_s: float = 60
+    ) -> tuple[dict, list[str]]:
         """Espera a que responda un proceso distinto de ``old_pid``.
 
         ``ray.kill`` es asíncrono: la primera llamada puede contestarla todavía el
@@ -103,10 +117,14 @@ class MetadataServiceRayTests(unittest.TestCase):
             except ray.exceptions.RayError as exc:
                 errors.append(type(exc).__name__)
             if time.monotonic() > deadline:
-                self.fail(f"el actor no se reinició en {timeout_s} s (errores: {errors})")
+                self.fail(
+                    f"el actor no se reinició en {timeout_s} s (errores: {errors})"
+                )
             time.sleep(0.05)
 
-    def test_killed_actor_is_restarted_by_ray_and_rebuilds_state_from_disk(self) -> None:
+    def test_killed_actor_is_restarted_by_ray_and_rebuilds_state_from_disk(
+        self,
+    ) -> None:
         self.commit("k", b"sobrevive al reinicio")
         before = ray.get(self.actor.dump_state.remote())
         pid_before = ray.get(self.actor.stats.remote())["pid"]
@@ -118,16 +136,32 @@ class MetadataServiceRayTests(unittest.TestCase):
 
         self.assertEqual(stats["recovery"]["replayed_records"], 2)  # reserve + commit
         self.assertEqual(ray.get(self.actor.dump_state.remote()), before)
-        print(f"\n[evidencia] pid {pid_before} -> {stats['pid']}; {elapsed:.2f} s hasta responder; "
-              f"errores durante el reinicio: {sorted(set(errors)) or 'ninguno'}; recovery={stats['recovery']}")
+        print(
+            f"\n[evidencia] pid {pid_before} -> {stats['pid']}; {elapsed:.2f} s hasta responder; "
+            f"errores durante el reinicio: {sorted(set(errors)) or 'ninguno'}; recovery={stats['recovery']}"
+        )
 
     def run_other_driver(self, detached: dict, attached: dict) -> dict:
         env = dict(os.environ)
-        env.pop("RAY_ADDRESS", None)  # se conecta a la dirección explícita de este clúster
+        env.pop(
+            "RAY_ADDRESS", None
+        )  # se conecta a la dirección explícita de este clúster
         done = subprocess.run(
-            [sys.executable, "-c", _OTHER_DRIVER, ray.get_runtime_context().gcs_address,
-             detached["root"], detached["name"], attached["root"], attached["name"]],
-            capture_output=True, text=True, timeout=180, env=env, check=False,
+            [
+                sys.executable,
+                "-c",
+                _OTHER_DRIVER,
+                ray.get_runtime_context().gcs_address,
+                detached["root"],
+                detached["name"],
+                attached["root"],
+                attached["name"],
+            ],
+            capture_output=True,
+            text=True,
+            timeout=180,
+            env=env,
+            check=False,
         )
         self.assertEqual(done.returncode, 0, done.stderr[-3000:])
         return json.loads(done.stdout.strip().splitlines()[-1])
@@ -146,11 +180,18 @@ class MetadataServiceRayTests(unittest.TestCase):
             except ray.exceptions.GetTimeoutError:
                 pass
             time.sleep(0.1)
-        self.fail(f"el actor {name} sigue vivo {timeout_s} s después de terminar su driver")
+        self.fail(
+            f"el actor {name} sigue vivo {timeout_s} s después de terminar su driver"
+        )
 
     def kill_by_name(self, name: str) -> None:
         try:
-            ray.kill(metadata_actor.get_metadata_service(name), no_restart=True)
+            actor = metadata_actor.get_metadata_service(name)
+            try:
+                ray.get(actor.close.remote(), timeout=10)
+            except ray.exceptions.RayError:
+                pass
+            ray.kill(actor, no_restart=True)
         except (ValueError, ray.exceptions.RayError):
             pass
 
@@ -158,8 +199,14 @@ class MetadataServiceRayTests(unittest.TestCase):
         roots = tempfile.TemporaryDirectory()
         self.addCleanup(roots.cleanup)
         tag = uuid.uuid4().hex[:8]
-        detached = {"root": str(Path(roots.name) / "detached"), "name": f"p16-metadata-detached-{tag}"}
-        attached = {"root": str(Path(roots.name) / "attached"), "name": f"p16-metadata-attached-{tag}"}
+        detached = {
+            "root": str(Path(roots.name) / "detached"),
+            "name": f"p16-metadata-detached-{tag}",
+        }
+        attached = {
+            "root": str(Path(roots.name) / "attached"),
+            "name": f"p16-metadata-attached-{tag}",
+        }
 
         created = self.run_other_driver(detached, attached)
         self.addCleanup(self.kill_by_name, detached["name"])
@@ -172,9 +219,14 @@ class MetadataServiceRayTests(unittest.TestCase):
 
         # El detached sigue siendo el mismo proceso, con su estado, y se encuentra por nombre.
         survivor = metadata_actor.get_metadata_service(detached["name"])
-        self.assertEqual(ray.get(survivor.stats.remote(), timeout=30)["pid"], created["detached"]["pid"])
-        self.assertEqual(ray.get(survivor.find_active.remote("b", "k"), timeout=30)["id"],
-                         created["detached"]["object_id"])
+        self.assertEqual(
+            ray.get(survivor.stats.remote(), timeout=30)["pid"],
+            created["detached"]["pid"],
+        )
+        self.assertEqual(
+            ray.get(survivor.find_active.remote("b", "k"), timeout=30)["id"],
+            created["detached"]["object_id"],
+        )
 
         # Lo que confirmó el actor muerto sigue en su disco: un actor nuevo lo reconstruye.
         recreated = metadata_actor.get_or_create_metadata_service(
@@ -182,11 +234,15 @@ class MetadataServiceRayTests(unittest.TestCase):
         )
         self.addCleanup(self.kill_by_name, attached["name"])
         stats = ray.get(recreated.stats.remote(), timeout=60)
-        self.assertEqual(ray.get(recreated.find_active.remote("b", "k"), timeout=30)["id"],
-                         created["attached"]["object_id"])
-        print(f"\n[evidencia] no detached: muerto {elapsed:.2f} s después de terminar su driver "
-              f"({seen}); detached: mismo pid {created['detached']['pid']} y mismo objeto; "
-              f"recreado sobre el mismo disco: replayed_records={stats['recovery']['replayed_records']}")
+        self.assertEqual(
+            ray.get(recreated.find_active.remote("b", "k"), timeout=30)["id"],
+            created["attached"]["object_id"],
+        )
+        print(
+            f"\n[evidencia] no detached: muerto {elapsed:.2f} s después de terminar su driver "
+            f"({seen}); detached: mismo pid {created['detached']['pid']} y mismo objeto; "
+            f"recreado sobre el mismo disco: replayed_records={stats['recovery']['replayed_records']}"
+        )
 
     def test_actor_is_discoverable_by_name(self) -> None:
         obj = self.commit("k", b"x")
@@ -197,11 +253,17 @@ class MetadataServiceRayTests(unittest.TestCase):
 
     def test_application_errors_keep_their_type_through_ray(self) -> None:
         with self.assertRaises(metadata_actor.CommitConflict):
-            ray.get(self.actor.commit_version.remote(
-                object_id="NO-EXISTE", blob_id=metadata_actor.new_ulid(), size=0,
-                checksum=hashlib.sha256(b"").hexdigest(), content_type="text/plain",
-                user_metadata={}, node_ids=["storage1"],
-            ))
+            ray.get(
+                self.actor.commit_version.remote(
+                    object_id="NO-EXISTE",
+                    blob_id=metadata_actor.new_ulid(),
+                    size=0,
+                    checksum=hashlib.sha256(b"").hexdigest(),
+                    content_type="text/plain",
+                    user_metadata={},
+                    node_ids=["storage1"],
+                )
+            )
 
 
 if __name__ == "__main__":

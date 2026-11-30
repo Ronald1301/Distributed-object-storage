@@ -1,0 +1,12 @@
+{
+  "alive_ray_nodes": 1,
+  "corrupted_replica": "node-a",
+  "experiment_group": "R6/EX6",
+  "fallback_returned_original_bytes": true,
+  "ray_version": "2.60.0",
+  "replica_statuses": {
+    "node-a": "CORRUPT",
+    "node-b": "OK"
+  },
+  "scenario": "read-fallback-after-checksum-failure"
+}

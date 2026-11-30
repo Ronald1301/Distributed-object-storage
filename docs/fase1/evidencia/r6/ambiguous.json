@@ -1,0 +1,41 @@
+{
+  "active_version": 1,
+  "alive_ray_nodes": 1,
+  "attempts": [
+    {
+      "attempt": 1,
+      "blob_id": "01M8MV9P0TVESJBA3NMSRPRKNP",
+      "failures": {
+        "node-c": "ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 2c778e6f95c6c296150a676301000000\n\tpid: 29384\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`."
+      },
+      "request_id": "exp-ambiguous-stable-id",
+      "successful_nodes": [
+        "node-b"
+      ]
+    },
+    {
+      "attempt": 2,
+      "blob_id": "01M8MV9R50W6W57X7NZGH8Z0HC",
+      "failures": {
+        "node-c": "ambiguous ActorDiedError: The actor died unexpectedly before finishing this task.\n\tclass_name: ExperimentStorageNode\n\tactor_id: 2c778e6f95c6c296150a676301000000\n\tpid: 29384\n\tnamespace: aaceb084-6560-436c-94dc-2fe042cf0841\n\tip: 127.0.0.1\nThe actor is dead because it was killed by `ray.kill`."
+      },
+      "request_id": "exp-ambiguous-stable-id",
+      "successful_nodes": [
+        "node-b",
+        "node-a"
+      ]
+    }
+  ],
+  "effect_marker_observed_before_kill": true,
+  "experiment_group": "R6/EX6",
+  "failed_node_inventory_after_recovery": 0,
+  "get_checksum_matches": true,
+  "orphan_cleanup": {
+    "cleaned": 1,
+    "pending": 0
+  },
+  "ray_version": "2.60.0",
+  "request_id": "exp-ambiguous-stable-id",
+  "scenario": "actor-error-after-put-effect",
+  "visible_objects": 1
+}

@@ -102,14 +102,19 @@ atiende de una en una, es un cuello de botella de rendimiento.
 - No hay equivalente del *advisory lock* del reconciliador (`RECONCILER_LOCK`): si
   hubiera dos drivers reconciliando, nada los excluye. Queda como pregunta abierta.
 
-## Por acordar con Ronald (driver, #32)
+## Contratos del driver implementados (#32/#46) y límites pendientes
 
-1. `commit_version(..., request_id=...)`: un `request_id` por PUT del cliente, el mismo
-   en los reintentos y un `blob_id` nuevo en cada intento.
-2. Tiempos como `float` epoch.
-3. Nombre y namespace del actor: `p16-metadata` / `p16`. Los StorageNode (PR #49) usan
-   otro namespace (`p16-storage-v1`) y `max_restarts=1`; falta decidir si se unifican.
-4. Si la membresía (`upsert_node`, peso, `DRAINING`) se guarda aquí o la lleva el driver.
+1. `commit_version(..., request_id=...)` usa el mismo `request_id` al reintentar el PUT y
+   un `blob_id` nuevo para cada intento de réplica. Si la respuesta al commit se pierde, el
+   driver lo repite y el MetadataService devuelve la versión ya confirmada.
+2. Los tiempos se guardan como `float` epoch.
+3. Namespaces acordados: MetadataService `p16`; StorageNode `p16-storage-v1`, con
+   `max_restarts=1` explícito (PR #49). No se unifican.
+4. El MetadataService conserva `upsert_node`/peso/membresía. El driver registra actores
+   activos, pero no implementa todavía alta dinámica, `DRAINING`, reequilibrado ni drain.
+5. El driver exige RF actores en Ray `node_id` distintos por defecto. La factory permite
+   afinidad dura al crear StorageNode. La prueba de clúster multi-host sigue pendiente; los
+   tests locales prueban únicamente que la colocación en un único nodo se rechaza.
 
 ## Preguntas para la versión nativa (Fase 2)
 

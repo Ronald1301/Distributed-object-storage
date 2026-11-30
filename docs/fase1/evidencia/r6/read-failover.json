@@ -1,0 +1,13 @@
+{
+  "alive_ray_nodes": 1,
+  "checksum_matches": true,
+  "experiment_group": "R6/EX6",
+  "failed_storage_actor": "node-b",
+  "initial_replicas": [
+    "node-b",
+    "node-c"
+  ],
+  "other_replica_read_succeeded": true,
+  "ray_version": "2.60.0",
+  "scenario": "read-after-storage-actor-failure"
+}

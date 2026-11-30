@@ -64,6 +64,7 @@ def write_html_report(result: dict[str, Any], target: Path) -> None:
     """Write a self-contained, offline HTML view next to an experiment's JSON."""
     target.parent.mkdir(parents=True, exist_ok=True)
     title = target.stem.replace("_", " ").replace("-", " ").title()
+    experiment_group = str(result.get("experiment_group", "R4"))
     metrics = _report_metrics(result)
     sections = _report_sections(result)
     raw_json = html.escape(
@@ -80,7 +81,7 @@ def write_html_report(result: dict[str, Any], target: Path) -> None:
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{html.escape(title)} · Experimento R4</title>
+  <title>{html.escape(title)} · Experimento {html.escape(experiment_group)}</title>
   <style>
     :root {{ color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
       background: #f3f6fb; color: #172033; }}
@@ -108,7 +109,7 @@ def write_html_report(result: dict[str, Any], target: Path) -> None:
   </style>
 </head>
 <body>
-  <header><h1>{html.escape(title)}</h1><p>Informe visual autocontenido · Fase 1, experimento R4</p></header>
+  <header><h1>{html.escape(title)}</h1><p>Informe visual autocontenido · Fase 1, experimento {html.escape(experiment_group)}</p></header>
   <main>
     <section class="metrics" aria-label="Indicadores">{metric_markup}</section>
     <section class="panel"><h2>Resultados</h2><div class="result-grid">{section_markup}</div></section>
