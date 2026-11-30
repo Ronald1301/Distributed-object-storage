@@ -165,7 +165,10 @@ bloques de este archivo (GitHub ya renderiza los bloques Mermaid):
 | Componentes y SPOF (§1) | [arquitectura-componentes.svg](img/arquitectura-componentes.svg) | [arquitectura-componentes.png](img/arquitectura-componentes.png) |
 | Reinicio de un actor (§4) | [arquitectura-reinicio-actor.svg](img/arquitectura-reinicio-actor.svg) | [arquitectura-reinicio-actor.png](img/arquitectura-reinicio-actor.png) |
 
-Si se cambia un diagrama, hay que volver a exportarlo. Con el bloque copiado en un archivo
+Los bloques Mermaid son la fuente actualizada en esta rama. **Los SVG/PNG enlazados todavía
+corresponden a la versión anterior**: no fue posible regenerarlos aquí porque npm perdió la
+conexión al descargar `@mermaid-js/mermaid-cli` (`ECONNRESET`). Antes de usar esas imágenes
+exportadas, hay que regenerarlas. Con el bloque copiado en un archivo
 `.mmd`:
 
     npx -y @mermaid-js/mermaid-cli@11.4.0 -i diagrama.mmd -o docs/fase1/img/diagrama.svg -b white
