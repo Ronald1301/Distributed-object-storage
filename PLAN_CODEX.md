@@ -89,9 +89,21 @@ PR [#55](https://github.com/Ronald1301/Distributed-object-storage/pull/55) fusio
 
 > Lee `AGENTS.md`, `docs/fase1/mapa-dependencias.md`, `docs/fase1/experimentos.md` y el issue #48. Extensión EX8 de R8. Contrasta cada fila del mapa con documentación oficial de la misma versión de Ray y con evidencia propia o código. Incluye observabilidad. En cada fila enlaza las fuentes y marca `TODO` si falta una prueba; no conviertas documentación en resultado experimental. Revisa que no queden afirmaciones obsoletas y abre un PR dirigido a `ray-prototype` que cierre #48.
 
-### Trabajo posterior: reutilizar la UI nativa con el motor Ray (pendiente)
+### Reutilizar la UI nativa con Ray (issue #65)
 
-Después de completar R6 y estabilizar sus operaciones, reutilizar en `ray-prototype` la interfaz visual que ya existe en `main` (`gateway/app/static/ui.html`). La intención es conservar la UI y cambiar el motor que atiende sus operaciones para que use Ray; no implementar ni copiar esta integración durante R4. Antes de programarla, inventariar las rutas HTTP y los datos que consume la UI y acordar cómo se conectan con `ray_proto/driver.py` (por ejemplo, mediante una capa adaptadora). Criterio de salida: la UI existente muestra y opera el prototipo Ray sin duplicar su diseño; comprobar las acciones que el driver soporte en ese momento. Crear un issue/PR separado cuando empiece ese trabajo.
+**En implementación en `feat/65-ray-ui-adapter`, dirigida a `main`.** Se conserva
+`gateway/app/static/ui.html` y se añade un entrypoint separado
+`gateway.app.ray_main:app`; el entrypoint nativo y Docker siguen apuntando al backend
+nativo. El adaptador debe conectarse a un clúster Ray compartido y a `MetadataService` y
+`StorageNode` nombrados, delegar PUT/GET/HEAD/DELETE/LIST en `RayObjectDriver`, y preservar
+las rutas de estado que consume la página. El mapa sólo debe proyectar datos registrados en
+`MetadataService`: salud actual, repair y scrub aparecen como no disponibles, no simulados.
+
+`ray_proto.init_ui_actors` prepara actores persistentes con directorios locales a cada Ray
+node. El API debe exigir RF actores en hosts distintos; con un Ray local de un solo nodo no
+se puede presentar esta UI como clúster con redundancia física. La telemetría del feed es
+temporal y vive en memoria del proceso web. La aceptación incluye operaciones HTTP y tests
+de proyección/errores; no implica reparar los puntos únicos de fallo del prototipo.
 
 ---
 
@@ -222,6 +234,6 @@ Sesión con @agustin030902. Para prepararla puedes pedirle a Codex:
 | R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`. | Agustín revisa y fusiona el PR; después se cierra el issue. |
 | #38 | Sigue asignado a Agustín; corresponde al mapa para la versión nativa. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
 | PR #54 (`ray-prototype` → `main`) | Abierto; requiere revisión de Agustín. | Revisar la integración completa tras R9 y el diagrama actualizado. |
-| UI nativa sobre el motor Ray | Trabajo posterior; todavía no tiene issue/PR propio. | Crear una tarea separada después de estabilizar el contrato y el driver. |
+| UI nativa sobre el motor Ray | Issue #65; adaptador opcional `gateway.app.ray_main:app` en `feat/65-ray-ui-adapter`, PR dirigido a `main`. | Revisión y aprobación del compañero; Docker nativo mantiene el backend predeterminado. |
 
 Las fallas conocidas del driver —actor caído en placement estricto, errores de MetadataService sin traducir y llamadas sin timeout— están documentadas en `docs/fase1/contrato.md`; no forman parte de R9 y necesitan una tarea de código independiente.

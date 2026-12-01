@@ -1,11 +1,16 @@
 # PIPELINE: hoja de ruta del proyecto P16
 
 Servicio distribuido de almacenamiento de objetos (Sistemas Distribuidos, Universidad de La Habana, curso 2026).
-Equipo: @Ronald1301 y @agustin030902. Última actualización: 25-nov-2026.
+Equipo: @Ronald1301 y @agustin030902. Última actualización: 1-dic-2026.
 
 Este documento explica **qué versiones del sistema existen, en qué rama vive cada una, qué se entrega y cuándo, y cómo trabajamos**. Si llegas al repo por primera vez, empieza aquí.
 
 ## 1. Resumen
+
+La entrega Ray de Fase 1 ya está integrada en `main` y se conserva en `ray-prototype`.
+El gateway nativo/Docker sigue siendo el modo predeterminado. El issue #65 implementa un
+entrypoint FastAPI opcional (`gateway.app.ray_main:app`) que reutiliza la UI con un clúster
+Ray compartido; consulta `PLAN_CODEX.md` y el README para los pasos y límites del adaptador.
 
 El curso evalúa el proyecto en tres fases:
 
@@ -21,9 +26,9 @@ Fechas confirmadas por el profesor: **1 de diciembre de 2026** entrega de la ver
 
 | Rama | Qué contiene | Estado |
 |---|---|---|
-| `main` | Rama estable; recibe merges graduales por PR | activa |
+| `main` | Rama estable; versión nativa, entrega Ray integrada y entrypoint opcional de UI Ray | activa |
 | `native-v1` | Versión actual: gateway FastAPI, 3 nodos de almacenamiento, PostgreSQL de una sola instancia, ubicación HRW, replicación RF=2/W=2, checksums SHA-256, reconciliación, read-repair y scrub. Tag `baseline-postgres-2026-11` | congelada; **línea base y comparativa**, no es la entrega final |
-| `ray-prototype` | Versión Ray de la Fase 1 (`ray_proto/`, documentos en `docs/fase1/`) | en desarrollo hasta el 1 dic |
+| `ray-prototype` | Versión Ray de la Fase 1 (`ray_proto/`, documentos en `docs/fase1/`) | entrega integrada en `main`; referencia de la versión Ray |
 | `native-v2` | Rediseño nativo de la Fase 2, sin Ray y sin puntos únicos de fallo | se crea después del 1 dic |
 
 La versión `native-v1` declara dos puntos únicos de fallo (PostgreSQL y el gateway). Por eso sirve para comparar, pero no puede ser la entrega final (ver sección 3).

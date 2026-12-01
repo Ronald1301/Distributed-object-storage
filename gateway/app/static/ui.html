@@ -99,6 +99,7 @@ button, select { font: inherit; }
 .badge { padding: 4px 8px; border-radius: 999px; color: #fff; background: var(--muted); font: 800 11px/1 system-ui; letter-spacing: .03em; }
 .badge.HEALTHY { background: var(--ok); } .badge.SUSPECT { background: var(--warn); }
 .badge.DOWN { background: var(--bad); } .badge.RECOVERING { background: var(--rec); }
+.badge.UNKNOWN { background: var(--soft); color: var(--muted); }
 .node-meta { margin: 3px 0 8px; font-size: 12px; color: var(--muted); }
 .rack { position: relative; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; min-height: 102px; padding: 8px;
   border-radius: 8px; border: 1px solid var(--line); background: var(--soft); overflow: hidden; }
@@ -219,7 +220,7 @@ button, select { font: inherit; }
     <div class="logo"><i></i><i></i><i></i><i></i></div>
     <div>
       <h1>P16 · Almacén de objetos distribuido</h1>
-      <p>contrato simple (clave + bytes + metadatos) sobre un plano de datos distribuido</p>
+      <p id="backend-caption">contrato simple (clave + bytes + metadatos) sobre un plano de datos distribuido</p>
     </div>
   </div>
   <div class="chips" id="contract"></div>
@@ -227,7 +228,7 @@ button, select { font: inherit; }
     <label title="Duración de las animaciones">Velocidad
       <select id="speed"><option value="1">normal</option><option value="2">lenta</option><option value="3.5">muy lenta</option></select>
     </label>
-    <label title="Muestra los sondeos /health del detector de fallos"><input type="checkbox" id="beats" checked> sondeos</label>
+    <label id="beats-label" title="Muestra los sondeos /health del detector de fallos"><input type="checkbox" id="beats" checked> sondeos</label>
     <span class="conn" id="conn">conectando…</span>
   </div>
 </header>
@@ -267,7 +268,7 @@ button, select { font: inherit; }
       <article class="actor" id="db">
         <div class="actor-head" id="db-core">
           <div class="icon">⛁</div>
-          <div>PostgreSQL <small>metadatos · fuente de verdad</small></div>
+          <div id="metadata-label">PostgreSQL <small>metadatos · fuente de verdad</small></div>
         </div>
         <div class="kpis" id="kpis"></div>
         <div class="db-note">qué objetos existen, su versión (checksum) y dónde está cada copia</div>
@@ -416,20 +417,23 @@ function renderKpis(m) {
   const replicas = m.nodes.reduce((a, n) => a + n.replicas, 0);
   const buckets = new Set(m.objects.map((o) => o.bucket)).size;
   $("#kpis").innerHTML = [
-    [m.total_objects, "objetos"], [replicas, "réplicas válidas"],
+    [m.total_objects, "objetos"], [replicas, m.backend === "ray" ? "réplicas registradas" : "réplicas válidas"],
     [m.pending_deletions.length, "borrados pendientes"], [buckets, "buckets"],
   ].map(([v, l]) => `<div class="kpi"><b>${v}</b><span>${l}</span></div>`).join("");
 }
 
 const STATE_INFO = [
-  ["ok", "var(--ok)", "en su sitio: 2 copias donde dice HRW"],
+  ["ok", "var(--ok)", "en su sitio: copias donde dice HRW"],
   ["misplaced", "var(--info)", "completo, pero con copias por mover"],
   ["degraded", "var(--warn)", "una copia inaccesible (periodo de gracia)"],
   ["under_replicated", "#ea580c", "copia perdida: re-replicando"],
   ["unavailable", "var(--bad)", "ninguna copia accesible"],
 ];
 function renderStates(m) {
-  $("#states").innerHTML = STATE_INFO.map(([k, color, text]) => {
+  const rows = m.backend === "ray"
+    ? [["unknown", "var(--muted)", "sin sondeo actual; sólo muestra el registro de MetadataService"]]
+    : STATE_INFO;
+  $("#states").innerHTML = rows.map(([k, color, text]) => {
     const v = m.states[k] || 0;
     return `<div class="state ${v ? "" : "zero"}"><i style="background:${color}"></i><b>${v}</b><span>${text}</span></div>`;
   }).join("") + (m.truncated ? `<div class="hint">Mostrando los ${m.objects.length} objetos más recientes de ${m.total_objects}.</div>` : "");
@@ -463,8 +467,11 @@ function renderNodes(m) {
     card.className = `node h-${n.health} m-${n.membership}` + (card.classList.contains("joined") ? " joined" : "");
     const badge = $(".badge", card);
     badge.className = "badge " + n.health;
-    badge.textContent = n.membership === "DECOMMISSIONED" ? "RETIRADO" : n.health;
-    $(".node-meta", card).textContent = `${n.membership} · peso ${n.weight} · ${fmtBytes(n.bytes)} en disco`;
+    badge.textContent = n.membership === "DECOMMISSIONED" ? "RETIRADO"
+      : n.health === "UNKNOWN" ? "SIN SONDEO" : n.health;
+    $(".node-meta", card).textContent = m.backend === "ray"
+      ? `${n.membership} · peso ${n.weight} · ${fmtBytes(n.bytes)} registrados`
+      : `${n.membership} · peso ${n.weight} · ${fmtBytes(n.bytes)} en disco`;
     const realPct = 100 * n.replicas / totalReal, wantPct = 100 * n.desired_replicas / totalWant;
     $(".meter i", card).style.width = realPct + "%";
     $(".meter b", card).style.left = `calc(${wantPct}% - 1px)`;
@@ -849,8 +856,9 @@ async function refreshInspector() {
       }).join("")}
     </div>
     <div class="hint">Barras = puntuación HRW de cada nodo para este id (−peso / ln hash(id, nodo)).
-      Las <b>2 más altas</b> son la ubicación deseada; si una falla se usa la siguiente.
-      Réplicas reales: ${d.replicas.map((r) => `${esc(r.node_id)} (${esc(r.status)}${r.desired ? "" : ", fuera de sitio"})`).join(", ") || "ninguna"}.</div>
+      Las <b>${d.placement.replication_factor} más altas</b> son la ubicación deseada; una lectura prueba las réplicas registradas.
+      Réplicas registradas: ${d.replicas.map((r) => `${esc(r.node_id)} (${esc(r.status)}${r.desired ? "" : ", fuera de sitio"})`).join(", ") || "ninguna"}.
+      ${d.backend === "ray" ? "La salud actual de los nodos no se sondea en el prototipo Ray." : ""}</div>
     <div class="actions">
       <button class="btn" id="btn-get">Leer (GET)</button>
       <button class="btn" id="btn-head">Metadatos (HEAD)</button>
@@ -873,10 +881,21 @@ async function init() {
   try {
     const cfg = (await (await fetch("/cluster/config")).json()).settings;
     S.config = cfg;
-    $("#contract").innerHTML = [
-      `RF=${cfg.replication_factor}`, `W=${cfg.write_acks}`, "ubicación HRW", "SHA-256",
-      `re-replica tras ${cfg.repair_delay_s}s`, `reconcilia cada ${cfg.reconcile_interval_s}s`,
-    ].map((t) => `<span class="chip">${esc(t)}</span>`).join("");
+    const rayMode = cfg.backend === "ray";
+    const chips = rayMode
+      ? ["backend Ray", `RF=${cfg.replication_factor}`, `W=${cfg.write_acks}`, "HRW", "SHA-256",
+         "sin sondeo de salud", "sin reparación automática"]
+      : [`RF=${cfg.replication_factor}`, `W=${cfg.write_acks}`, "ubicación HRW", "SHA-256",
+         `re-replica tras ${cfg.repair_delay_s}s`, `reconcilia cada ${cfg.reconcile_interval_s}s`];
+    $("#contract").innerHTML = chips.map((t) => `<span class="chip">${esc(t)}</span>`).join("");
+    if (rayMode) {
+      $("#backend-caption").textContent = "UI compartida · operaciones y metadatos respaldados por actores Ray";
+      $("#metadata-label").innerHTML = "MetadataService <small>actor Ray · fuente de verdad</small>";
+      $("#beats-label").hidden = true;
+      for (const id of ["m-fd", "m-rec", "m-scrub"]) $("#" + id).hidden = true;
+      $("#m-hrw").title = "La aplicación calcula la ubicación HRW a partir de los metadatos";
+      document.querySelector(".bottom > .panel:nth-child(2) h3").textContent = "Actividad reciente (memoria del gateway)";
+    }
     const ev = (await (await fetch("/cluster/events?limit=40")).json()).events;
     for (const e of ev.reverse()) addEvent(e);
   } catch (e) { setConn(false); }

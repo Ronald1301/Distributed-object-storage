@@ -1,7 +1,7 @@
 # Estado de las tareas Ray
 
-**Corte:** 30 de noviembre de 2026. El orden de integración acordado es completar los
-cambios en `ray-prototype` y promover esa versión a `main` después.
+**Corte:** 1 de diciembre de 2026. R1–R9 y sus extensiones se integraron primero en
+`ray-prototype`; la entrega se promovió después a `main` por PR #54.
 
 ## Tareas completadas
 
@@ -21,14 +21,13 @@ cambios en `ray-prototype` y promover esa versión a `main` después.
 | Trabajo | Estado y próximo paso |
 |---|---|
 | Limitaciones descritas en el contrato | El driver puede fallar al inspeccionar un actor caído aunque haya otros sanos; algunos errores de metadata se propagan como errores Ray; las llamadas no tienen timeout. Están descritas en [contrato.md](contrato.md) y requieren una tarea de código separada. |
-| Reutilizar la UI nativa con Ray | Trabajo posterior a la versión Ray; crear una tarea y un PR independientes antes de implementar el adaptador HTTP. |
+| Reutilizar la UI nativa con Ray | Issue #65; adaptador opcional `gateway.app.ray_main:app` en `feat/65-ray-ui-adapter`, con PR dirigido a `main`. Usa clúster y actores nombrados ya existentes. |
 
 ## Integración final con `main`
 
-La versión Ray se integra a `main` cuando las tareas previstas para `ray-prototype` estén
-terminadas y revisadas. El PR de integración que se abrió antes de acordar este orden no
-debe usarse como integración final prematura: hay que revisar su estado y sustituirlo por el
-PR de integración final cuando corresponda.
+La entrega Ray ya está integrada en `main` por PR #54. La UI nativa sigue siendo el backend
+predeterminado; el adaptador opcional del issue #65 conserva la misma página y deja visibles
+los límites de salud, reparación y telemetría del prototipo.
 
 ## Criterio de estado
 
