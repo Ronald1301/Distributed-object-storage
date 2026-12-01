@@ -12,9 +12,9 @@ Este documento explica **qué versiones del sistema existen, en qué rama vive c
 - La versión Ray, sus experimentos y documentos de Fase 1 están fusionados en
   `ray-prototype`; esa rama fue integrada en `main` mediante PR #54 después de integrar
   R9 (#62) y la arquitectura/mapa (#63).
-- La UI que arranca `main` continúa conectada al backend nativo FastAPI/PostgreSQL. El
-  `RayObjectDriver` aún no tiene adaptador HTTP; la reutilización de la UI requiere una
-  tarea y un issue separados.
+- La UI y Docker mantienen el backend nativo FastAPI/PostgreSQL como predeterminado. El
+  adaptador opcional del issue #65 (`gateway.app.ray_main:app`) permite conectar la misma UI
+  a un clúster Ray existente; su PR #66 está dirigido a `main` y requiere revisión.
 - `native-v1` sigue congelada como línea base. `native-v2` aún no se ha creado; es la rama
   prevista para diseñar la Fase 2 sin Ray.
 - Los issues de ai_use, arquitectura y mapa (#34, #37 y #38) se cerraron después de
@@ -69,7 +69,7 @@ primero en `ray-prototype`; sus issues asociados (#34, #37 y #38) están cerrado
 | Experimentos R4 y R6, informes y evidencia | `ray_proto/experiments/` y `docs/fase1/` |
 | Arquitectura, contrato y mapa Ray/aplicación | `docs/fase1/arquitectura.md`, `contrato.md` y `mapa-dependencias.md` |
 | Uso de IA e instrucciones de ejecución | README raíz y archivos del repositorio; la plantilla exacta de `ai_use` sigue provisional |
-| Adaptación de la UI de `main` a Ray | Pendiente; la UI actual sigue usando el backend nativo. Requiere un issue y un adaptador HTTP propio |
+| Adaptación de la UI de `main` a Ray | Implementada en `feat/65-ray-ui-adapter`, PR #66 dirigido a `main`; revisión pendiente. Es un entrypoint opcional; Docker conserva el backend nativo |
 
 No quedan tareas R1–R9 ni extensiones EX pendientes de implementación según el estado
 actual revisado. Los prompts que aparecen más adelante son el registro histórico de las
@@ -90,9 +90,10 @@ tareas ya completadas. Consulta GitHub para el estado vivo de issues y PRs.
   actual. Están declarados en la arquitectura y no satisfacen por sí mismos el requisito
   final de no tener puntos únicos de fallo.
 
-La UI de `main` sigue conectada a FastAPI/PostgreSQL y al servicio nativo. El prototipo Ray
-es un driver Python sin API HTTP ni UI. La sección Ray del README describe el estado y los
-requisitos para una futura adaptación sin fingir que ya está integrada.
+La UI nativa y Docker siguen conectados a FastAPI/PostgreSQL. El entrypoint opcional
+`gateway.app.ray_main:app` conecta la misma página a actores Ray persistentes; requiere un
+clúster ya iniciado y no ofrece health checks, reconciliación, scrub ni reparación automática.
+El PR #66 propone este adaptador para `main` y todavía requiere revisión.
 
 Fuentes de Ray consultadas: [fallos de actores](https://docs.ray.io/en/latest/ray-core/fault_tolerance/actors.html), [fallos de tareas](https://docs.ray.io/en/latest/ray-core/fault_tolerance/tasks.html), [fallos de objetos](https://docs.ray.io/en/latest/ray-core/fault_tolerance/objects.html), [`ray.wait`](https://docs.ray.io/en/latest/ray-core/api/doc/ray.wait.html), [scheduling](https://docs.ray.io/en/latest/ray-core/scheduling/index.html), [actores con nombre](https://docs.ray.io/en/latest/ray-core/actors/named-actors.html).
 

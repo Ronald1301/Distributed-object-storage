@@ -111,7 +111,7 @@ fallo de máquina o de separación física entre réplicas.
 ## Notas para `ray-prototype`
 
 - Código Ray actual: `ray_proto/storage_actor.py`, `ray_proto/metadata_actor.py`, `ray_proto/driver.py`, `ray_proto/experiments/` y `ray_proto/tests/`. No existe `ray_proto/README.md`; el paso a paso está en la sección Ray del README raíz.
-- Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y la semántica del contrato de objetos. El prototipo Ray no expone la API HTTP ni usa la UI nativa.
+- Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y la semántica del contrato de objetos. El core Ray sigue siendo un driver; el adaptador HTTP opcional del issue #65 reutiliza la UI, sin cambiar el backend nativo predeterminado.
 - Un `ObjectRef` es transporte, nunca almacenamiento duradero. Los reintentos de Ray no son exactly-once: cada intento usa un `blob_id` nuevo y el commit de metadatos es atómico; los huérfanos se recolectan.
 - Un actor reiniciado pierde su memoria: el reinicio vuelve a ejecutar el constructor. `max_restarts` vale 0 por defecto (el actor no se reinicia): fíjalo de forma explícita. Todo lo que deba sobrevivir se persiste en disco y se recupera en el constructor.
 - Las tareas de actor son "a lo sumo una vez" por defecto (`max_task_retries=0`): un `RayActorError` puede ocurrir aunque la tarea se ejecutó. Los reintentos usan el mismo `request_id`. Las tareas normales reintentan 3 veces por defecto (`max_retries`) y no reintentan excepciones de la aplicación (`retry_exceptions=False`).
@@ -120,11 +120,12 @@ fallo de máquina o de separación física entre réplicas.
 - Si muere el dueño de un `ObjectRef`, el objeto se pierde (`OwnerDiedError`); lo creado con `ray.put` no es recuperable.
 - Los experimentos (caída, nodo lento, concurrencia) se registran en `docs/fase1/experimentos.md` con hipótesis, resultado y evidencia.
 
-La UI de `gateway/app/static/ui.html` en `main` sigue conectada al backend FastAPI/PostgreSQL
-nativo. No la presentes como interfaz del driver Ray. Para reutilizarla, implementa en una
-tarea separada un adaptador HTTP que cubra las rutas de objetos y de estado que consulta la
-UI; mantén `MetadataService` como fuente de verdad para el backend Ray y documenta los datos
-de estado que no existan en ese modelo.
+El adaptador opcional del issue #65 se ejecuta con `uvicorn gateway.app.ray_main:app` y conecta
+la UI compartida a un clúster Ray existente. `gateway.app.main:app` y Docker siguen usando el
+backend nativo. El adaptador mantiene las rutas de estado de la UI, pero salud, reparación y
+scrub se marcan como no disponibles cuando el modelo Ray no ofrece esos datos. El comando
+`ray_proto.init_ui_actors` prepara los actores nombrados con directorios persistentes; sus
+detalles de ubicación y ejecución están en la sección Ray del README.
 
 ## Seguridad
 

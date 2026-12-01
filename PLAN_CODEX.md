@@ -27,7 +27,7 @@ Reparto C: Ronald se queda con la logística (ramas, README, `ai_use`, AGENTS.md
 | R8 | Mapa de dependencias del middleware | Agustín 🤖 | 3 | 29 nov | Mapa Ray revisado con evidencia adicional por PR #63; issue #38 cerrado |
 | R9 | `ai_use`, README y actualización de AGENTS.md/plan | Ronald 🤖 | 2 | 29–30 nov | PR #62 integrado en Ray y luego en `main` por PR #54; issue #34 cerrado; plantilla exacta no localizada |
 
-La entrega Ray está integrada en `main`; no repetir R1–R9 ni sus extensiones. El siguiente trabajo es la Fase 2 nativa, los ensayos de entrega/defensa y, si se acuerda, el adaptador futuro de la UI al driver Ray. La rama `native-v2` aún no existe. Las fechas generales se mantienen en `PIPELINE.md`.
+La entrega Ray está integrada en `main`; no repetir R1–R9 ni sus extensiones. El issue #65 implementa el adaptador opcional de la UI en `feat/65-ray-ui-adapter`, mediante el PR #66 dirigido a `main`; queda pendiente la revisión del compañero. El siguiente trabajo es la Fase 2 nativa y los ensayos de entrega/defensa. La rama `native-v2` aún no existe. Las fechas generales se mantienen en `PIPELINE.md`.
 
 ### R1. Ramas, tag y escenario base (🧑, Ronald)
 **Estado: completada.** `native-v1` y `ray-prototype` existen, el tag `baseline-postgres-2026-11` está publicado, `native-v1` está protegida, `escenarios/baseline.txt` está en `native-v1` (PR #40) y README documenta las ramas (PR #41). El issue [#30](https://github.com/Ronald1301/Distributed-object-storage/issues/30) está cerrado; no repetir los pasos ni volver a crear estos artefactos.
@@ -89,11 +89,11 @@ PR [#55](https://github.com/Ronald1301/Distributed-object-storage/pull/55) fusio
 
 > Lee `AGENTS.md`, `docs/fase1/mapa-dependencias.md`, `docs/fase1/experimentos.md` y el issue #48. Extensión EX8 de R8. Contrasta cada fila del mapa con documentación oficial de la misma versión de Ray y con evidencia propia o código. Incluye observabilidad. En cada fila enlaza las fuentes y marca `TODO` si falta una prueba; no conviertas documentación en resultado experimental. Revisa que no queden afirmaciones obsoletas y abre un PR dirigido a `ray-prototype` que cierre #48.
 
-### Trabajo posterior: reutilizar la UI nativa con el motor Ray (pendiente)
+### Reutilizar la UI nativa con el motor Ray (issue #65, PR #66)
 
 La UI de `main` (`gateway/app/static/ui.html`) sigue operando el backend nativo. El `lifespan` de `gateway/app/main.py` crea PostgreSQL, `ObjectService`, StorageClient y el reconciliador; integrar los archivos Ray en `main` no cambia esa selección. La página consulta `/cluster/map`, `/cluster/feed`, `/cluster/config` y rutas HTTP de objetos, mientras que `RayObjectDriver` expone métodos Python y no implementa esas rutas.
 
-Antes de implementar la reutilización de UI, abrir un issue y acordar con Agustín el alcance del adaptador. El diseño debe:
+La implementación está en `feat/65-ray-ui-adapter`, dirigida a `main`. El PR requiere revisión de Agustín antes de integrarse. El adaptador debe cumplir estos criterios:
 
 1. Conservar la página y las formas JSON/endpoints que ésta consume.
 2. Delegar PUT/GET/DELETE/LIST en `RayObjectDriver` y traducir sus errores al contrato HTTP.
@@ -102,7 +102,7 @@ Antes de implementar la reutilización de UI, abrir un issue y acordar con Agust
 5. Conectar a un clúster Ray y actores con almacenamiento persistente compartidos; no iniciar un clúster local distinto desde cada worker FastAPI.
 6. Añadir pruebas HTTP de las acciones de la UI y documentar qué funciones no ofrece el backend Ray.
 
-No reutilizar `ObjectService` nativo de forma que siga escribiendo en PostgreSQL mientras la pantalla aparenta operar sobre Ray. No declarar la UI integrada hasta que el adaptador y sus pruebas estén fusionados.
+El adaptador usa `RayObjectDriver`, no el `ObjectService` nativo; Docker continúa con backend nativo. No declarar el adaptador disponible en `main` hasta que el PR y sus pruebas estén fusionados.
 
 ---
 
@@ -230,9 +230,9 @@ Sesión con @agustin030902. Para prepararla puedes pedirle a Codex:
 | R6/#32 y EX6/#46 | Integradas en `ray-prototype` por PR #61; issues cerrados. | No repetir la implementación. |
 | R7/#36 | Contrato integrado por PR #60; issue cerrado. | Mantener el texto coherente si cambia el comportamiento del driver. |
 | R5/#37 | Parcial; issue abierto. | Agustín actualiza los flujos PUT/GET contra el driver y regenera SVG/PNG obsoletos. |
-| R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`. | Agustín revisa y fusiona el PR; después se cierra el issue. |
-| #38 | Sigue asignado a Agustín; corresponde al mapa para la versión nativa. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
-| PR #54 (`ray-prototype` → `main`) | Abierto; requiere revisión de Agustín. | Revisar la integración completa tras R9 y el diagrama actualizado. |
-| UI nativa sobre el motor Ray | Trabajo posterior; todavía no tiene issue/PR propio. | Crear una tarea separada después de estabilizar el contrato y el driver. |
+| R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`; se integró en la entrega Ray y PR #54. | Completado; el issue #34 está cerrado. |
+| #38 | Cerrado tras integrar el mapa de dependencias de Ray. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
+| PR #54 (`ray-prototype` → `main`) | Integrado; la entrega Ray de Fase 1 está en `main`. | No repetir la integración. |
+| Issue #65 / PR #66 | Adaptador opcional en `feat/65-ray-ui-adapter`, dirigido a `main`; reutiliza la UI, conserva el backend nativo por defecto y declara los estados no disponibles. | Agustín debe revisar y aprobar el PR; no cambia Docker ni fusiona el PR automáticamente. |
 
 Las fallas conocidas del driver —actor caído en placement estricto, errores de MetadataService sin traducir y llamadas sin timeout— están documentadas en `docs/fase1/contrato.md`; no forman parte de R9 y necesitan una tarea de código independiente.

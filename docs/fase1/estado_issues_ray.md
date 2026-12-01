@@ -39,18 +39,13 @@ Estos límites están detallados con evidencia y preguntas pendientes en `contra
 
 ## UI nativa y backend Ray
 
-La UI de `main` existe, pero sigue conectada al servicio nativo FastAPI/PostgreSQL. El
-prototipo Ray ofrece `RayObjectDriver` como biblioteca Python y no implementa las rutas que
-consulta la página (`/cluster/map`, `/cluster/feed`, `/cluster/config` y las rutas HTTP de
-objetos). Que `ray-prototype` se haya integrado a `main` no cambia el backend que arranca
-Docker.
+La UI nativa y Docker siguen usando FastAPI/PostgreSQL. El issue #65 implementa un adaptador
+opcional sobre el driver Ray que conserva las rutas de objetos y estado que consulta la página
+y usa `MetadataService` como fuente de verdad. El código está en `feat/65-ray-ui-adapter`, en
+el PR #66 dirigido a `main`, pendiente de revisión del compañero.
 
-Para reutilizar esa UI hace falta un trabajo separado: crear un adaptador HTTP sobre el
-driver, preservar las formas de respuesta que consume la página, construir el mapa desde el
-MetadataService, definir el origen del feed y la configuración pública, iniciar/conectar un
-clúster Ray compartido y persistir los directorios de los actores. Hay que evitar que cada
-worker FastAPI cree un clúster local propio. La implementación debe probarse por HTTP y no
-debe mostrar como “salud” o “réplica” datos que Ray no proporciona.
-
-Hasta que exista ese adaptador, para la demo de Ray se usan el driver Python y los informes
-HTML de los experimentos; `/ui` demuestra `native-v1`.
+El entrypoint `gateway.app.ray_main:app` conecta a un clúster Ray compartido y actores
+persistentes ya iniciados; no crea un clúster local por worker web. Salud, reparación y scrub
+se muestran como no disponibles, no se simulan. El feed de actividad es telemetría temporal
+en memoria del proceso web. La evidencia local de Ray no demuestra separación física entre
+nodos; el adaptador requiere un clúster con actores ubicados en hosts distintos para RF=2.

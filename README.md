@@ -17,7 +17,7 @@ El trabajo se organiza por fases. Cada cambio se integra mediante un pull reques
 
 | Rama | Estado y propósito |
 |---|---|
-| `main` | Rama estable; contiene la versión nativa y la entrega Ray integrada. La UI que arranca sigue usando el backend nativo. |
+| `main` | Rama estable; contiene la versión nativa y la entrega Ray integrada. Docker usa el backend nativo; el entrypoint opcional Ray se propone en el PR #66. |
 | `native-v1` | Línea base nativa con FastAPI, PostgreSQL y HRW para comparación con Ray. Se conserva en el tag `baseline-postgres-2026-11` y está protegida. |
 | `ray-prototype` | Rama de la Fase 1 para desarrollar y documentar el prototipo con Ray. |
 | `native-v2` | Rama planificada para la Fase 2: rediseño nativo sin Ray. Se creará después de la entrega del prototipo. |
@@ -41,27 +41,51 @@ sistema están en las secciones siguientes de este README.
 ### Ejecutar y probar la versión Ray
 
 `ray-prototype` contiene los actores y el driver de las operaciones P16, además de los
-experimentos. Es un prototipo de biblioteca/driver: no levanta la API HTTP ni la UI de
-`native-v1`. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
-separación física entre máquinas.
+experimentos. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
+separación física entre máquinas. El adaptador opcional de la UI se propone en el PR #66.
 
-#### La UI de `main` todavía no usa el motor Ray
+#### Abrir la misma UI con backend Ray
 
-La página `/ui` se sirve desde `gateway/app/static/ui.html`. En `main`, el arranque de
-FastAPI configura `ObjectService`, PostgreSQL, los Storage Nodes HTTP y el reconciliador
-nativo. La UI consume `/cluster/map`, `/cluster/feed`, `/cluster/config` y las rutas REST de
-objetos. El `RayObjectDriver` actual sólo expone métodos Python; no tiene un adaptador HTTP
-ni implementa esos endpoints de estado. Por tanto, levantar `main` con Docker abre la UI
-nativa, aunque el código Ray también esté en la rama.
+El backend nativo sigue siendo el predeterminado en Docker. El PR #66 propone un entrypoint
+opcional, `gateway.app.ray_main:app`, que reutiliza `gateway/app/static/ui.html` y conecta a
+un clúster Ray compartido ya iniciado y a actores persistentes. No inicia un clúster por cada
+worker web. Salud, reparación y scrub aparecen como no disponibles porque `MetadataService`
+no mantiene esos datos. El PR requiere revisión antes de que el entrypoint esté disponible
+en `main`. Después de integrarlo, clona `main` e instala los requisitos opcionales en cada
+máquina que ejecutará actores:
 
-Para conectar esa UI a Ray hace falta una tarea aparte: conservar la página y sus rutas
-visuales, añadir una capa FastAPI que delegue las operaciones de objetos al
-`RayObjectDriver`, y traducir el estado disponible en `MetadataService` al formato esperado
-por el mapa y la configuración. También hay que decidir cómo iniciar/conectar un clúster
-Ray y persistir las rutas de disco de los actores; no se debe iniciar un clúster local
-independiente por cada worker web. El feed de actividad es telemetría, no fuente de verdad.
-La UI podrá operar con Ray sólo cuando exista y se pruebe este adaptador; hasta entonces usa
-el backend nativo.
+```bash
+git clone --branch main https://github.com/Ronald1301/Distributed-object-storage.git ray-ui
+cd ray-ui
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-ray-ui.txt
+```
+
+Inicia un clúster compartido en máquinas distintas (el primer comando va en el head y el
+segundo en cada worker):
+
+```bash
+.venv/bin/ray start --head --port=6379
+.venv/bin/ray start --address=<IP_DEL_HEAD>:6379
+```
+
+Consulta los IDs de nodo con `ray.nodes()` y prepara los actores una vez. Usa IDs distintos
+y rutas persistentes locales a cada host:
+
+```bash
+.venv/bin/python -m ray_proto.init_ui_actors --address auto \
+  --metadata-dir /var/lib/p16/metadata \
+  --storage storage1=<RAY_NODE_ID_1>=/var/lib/p16/storage1 \
+  --storage storage2=<RAY_NODE_ID_2>=/var/lib/p16/storage2
+export RAY_ADDRESS=auto REPLICATION_FACTOR=2 WRITE_ACKS=2
+.venv/bin/python -m uvicorn gateway.app.ray_main:app --host 0.0.0.0 --port 8081
+```
+
+Abre `http://localhost:8081/ui`. El feed de actividad es temporal y vive en el proceso web;
+los blobs y metadatos confirmados persisten en los actores. Este adaptador no implementa
+health checks, reconciliación, scrub ni reparación automática. En Windows PowerShell usa
+`.venv\Scripts\python.exe` y `.venv\Scripts\ray.exe` en lugar de `.venv/bin/...`; el formato
+de rutas de almacenamiento debe ser propio del host de cada Ray node.
 
 Clona la rama y crea un entorno virtual:
 
@@ -115,7 +139,7 @@ Este repositorio tiene dos líneas de trabajo con objetivos distintos:
 | Versión | Para qué sirve | Qué puedes abrir |
 |---|---|---|
 | `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
-| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. No es el servicio HTTP/Docker de la versión nativa. | Los informes de los experimentos de actores en `docs/fase1/evidencia/r4/` y los del driver en `docs/fase1/evidencia/r6/`. Los flujos adaptados están en [`escenarios/ray/README.md`](escenarios/ray/README.md). No tiene interfaz `/ui`. |
+| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. | Los informes de `docs/fase1/evidencia/`; los flujos están en [`escenarios/ray/README.md`](escenarios/ray/README.md). La UI compartida se ofrece con el entrypoint opcional del PR #66; Docker conserva el backend nativo. |
 
 ### Levantar el sistema nativo y ver la interfaz
 
