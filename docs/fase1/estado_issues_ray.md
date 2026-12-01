@@ -1,36 +1,51 @@
-# Estado de las tareas Ray
+# Estado de la versión Ray
 
-**Corte:** 1 de diciembre de 2026. R1–R9 y sus extensiones se integraron primero en
-`ray-prototype`; la entrega se promovió después a `main` por PR #54.
+**Corte:** 1 de diciembre de 2026.
 
-## Tareas completadas
+## Entrega e integración
 
-| Tarea | Qué quedó |
+La versión Ray y sus documentos base están completos en `ray-prototype`. La integración de
+esa rama en `main` también se completó; el branch principal contiene el prototipo, R9 y los
+diagramas actualizados. `native-v1` permanece como línea base nativa. `native-v2` todavía no
+se ha creado.
+
+## Qué contiene el prototipo
+
+| Área | Estado |
 |---|---|
-| Nodos de almacenamiento (`StorageNode`) | Escritura atómica y verificable, reinicio por Ray y descubrimiento por nombre |
-| Servicio de metadatos (`MetadataService`) | WAL, snapshot, recuperación tras reinicio y actor `detached` |
-| Experimentos de actores | Caída durante PUT y GET, nodo lento, concurrencia, `ray.wait` y reintentos, con evidencia en `evidencia/r4/` |
-| Operaciones del driver | PUT/GET/DELETE/LIST con quórum, idempotencia por `request_id` y réplicas en máquinas distintas, con evidencia en `evidencia/r6/` |
-| Contrato del servicio | [contrato.md](contrato.md) |
-| Arquitectura | [arquitectura.md](arquitectura.md): componentes, puntos únicos de fallo, flujos PUT/GET cotejados con el driver y las cuatro imágenes exportadas |
-| Mapa de dependencias | [mapa-dependencias.md](mapa-dependencias.md), contrastado con la documentación de Ray y con la evidencia de los experimentos |
-| Documentación de uso | Declaración de uso de IA (`ai_use`), guía de ejecución y documentos de trabajo |
+| `StorageNode` | Blobs persistentes, escritura atómica, SHA-256 y reinicio/descubrimiento por nombre. |
+| `MetadataService` | Actor serializado con WAL, snapshots y recuperación desde disco. |
+| Driver | PUT/GET/DELETE/LIST, HRW, RF=2/W=2, validación de checksums, fallback e idempotencia limitada por `request_id`. |
+| Experimentos | Caída de actores, latencia, concurrencia, quórum, resultados ambiguos y casos adicionales P16, con JSON/HTML guardados. |
+| Arquitectura y contrato | Diagramas de componentes y secuencia PUT/GET, puntos únicos de fallo, contrato y mapa de dependencias Ray/aplicación. |
+| Declaración y guía | Bloque `ai_use` e instrucciones para ejecutar las versiones nativa y Ray. El formato de `ai_use` es provisional porque no se encontró una plantilla exacta del curso. |
 
-## Pendiente
+## Límites demostrados o declarados
 
-| Trabajo | Estado y próximo paso |
-|---|---|
-| Limitaciones descritas en el contrato | El driver puede fallar al inspeccionar un actor caído aunque haya otros sanos; algunos errores de metadata se propagan como errores Ray; las llamadas no tienen timeout. Están descritas en [contrato.md](contrato.md) y requieren una tarea de código separada. |
-| Reutilizar la UI nativa con Ray | Issue #65; adaptador opcional `gateway.app.ray_main:app` en `feat/65-ray-ui-adapter`, con PR dirigido a `main`. Usa clúster y actores nombrados ya existentes. |
+- La evidencia Ray disponible se ejecutó en una sola máquina con un nodo Ray. No demuestra
+  tolerancia a la caída de una máquina ni réplica en dominios físicos separados.
+- Los experimentos de “partición” y “pérdida de mensaje” inyectan errores en llamadas de
+  actor; no son una partición ni pérdida de paquetes de red.
+- El driver no tiene reparación periódica ni reequilibrado completo. El fallback GET no
+  repara la réplica fallida.
+- En modo de ubicación estricta, un StorageNode registrado que no responda al chequeo de
+  `ray_node_id` puede hacer fallar el PUT aunque queden otros nodos sanos.
+- Algunas llamadas de metadatos pueden propagar errores Ray y no hay un timeout general.
+- `MetadataService`, el nodo head/GCS y el host local son puntos únicos de fallo declarados.
 
-## Integración final con `main`
+Estos límites están detallados con evidencia y preguntas pendientes en `contrato.md`,
+`arquitectura.md`, `mapa-dependencias.md`, `cobertura_orientacion_p16.md` y los informes de
+`experimentos.md`/`experimentos_brechas_p16.md`.
 
-La entrega Ray ya está integrada en `main` por PR #54. La UI nativa sigue siendo el backend
-predeterminado; el adaptador opcional del issue #65 conserva la misma página y deja visibles
-los límites de salud, reparación y telemetría del prototipo.
+## UI nativa y backend Ray
 
-## Criterio de estado
+La UI nativa y Docker siguen usando FastAPI/PostgreSQL. El issue #65 implementa un adaptador
+opcional sobre el driver Ray que conserva las rutas de objetos y estado que consulta la página
+y usa `MetadataService` como fuente de verdad. El código está en `feat/65-ray-ui-adapter`, en
+el PR #66 dirigido a `main`, pendiente de revisión del compañero.
 
-Una tarea se considera terminada cuando el cambio correspondiente se fusionó en su rama de
-versión y cumple sus criterios. Las limitaciones conocidas del driver son seguimiento
-técnico adicional y no reabren automáticamente las tareas ya cerradas.
+El entrypoint `gateway.app.ray_main:app` conecta a un clúster Ray compartido y actores
+persistentes ya iniciados; no crea un clúster local por worker web. Salud, reparación y scrub
+se muestran como no disponibles, no se simulan. El feed de actividad es telemetría temporal
+en memoria del proceso web. La evidencia local de Ray no demuestra separación física entre
+nodos; el adaptador requiere un clúster con actores ubicados en hosts distintos para RF=2.

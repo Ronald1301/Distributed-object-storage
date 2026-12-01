@@ -17,9 +17,9 @@ El trabajo se organiza por fases. Cada cambio se integra mediante un pull reques
 
 | Rama | Estado y propósito |
 |---|---|
-| `main` | Rama estable; contiene la versión nativa, la entrega Ray integrada y un entrypoint opcional para usar la UI compartida con Ray. |
+| `main` | Rama estable; contiene la versión nativa y la entrega Ray integrada. Docker usa el backend nativo; el entrypoint opcional Ray se propone en el PR #66. |
 | `native-v1` | Línea base nativa con FastAPI, PostgreSQL y HRW para comparación con Ray. Se conserva en el tag `baseline-postgres-2026-11` y está protegida. |
-| `ray-prototype` | Rama de referencia y trabajo para el core Ray de Fase 1; la entrega está integrada en `main`. |
+| `ray-prototype` | Rama de la Fase 1 para desarrollar y documentar el prototipo con Ray. |
 | `native-v2` | Rama planificada para la Fase 2: rediseño nativo sin Ray. Se creará después de la entrega del prototipo. |
 
 Los PR de la versión nativa de referencia deben dirigirse a `native-v1`; los del prototipo, a `ray-prototype`. Los cambios documentales generales pueden proponerse contra `main`.
@@ -41,86 +41,51 @@ sistema están en las secciones siguientes de este README.
 ### Ejecutar y probar la versión Ray
 
 `ray-prototype` contiene los actores y el driver de las operaciones P16, además de los
-experimentos. Es un prototipo de biblioteca/driver: no levanta la API HTTP ni la UI de
-`native-v1`. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
-separación física entre máquinas.
+experimentos. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
+separación física entre máquinas. El adaptador opcional de la UI se propone en el PR #66.
 
 #### Abrir la misma UI con backend Ray
 
-El backend nativo sigue siendo el predeterminado en Docker. Para operar el prototipo Ray
-con la misma página `gateway/app/static/ui.html`, instala los requisitos opcionales y
-arranca `gateway.app.ray_main:app` en el puerto 8081. Este entrypoint conecta a un clúster
-Ray compartido ya iniciado y descubre actores persistentes; nunca crea un clúster separado
-por worker web. En la vista Ray, salud, reparación y scrub aparecen explícitamente como no
-disponibles porque `MetadataService` no mantiene esas funciones.
-
-Hazlo desde un clon de `main` (la rama contiene el core Ray y este adaptador), crea un
-entorno e instala los requisitos en cada host que vaya a ejecutar actores:
-
-```powershell
-git clone --branch main https://github.com/Ronald1301/Distributed-object-storage.git ray-ui
-cd ray-ui
-python -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements-ray-ui.txt
-```
-
-Prepara un clúster Ray de al menos dos Ray nodes físicos (un solo nodo local no cumple RF=2
-con ubicación física distinta). En la máquina coordinadora inicia el head y, en otra máquina,
-conecta un worker. Cada host worker debe tener también el clon y los requisitos instalados:
-
-```powershell
-\.venv\Scripts\ray.exe start --head --port=6379
-# En cada máquina worker, sustituye la IP por la del head:
-\.venv\Scripts\ray.exe start --address=<IP_DEL_HEAD>:6379
-```
-
-Prepara una sola vez los actores con disco persistente. Cada `RAY_NODE_ID` debe ser distinto;
-la ruta de datos de un StorageNode es local a ese Ray node. El MetadataService se agenda en
-el Ray node indicado por el primer `--storage`, así que `--metadata-dir` también debe ser
-un directorio persistente de ese host.
-
-```powershell
-# En otra sesión, consulta IDs disponibles del clúster; cada actor debe ir en un ID distinto.
-\.venv\Scripts\python.exe -c "import ray; ray.init(address='auto'); [print(n['NodeID']) for n in ray.nodes() if n['Alive']]; ray.shutdown()"
-\.venv\Scripts\python.exe -m ray_proto.init_ui_actors --address auto `
-  --metadata-dir C:\P16\ray-data\metadata `
-  --storage storage1=<RAY_NODE_ID_1>=C:\P16\ray-data\storage1 `
-  --storage storage2=<RAY_NODE_ID_2>=C:\P16\ray-data\storage2
-$env:RAY_ADDRESS = "auto"
-$env:REPLICATION_FACTOR = "2"
-$env:WRITE_ACKS = "2"
-\.venv\Scripts\python.exe -m uvicorn gateway.app.ray_main:app --host 0.0.0.0 --port 8081
-```
-
-En Linux/macOS, clona `main`, crea el entorno e instala los requisitos en cada host que
-ejecutará actores. Inicia el head, conecta workers y consulta los IDs:
+El backend nativo sigue siendo el predeterminado en Docker. El PR #66 propone un entrypoint
+opcional, `gateway.app.ray_main:app`, que reutiliza `gateway/app/static/ui.html` y conecta a
+un clúster Ray compartido ya iniciado y a actores persistentes. No inicia un clúster por cada
+worker web. Salud, reparación y scrub aparecen como no disponibles porque `MetadataService`
+no mantiene esos datos. El PR requiere revisión antes de que el entrypoint esté disponible
+en `main`. Después de integrarlo, clona `main` e instala los requisitos opcionales en cada
+máquina que ejecutará actores:
 
 ```bash
 git clone --branch main https://github.com/Ronald1301/Distributed-object-storage.git ray-ui
 cd ray-ui
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements-ray-ui.txt
-.venv/bin/ray start --head --port=6379
-# En cada worker: .venv/bin/ray start --address=<IP_DEL_HEAD>:6379
-.venv/bin/python -c "import ray; ray.init(address='auto'); [print(n['NodeID']) for n in ray.nodes() if n['Alive']]; ray.shutdown()"
 ```
 
-Con los IDs distintos, crea los actores persistentes (usa directorios duraderos locales a
-cada Ray node) y arranca la API:
+Inicia un clúster compartido en máquinas distintas (el primer comando va en el head y el
+segundo en cada worker):
+
+```bash
+.venv/bin/ray start --head --port=6379
+.venv/bin/ray start --address=<IP_DEL_HEAD>:6379
+```
+
+Consulta los IDs de nodo con `ray.nodes()` y prepara los actores una vez. Usa IDs distintos
+y rutas persistentes locales a cada host:
 
 ```bash
 .venv/bin/python -m ray_proto.init_ui_actors --address auto \
   --metadata-dir /var/lib/p16/metadata \
   --storage storage1=<RAY_NODE_ID_1>=/var/lib/p16/storage1 \
   --storage storage2=<RAY_NODE_ID_2>=/var/lib/p16/storage2
-export RAY_ADDRESS="auto"  # usa IP_DEL_HEAD:6379 si el adaptador corre en otra máquina
-export REPLICATION_FACTOR=2 WRITE_ACKS=2
+export RAY_ADDRESS=auto REPLICATION_FACTOR=2 WRITE_ACKS=2
 .venv/bin/python -m uvicorn gateway.app.ray_main:app --host 0.0.0.0 --port 8081
 ```
 
-Abre <http://localhost:8081/ui>. El feed de actividad es temporal y vive en memoria del
-proceso web; los metadatos y blobs confirmados viven en los actores.
-Este adaptador no implementa health checks, reconciliación, scrub ni reparación automática.
+Abre `http://localhost:8081/ui`. El feed de actividad es temporal y vive en el proceso web;
+los blobs y metadatos confirmados persisten en los actores. Este adaptador no implementa
+health checks, reconciliación, scrub ni reparación automática. En Windows PowerShell usa
+`.venv\Scripts\python.exe` y `.venv\Scripts\ray.exe` en lugar de `.venv/bin/...`; el formato
+de rutas de almacenamiento debe ser propio del host de cada Ray node.
 
 Clona la rama y crea un entorno virtual:
 
@@ -174,7 +139,7 @@ Este repositorio tiene dos líneas de trabajo con objetivos distintos:
 | Versión | Para qué sirve | Qué puedes abrir |
 |---|---|---|
 | `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
-| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. No es el servicio HTTP/Docker nativo. | Los informes de `docs/fase1/evidencia/`; los flujos están en [`escenarios/ray/README.md`](escenarios/ray/README.md). Para la UI compartida usa el entrypoint opcional documentado arriba. |
+| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. | Los informes de `docs/fase1/evidencia/`; los flujos están en [`escenarios/ray/README.md`](escenarios/ray/README.md). La UI compartida se ofrece con el entrypoint opcional del PR #66; Docker conserva el backend nativo. |
 
 ### Levantar el sistema nativo y ver la interfaz
 

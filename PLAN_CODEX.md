@@ -1,13 +1,13 @@
 # Plan para Codex: Distributed-object-storage
 
-Actualizado el 30-nov-2026 (visión general en `PIPELINE.md`). Aclaraciones del profesor: la versión Ray puede usar PostgreSQL de una instancia y FastAPI, pero debe sacar partido de Ray; en la entrega final un punto único de fallo por diseño no supera el intento. El **1 de diciembre** se entrega la versión Ray; el **1 de enero**, el diseño final. La versión nativa actual se conserva en `native-v1` como línea base de la Fase 2 y comparativa. Cada bloque es un prompt independiente (una rama y un PR por tarea). Codex debe leer `AGENTS.md` antes de empezar. El estado contrastado de issues, PRs y extensiones está en [`docs/fase1/estado_issues_ray.md`](docs/fase1/estado_issues_ray.md).
+Actualizado el 1-dic-2026 (visión general en `PIPELINE.md`). La entrega Ray se completó en `ray-prototype` y se integró en `main` por PR #54 después de los PRs #62 y #63. `native-v1` se conserva como línea base; el diseño final nativo se entrega el 1 de enero. Cada cambio nuevo sigue usando una rama y un PR contra la versión correspondiente. Codex debe leer `AGENTS.md` antes de empezar. El estado de la versión Ray está en [`docs/fase1/estado_issues_ray.md`](docs/fase1/estado_issues_ray.md).
 
 Leyenda: 🤖 lo hace Codex · 🧑 lo haces tú (Codex sólo prepara) · ⚠️ ojo con conflictos.
 
 ## Estado de las tareas anteriores
 
-- Las tareas de la versión Ray cerradas incluyen R1–R4 y R6–R8, además de las extensiones #45–#48; ver el inventario actualizado en `docs/fase1/estado_issues_ray.md`.
-- R9 (#34) se completa en esta rama de documentación; su issue se cierra sólo cuando el PR se integre.
+- Las tareas R1–R9 y sus extensiones están integradas en `ray-prototype`; la rama Ray se integró después en `main`.
+- Los issues #34, #37 y #38 se cerraron el 1-dic tras verificar que PR #62/#63 y la integración en `main` cumplen sus criterios. El formato exacto de `ai_use` no se encontró en el repositorio público del curso; sustituir el bloque si el profesor comparte una plantilla.
 - El backlog heredado de `native-v1`/`main` va por separado. No uses un número de issues abiertos guardado aquí como fuente de verdad: consulta GitHub antes de empezar cada tarea.
 - Las tareas de interfaz, seguridad, métricas y memoria dependen del plan de Fase 2 y no se mezclan con la entrega Ray.
 
@@ -21,13 +21,13 @@ Reparto C: Ronald se queda con la logística (ramas, README, `ai_use`, AGENTS.md
 | R2 | Actores `StorageNode` con persistencia atómica | Ronald 🤖 | 3 | 26–27 nov | Base #31 y extensión #45 implementadas por PR #42/#49; issues cerrados |
 | R3 | Actor `MetadataService` con snapshot/WAL | Agustín 🤖 | 3 | 26–27 nov | Implementado por PR #43/#51; extensión #47 integrada por PR #52; issues cerrados |
 | R4 | Experimentos de caída, lento y concurrencia | Ronald 🤖+🧑 | 3 | 28 nov | Evidencia integrada por PR #57; issue #33 cerrado |
-| R5 | Diagrama de arquitectura | Agustín 🤖 | 2 | 27–28 nov | PR #56 aporta Mermaid y exportaciones; issue #37 sigue abierto para actualizar flujos contra el driver y regenerar imágenes obsoletas |
+| R5 | Diagrama de arquitectura | Agustín 🤖 | 2 | 27–28 nov | Flujos PUT/GET cotejados con el driver y cuatro imágenes regeneradas por PR #63; issue #37 cerrado |
 | R6 | Operaciones put/get/delete/list con réplicas e idempotencia | Ronald 🤖 | 5 | 27–28 nov | R6/EX6 integradas en `ray-prototype` por PR #61; issues #32/#46 cerrados |
 | R7 | Contrato de comportamiento/API | Agustín 🤖 | 2 | 26–27 nov | Contrato integrado por PR #60; issue #36 cerrado |
-| R8 | Mapa de dependencias del middleware | Agustín 🤖 | 3 | 29 nov | Extensión Ray #48 integrada por PR #55; issue #38 del mapa nativo sigue abierto |
-| R9 | `ai_use`, README y actualización de AGENTS.md/plan | Ronald 🤖 | 2 | 29–30 nov | PR #62 abierto contra `main`; template exacto no aparece en el repo público del curso; issue #34 se cierra al integrar el PR |
+| R8 | Mapa de dependencias del middleware | Agustín 🤖 | 3 | 29 nov | Mapa Ray revisado con evidencia adicional por PR #63; issue #38 cerrado |
+| R9 | `ai_use`, README y actualización de AGENTS.md/plan | Ronald 🤖 | 2 | 29–30 nov | PR #62 integrado en Ray y luego en `main` por PR #54; issue #34 cerrado; plantilla exacta no localizada |
 
-Total hasta el 1 dic: Ronald 14 pts, Agustín 10 pts. R6/EX6 ya están integradas en `ray-prototype`; no repetirlas. La tarea pendiente de Ronald para la entrega es cerrar R9 y revisar el PR final `ray-prototype` → `main` con Agustín. El plan de fechas se mantiene en `PIPELINE.md`. El reparto de la Fase 2 y la rama `native-v2` se deciden después de la entrega del 1 dic.
+La entrega Ray está integrada en `main`; no repetir R1–R9 ni sus extensiones. El issue #65 implementa el adaptador opcional de la UI en `feat/65-ray-ui-adapter`, mediante el PR #66 dirigido a `main`; queda pendiente la revisión del compañero. El siguiente trabajo es la Fase 2 nativa y los ensayos de entrega/defensa. La rama `native-v2` aún no existe. Las fechas generales se mantienen en `PIPELINE.md`.
 
 ### R1. Ramas, tag y escenario base (🧑, Ronald)
 **Estado: completada.** `native-v1` y `ray-prototype` existen, el tag `baseline-postgres-2026-11` está publicado, `native-v1` está protegida, `escenarios/baseline.txt` está en `native-v1` (PR #40) y README documenta las ramas (PR #41). El issue [#30](https://github.com/Ronald1301/Distributed-object-storage/issues/30) está cerrado; no repetir los pasos ni volver a crear estos artefactos.
@@ -35,7 +35,7 @@ Total hasta el 1 dic: Ronald 14 pts, Agustín 10 pts. R6/EX6 ya están integrada
 ### R2. Actores StorageNode (🤖, Ronald)
 **Base completada por PR #42** en `ray-prototype`: actor con put/get/delete, persistencia atómica por disco, verificación de checksum y tests unitarios. El issue base [#31](https://github.com/Ronald1301/Distributed-object-storage/issues/31) está cerrado; la extensión se mantiene aparte para no reabrir el alcance ya integrado.
 
-**Extensión implementada y fusionada por el PR [#49](https://github.com/Ronald1301/Distributed-object-storage/pull/49).** Incluye `max_restarts` explícito, nombre con `lifetime="detached"`, namespace definido, descubrimiento y test real de reinicio con Ray 2.60.1. El issue [#45](https://github.com/Ronald1301/Distributed-object-storage/issues/45) aún aparece abierto; comprobar/cerrar el issue, no repetir el cambio.
+**Extensión implementada y fusionada por el PR [#49](https://github.com/Ronald1301/Distributed-object-storage/pull/49).** Incluye `max_restarts` explícito, nombre con `lifetime="detached"`, namespace definido, descubrimiento y test real de reinicio con Ray 2.60.1. El issue #45 está cerrado; no repetir el cambio.
 
 ### R3. MetadataService (🤖, Agustín)
 > Tarea R3. En `ray-prototype` crea `ray_proto/metadata_actor.py`: actor con el modelo de `gateway/app/db.py` y `metadata.py` sin SQL (objetos, versiones, réplicas, cola de borrados). El commit de versión se serializa dentro del actor. Persistencia con WAL + snapshot en disco y recuperación tras reinicio. El actor es `lifetime="detached"` con `max_restarts` explícito y recupera su estado (WAL + snapshot) en el constructor, porque el reinicio lo vuelve a ejecutar. Declara en el docstring que es un punto único de fallo y qué se pierde si cae. No uses PostgreSQL (el profesor lo permite en la versión Ray, pero por defecto queremos que Ray haga ese trabajo; Ronald decide si cambia). Anota en `docs/fase1/dependencias-notas.md` qué hizo Ray y qué hizo la aplicación.
@@ -43,10 +43,10 @@ Total hasta el 1 dic: Ronald 14 pts, Agustín 10 pts. R6/EX6 ya están integrada
 ### R4. Experimentos (🤖+🧑, Ronald)
 > Tarea R4. En `ray-prototype` crea scripts en `ray_proto/experiments/` para: matar un actor durante PUT y GET, inyectar latencia en un nodo y PUT concurrentes sobre la misma clave. Genera `docs/fase1/experimentos.md` con hipótesis, resultado y evidencia de cada uno (vocabulario F0–F21 del curso). Incluye comprobar: (a) si `ray.wait` deja ejecutando las tareas no listas, (b) qué ve el cliente con un `RayActorError` cuando la tarea sí se ejecutó, (c) si los reintentos conservan el mismo id de tarea. No inventes resultados: sólo lo que se ejecutó.
 **Tú:** ejecútalos y revisa que la evidencia sea real.
-**Nota de ejecución:** Ronald autorizó completar R4 con los actores disponibles mientras R6 está pendiente; los resultados no representan un flujo end-to-end ni quórum de réplicas.
+**Nota histórica:** R4 se ejecutó primero con actores disponibles; la cobertura end-to-end del driver se añadió después en R6/EX6. Los límites de los resultados están indicados en los informes.
 **Nota sobre F0–F21:** esas etiquetas aparecen en el enunciado de R4/#33 que compartió Ronald. No se encontró en `Clases/` una leyenda que defina cada código; hasta recibirla, registrar el vocabulario de los temas sin asignar números.
 
-### R5. Diagrama de arquitectura (🤖, Agustín) — PARCIAL
+### R5. Diagrama de arquitectura (🤖, Agustín) — COMPLETADA, PR #63
 > Tarea R5. Dibuja en Mermaid (`docs/fase1/arquitectura.md`) los componentes de `ray-prototype` y los flujos PUT y GET, marcando puntos únicos de fallo y qué proporciona Ray. Basado en el código real. Exporta una imagen en `docs/fase1/`.
 
 ### R6. Operaciones con réplicas e idempotencia (🤖, Ronald)
@@ -55,15 +55,15 @@ Total hasta el 1 dic: Ronald 14 pts, Agustín 10 pts. R6/EX6 ya están integrada
 ### R7. Contrato de comportamiento (🤖, Agustín) — COMPLETADA, PR #60
 > Tarea R7. Escribe `docs/fase1/contrato.md`: operaciones, errores, garantías (durabilidad W=2, lectura tras escritura, versiones, borrado) y lo que NO se garantiza (p. ej. exactly-once). No menciones Ray ni detalles internos. Basado en `docs/DISENO.md` y el comportamiento real.
 
-### R8. Mapa de dependencias (🤖, Agustín)
+### R8. Mapa de dependencias (🤖, Agustín) — COMPLETADA, PR #63
 > Tarea R8. Crea `docs/fase1/mapa-dependencias.md`: tabla requisito | qué da Ray | supuesto | pregunta para la versión nativa. Filas mínimas: descubrimiento de actores, reintentos de tareas (no exactly-once), reinicio de actores (pierde estado), scheduling por recursos lógicos (no es aislamiento), movimiento de datos/ObjectRef no duradero, observabilidad. Cada fila cita evidencia de `docs/fase1/experimentos.md` o código. Si falta evidencia, márcalo `TODO`; no la inventes.
 
-### R9. ai_use, README y documentos de agentes (🤖, Ronald) — EN ESTA RAMA
+### R9. ai_use, README y documentos de agentes (🤖, Ronald) — COMPLETADA, PR #62
 > Tarea R9. Declara el uso de IA en el bloque `ai_use`, actualiza el README para mostrar cómo ejecutar `native-v1` y `ray-prototype`, y conserva `AGENTS.md` y este plan alineados con el flujo vigente. No modifiques `docs/ORIENTACION.md`. La plantilla exacta del curso no está en el repositorio público consultado; deja una declaración transparente y reemplázala si el equipo recibe el formato oficial.
 
 ### Prompts para extensiones Ray (EX)
 
-Las extensiones se separaron en issues propios después de redactar los prompts R1–R9. Por eso antes sólo aparecían en las notas y dependencias del plan. El inventario y la explicación están en [`docs/fase1/estado_issues_ray.md`](docs/fase1/estado_issues_ray.md). No ejecutar los prompts marcados **completados**: sus PR ya están fusionados a `ray-prototype`, aunque el issue siga apareciendo abierto.
+Las extensiones se separaron en issues propios después de redactar los prompts R1–R9. No ejecutar prompts marcados **completados**: sus cambios están fusionados en `ray-prototype` y en la integración de `main`. El estado técnico está en [`docs/fase1/estado_issues_ray.md`](docs/fase1/estado_issues_ray.md); el estado abierto/cerrado de cada issue se consulta en GitHub.
 
 #### EX2. Reinicio y descubrimiento de StorageNode — issue #45 — COMPLETADA
 
@@ -89,21 +89,20 @@ PR [#55](https://github.com/Ronald1301/Distributed-object-storage/pull/55) fusio
 
 > Lee `AGENTS.md`, `docs/fase1/mapa-dependencias.md`, `docs/fase1/experimentos.md` y el issue #48. Extensión EX8 de R8. Contrasta cada fila del mapa con documentación oficial de la misma versión de Ray y con evidencia propia o código. Incluye observabilidad. En cada fila enlaza las fuentes y marca `TODO` si falta una prueba; no conviertas documentación en resultado experimental. Revisa que no queden afirmaciones obsoletas y abre un PR dirigido a `ray-prototype` que cierre #48.
 
-### Reutilizar la UI nativa con Ray (issue #65)
+### Reutilizar la UI nativa con el motor Ray (issue #65, PR #66)
 
-**En implementación en `feat/65-ray-ui-adapter`, dirigida a `main`.** Se conserva
-`gateway/app/static/ui.html` y se añade un entrypoint separado
-`gateway.app.ray_main:app`; el entrypoint nativo y Docker siguen apuntando al backend
-nativo. El adaptador debe conectarse a un clúster Ray compartido y a `MetadataService` y
-`StorageNode` nombrados, delegar PUT/GET/HEAD/DELETE/LIST en `RayObjectDriver`, y preservar
-las rutas de estado que consume la página. El mapa sólo debe proyectar datos registrados en
-`MetadataService`: salud actual, repair y scrub aparecen como no disponibles, no simulados.
+La UI de `main` (`gateway/app/static/ui.html`) sigue operando el backend nativo. El `lifespan` de `gateway/app/main.py` crea PostgreSQL, `ObjectService`, StorageClient y el reconciliador; integrar los archivos Ray en `main` no cambia esa selección. La página consulta `/cluster/map`, `/cluster/feed`, `/cluster/config` y rutas HTTP de objetos, mientras que `RayObjectDriver` expone métodos Python y no implementa esas rutas.
 
-`ray_proto.init_ui_actors` prepara actores persistentes con directorios locales a cada Ray
-node. El API debe exigir RF actores en hosts distintos; con un Ray local de un solo nodo no
-se puede presentar esta UI como clúster con redundancia física. La telemetría del feed es
-temporal y vive en memoria del proceso web. La aceptación incluye operaciones HTTP y tests
-de proyección/errores; no implica reparar los puntos únicos de fallo del prototipo.
+La implementación está en `feat/65-ray-ui-adapter`, dirigida a `main`. El PR requiere revisión de Agustín antes de integrarse. El adaptador debe cumplir estos criterios:
+
+1. Conservar la página y las formas JSON/endpoints que ésta consume.
+2. Delegar PUT/GET/DELETE/LIST en `RayObjectDriver` y traducir sus errores al contrato HTTP.
+3. Construir `/cluster/map` y `/cluster/config` desde MetadataService sin inventar estado de salud o réplicas que el modelo Ray no registra.
+4. Definir el feed de actividad como telemetría separada de los metadatos fuente de verdad.
+5. Conectar a un clúster Ray y actores con almacenamiento persistente compartidos; no iniciar un clúster local distinto desde cada worker FastAPI.
+6. Añadir pruebas HTTP de las acciones de la UI y documentar qué funciones no ofrece el backend Ray.
+
+El adaptador usa `RayObjectDriver`, no el `ObjectService` nativo; Docker continúa con backend nativo. No declarar el adaptador disponible en `main` hasta que el PR y sus pruebas estén fusionados.
 
 ---
 
@@ -231,9 +230,9 @@ Sesión con @agustin030902. Para prepararla puedes pedirle a Codex:
 | R6/#32 y EX6/#46 | Integradas en `ray-prototype` por PR #61; issues cerrados. | No repetir la implementación. |
 | R7/#36 | Contrato integrado por PR #60; issue cerrado. | Mantener el texto coherente si cambia el comportamiento del driver. |
 | R5/#37 | Parcial; issue abierto. | Agustín actualiza los flujos PUT/GET contra el driver y regenera SVG/PNG obsoletos. |
-| R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`. | Agustín revisa y fusiona el PR; después se cierra el issue. |
-| #38 | Sigue asignado a Agustín; corresponde al mapa para la versión nativa. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
-| PR #54 (`ray-prototype` → `main`) | Abierto; requiere revisión de Agustín. | Revisar la integración completa tras R9 y el diagrama actualizado. |
-| UI nativa sobre el motor Ray | Issue #65; adaptador opcional `gateway.app.ray_main:app` en `feat/65-ray-ui-adapter`, PR dirigido a `main`. | Revisión y aprobación del compañero; Docker nativo mantiene el backend predeterminado. |
+| R9/#34 | PR #62 actualiza README, `ai_use`, `AGENTS.md` y `PLAN_CODEX.md`; se integró en la entrega Ray y PR #54. | Completado; el issue #34 está cerrado. |
+| #38 | Cerrado tras integrar el mapa de dependencias de Ray. | No confundirlo con la extensión Ray #48, ya integrada por PR #55. |
+| PR #54 (`ray-prototype` → `main`) | Integrado; la entrega Ray de Fase 1 está en `main`. | No repetir la integración. |
+| Issue #65 / PR #66 | Adaptador opcional en `feat/65-ray-ui-adapter`, dirigido a `main`; reutiliza la UI, conserva el backend nativo por defecto y declara los estados no disponibles. | Agustín debe revisar y aprobar el PR; no cambia Docker ni fusiona el PR automáticamente. |
 
 Las fallas conocidas del driver —actor caído en placement estricto, errores de MetadataService sin traducir y llamadas sin timeout— están documentadas en `docs/fase1/contrato.md`; no forman parte de R9 y necesitan una tarea de código independiente.
