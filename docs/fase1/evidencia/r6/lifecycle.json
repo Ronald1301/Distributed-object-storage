@@ -1,0 +1,15 @@
+{
+  "alive_ray_nodes": 1,
+  "delete_status": "DELETED",
+  "experiment_group": "R6/EX6",
+  "list_count_after_delete": 0,
+  "list_count_before_delete": 1,
+  "put_get_checksum_match": true,
+  "put_request_id": "exp-lifecycle",
+  "ray_version": "2.60.0",
+  "replicas_acknowledged": [
+    "node-a",
+    "node-b"
+  ],
+  "scenario": "put-get-list-delete"
+}

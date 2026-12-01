@@ -1,0 +1,49 @@
+{
+  "alive_ray_nodes": 1,
+  "automatic_repair_available_in_ray_driver": false,
+  "checksum_matches": true,
+  "desired_replication_factor": 2,
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "get_from_surviving_replica_succeeded": true,
+  "initial_acknowledged_nodes": [
+    "node-a",
+    "node-b"
+  ],
+  "interpretation": "data remains readable but RF is degraded; this driver has no repair/reconciliation loop",
+  "lost_replica_node": "node-a",
+  "ray_version": "2.60.0",
+  "reachable_nodes_with_copy": [
+    "node-b"
+  ],
+  "replacement_disk_inventory_count": 0,
+  "replica_metadata_after_read": [
+    {
+      "blob_id": "01M8N5W00JWMHQ0CAPBQMZASJD",
+      "last_verified_at": 1796007133.214401,
+      "node_id": "node-a",
+      "status": "OK"
+    },
+    {
+      "blob_id": "01M8N5W00JWMHQ0CAPBQMZASJD",
+      "last_verified_at": 1796007133.214401,
+      "node_id": "node-b",
+      "status": "OK"
+    }
+  ],
+  "replicas_before_loss": [
+    {
+      "blob_id": "01M8N5W00JWMHQ0CAPBQMZASJD",
+      "last_verified_at": 1796007133.214401,
+      "node_id": "node-a",
+      "status": "OK"
+    },
+    {
+      "blob_id": "01M8N5W00JWMHQ0CAPBQMZASJD",
+      "last_verified_at": 1796007133.214401,
+      "node_id": "node-b",
+      "status": "OK"
+    }
+  ],
+  "scenario": "p16-acknowledged-write-followed-by-permanent-replica-disk-loss",
+  "surviving_replica_node": "node-b"
+}

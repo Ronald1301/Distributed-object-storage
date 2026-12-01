@@ -4,13 +4,18 @@ Cada instancia usa un directorio propio en disco. El actor no conserva blobs en
 memoria: al reiniciarse, ``BlobStore`` vuelve a abrir los mismos datos y
 sidecars confirmados.
 """
+
 from __future__ import annotations
 
 import asyncio
 import importlib.util
+import os
 import sys
+from collections.abc import AsyncIterator
 from pathlib import Path
-from typing import AsyncIterator
+
+STORAGE_NODE_NAMESPACE = "p16-storage-v1"
+DEFAULT_MAX_RESTARTS = 1
 
 
 def _load_blob_store():
@@ -19,7 +24,9 @@ def _load_blob_store():
     if module_name in sys.modules:
         return sys.modules[module_name]
 
-    source = Path(__file__).resolve().parents[1] / "storage-node" / "app" / "blob_store.py"
+    source = (
+        Path(__file__).resolve().parents[1] / "storage-node" / "app" / "blob_store.py"
+    )
     spec = importlib.util.spec_from_file_location(module_name, source)
     if spec is None or spec.loader is None:
         raise ImportError(f"no se pudo cargar BlobStore desde {source}")
@@ -86,6 +93,12 @@ class _StorageNode:
             raise ChecksumMismatch(expected, actual)
         return data
 
+    def ray_node_id(self) -> str | None:
+        """Return the physical Ray node hosting this actor process."""
+        if ray is None:
+            return None
+        return ray.get_runtime_context().get_node_id()
+
     def delete(self, blob_id: str) -> bool:
         return self.store.delete(blob_id)
 
@@ -101,6 +114,10 @@ class _StorageNode:
 
         return {"sha256": hashlib.sha256(data).hexdigest(), "size": len(data)}
 
+    def process_id(self) -> int:
+        """PID actual; útil para observar y probar reinicios del actor."""
+        return os.getpid()
+
 
 try:
     import ray
@@ -112,3 +129,62 @@ if ray is None:
     StorageNode = _StorageNode
 else:
     StorageNode = ray.remote(_StorageNode)
+
+
+def create_named_storage_node(
+    root: str | Path,
+    *,
+    name: str,
+    namespace: str = STORAGE_NODE_NAMESPACE,
+    max_restarts: int = DEFAULT_MAX_RESTARTS,
+    ray_node_id: str | None = None,
+):
+    """Crea o recupera un actor de almacenamiento persistente y descubrible.
+
+    El nombre es único dentro del namespace. El actor es detached para que
+    sobreviva al driver que lo creó y Ray puede reiniciarlo; ``_StorageNode``
+    vuelve a abrir el mismo directorio al ejecutar su constructor.
+    """
+    if ray is None:
+        raise RuntimeError("Ray es necesario para crear un actor StorageNode")
+    if not name.strip():
+        raise ValueError("name no puede estar vacío")
+    if not namespace.strip():
+        raise ValueError("namespace no puede estar vacío")
+    if (
+        not isinstance(max_restarts, int)
+        or isinstance(max_restarts, bool)
+        or max_restarts < 1
+    ):
+        raise ValueError("max_restarts debe ser un entero mayor que cero")
+
+    options = {
+        "name": name,
+        "namespace": namespace,
+        "lifetime": "detached",
+        "max_restarts": max_restarts,
+        "get_if_exists": True,
+    }
+    if ray_node_id is not None:
+        from ray.util.scheduling_strategies import NodeAffinitySchedulingStrategy
+
+        options["scheduling_strategy"] = NodeAffinitySchedulingStrategy(
+            node_id=ray_node_id,
+            soft=False,
+        )
+    actor = StorageNode.options(**options).remote(str(root))
+    if ray_node_id is not None:
+        actual_node = ray.get(actor.ray_node_id.remote())
+        if actual_node != ray_node_id:
+            raise RuntimeError(
+                f"StorageNode {name!r} is on Ray node {actual_node}, "
+                f"expected {ray_node_id}"
+            )
+    return actor
+
+
+def get_named_storage_node(name: str, *, namespace: str = STORAGE_NODE_NAMESPACE):
+    """Devuelve el actor nombrado dentro de su namespace de Ray."""
+    if ray is None:
+        raise RuntimeError("Ray es necesario para descubrir un actor StorageNode")
+    return ray.get_actor(name, namespace=namespace)

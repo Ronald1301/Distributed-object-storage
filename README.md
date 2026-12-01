@@ -24,12 +24,171 @@ El trabajo se organiza por fases. Cada cambio se integra mediante un pull reques
 
 Los PR de la versión nativa de referencia deben dirigirse a `native-v1`; los del prototipo, a `ray-prototype`. Los cambios documentales generales pueden proponerse contra `main`.
 
+### Ejecutar la versión nativa (`native-v1`)
+
+Esta es la versión con API HTTP y UI. Clona su rama y levanta los servicios con Docker Compose:
+
+```bash
+git clone --branch native-v1 https://github.com/Ronald1301/Distributed-object-storage.git native-project
+cd native-project
+docker compose up -d --build --wait
+```
+
+Abre <http://localhost:8080/ui>. Para comprobar el servicio usa `docker compose ps` y
+`python scripts/p16.py status`. Los requisitos, comandos de uso y opciones para detener el
+sistema están en las secciones siguientes de este README.
+
+### Ejecutar y probar la versión Ray
+
+`ray-prototype` contiene los actores y el driver de las operaciones P16, además de los
+experimentos. Es un prototipo de biblioteca/driver: no levanta la API HTTP ni la UI de
+`native-v1`. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
+separación física entre máquinas.
+
+Clona la rama y crea un entorno virtual:
+
+```bash
+git clone --branch ray-prototype https://github.com/Ronald1301/Distributed-object-storage.git ray-project
+cd ray-project
+python -m venv .venv
+```
+
+Instala Ray y ejecuta las pruebas. La evidencia del driver se generó con Ray 2.60.0 en
+Windows; el mapa de dependencias registra además una comprobación con Ray 2.60.1 en macOS.
+
+```powershell
+# Windows PowerShell
+.\.venv\Scripts\python.exe -m pip install "ray==2.60.0"
+.\.venv\Scripts\python.exe -m unittest discover -s ray_proto\tests -p "test_*.py"
+.\.venv\Scripts\python.exe -m unittest ray_proto.tests.e2e_test
+```
+
+```bash
+# Linux / macOS
+.venv/bin/python -m pip install "ray==2.60.0"
+.venv/bin/python -m unittest discover -s ray_proto/tests -p 'test_*.py'
+.venv/bin/python -m unittest ray_proto.tests.e2e_test
+```
+
+Para repetir los experimentos, usa los comandos desde la raíz de ese clon:
+
+```powershell
+.\.venv\Scripts\python.exe -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+.\.venv\Scripts\python.exe -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+```bash
+.venv/bin/python -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+.venv/bin/python -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+En el clon Ray consulta el [manual de experimentos](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/experimentos.md), la [auditoría P16](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/cobertura_orientacion_p16.md) y los [experimentos de brechas](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/docs/fase1/experimentos_brechas_p16.md). Para levantar la versión nativa con HTTP y UI, sigue las instrucciones de Docker de este README; no mezcles sus comandos con el prototipo Ray.
+
 ```
 Cliente ──HTTP──▶ Gateway :8080 ──▶ storage1 / storage2 / storage3 (+ storage4 opcional)
                      │                   (cada uno con su propio volumen Docker)
                      └──▶ PostgreSQL (metadatos: objetos, versiones, réplicas, nodos)
 ```
 
+## Empezar desde cero: qué versión ejecutar
+
+Este repositorio tiene dos líneas de trabajo con objetivos distintos:
+
+| Versión | Para qué sirve | Qué puedes abrir |
+|---|---|---|
+| `native-v1` | Sistema de almacenamiento funcional con Docker Compose, API y nodos de almacenamiento. | La interfaz web en `http://localhost:8080/ui`. |
+| `ray-prototype` | Prototipo académico de actores Ray: operaciones PUT/GET/DELETE/LIST con quórum e idempotencia, y sus experimentos de fallos. No es el servicio HTTP/Docker de la versión nativa. | Los informes de los experimentos de actores en `docs/fase1/evidencia/r4/` y los del driver en `docs/fase1/evidencia/r6/`. Los flujos adaptados están en [`escenarios/ray/README.md`](escenarios/ray/README.md). No tiene interfaz `/ui`. |
+
+### Levantar el sistema nativo y ver la interfaz
+
+Necesitas Git, Docker con Docker Compose v2 y un navegador. Clona la rama nativa:
+
+```bash
+git clone --branch native-v1 https://github.com/Ronald1301/Distributed-object-storage.git
+cd Distributed-object-storage
+docker compose up -d --build --wait
+docker compose ps
+```
+
+Cuando los contenedores aparezcan como `healthy`, abre **<http://localhost:8080/ui>**. La interfaz muestra nodos, réplicas y eventos mientras usas el almacén. Prueba una operación desde otra terminal:
+
+```bash
+python scripts/p16.py status
+python scripts/p16.py seed 3
+```
+
+Para detener el servicio y conservar sus datos:
+
+```bash
+docker compose down
+```
+
+Para detenerlo y borrar los volúmenes con los datos:
+
+```bash
+docker compose down -v
+```
+
+### Abrir y repetir los experimentos Ray
+
+Los informes ya guardados se pueden consultar sin instalar Ray: abre `docs/fase1/experimentos.md` y sigue los enlaces “informe visual”. Para generar HTML de nuevo a partir de los JSON existentes, clona `ray-prototype` y ejecuta desde la raíz:
+
+```bash
+git clone --branch ray-prototype https://github.com/Ronald1301/Distributed-object-storage.git ray-project
+cd ray-project
+python -m venv .venv
+# Windows PowerShell:
+.\.venv\Scripts\python.exe -m pip install "ray==2.60.0"
+.\.venv\Scripts\python.exe -m ray_proto.experiments.render_reports
+# Linux:
+# .venv/bin/python -m pip install "ray==2.60.0"
+# .venv/bin/python -m ray_proto.experiments.render_reports
+```
+
+Los resultados visuales y su salida JSON quedan en `docs/fase1/evidencia/r4/`. Abre en el navegador los archivos `actor_failure.html`, `ray_wait.html`, `actor_retry.html`, `latency.html` y `concurrent_put.html`. Cada informe es un HTML autocontenido; el bloque “Salida JSON completa” conserva los valores de la evidencia original. Para ejecutar de nuevo un escenario, consulta el comando exacto y sus límites en [`docs/fase1/experimentos.md`](docs/fase1/experimentos.md).
+
+Los escenarios se ejecutaron en Windows con Python 3.14.10 y Ray 2.60.0. En Linux, crea el entorno virtual como arriba y usa `.venv/bin/python`; el comportamiento debe verificarse en el entorno donde se vaya a presentar. Los experimentos usan Ray local en una sola máquina y no levantan el servicio HTTP ni sus componentes de Docker Compose.
+
+### Probar las operaciones del driver Ray
+
+Estos guiones llaman a `RayObjectDriver` para probar el ciclo PUT/GET/LIST/DELETE, la
+lectura tras caída/corrupción, PUT parcial y ambiguo, latencia, concurrencia y el rechazo de
+réplicas co-ubicadas. Con Ray instalado en `.venv`, desde la raíz:
+
+La revisión contra la metodología y las brechas de escenarios F/W están en
+[`docs/fase1/cobertura_orientacion_p16.md`](docs/fase1/cobertura_orientacion_p16.md).
+Los ensayos nuevos sobre esas brechas (hipótesis, límites, resultados y evidencia JSON/HTML)
+están en [`docs/fase1/experimentos_brechas_p16.md`](docs/fase1/experimentos_brechas_p16.md).
+
+Para repetirlos en Ray local:
+
+```bash
+python -m ray_proto.experiments.course_gap_scenarios all --output docs/fase1/evidencia/curso-p16
+```
+
+En PowerShell utiliza `\.venv\Scripts\python.exe` si Ray está instalado en `.venv`.
+Estos ensayos simulan fallos en las llamadas de actores, no fallos de red físicos; los
+resultados y limitaciones están descritos en el informe enlazado.
+
+```bash
+python -m ray_proto.experiments.driver_operations lifecycle --output docs/fase1/evidencia/r6/lifecycle.json
+python -m ray_proto.experiments.driver_operations node-down --output docs/fase1/evidencia/r6/node-down.json
+python -m ray_proto.experiments.driver_operations corrupt-fallback --output docs/fase1/evidencia/r6/corrupt-fallback.json
+python -m ray_proto.experiments.driver_operations partial --output docs/fase1/evidencia/r6/partial-put.json
+python -m ray_proto.experiments.driver_operations ambiguous --output docs/fase1/evidencia/r6/ambiguous-retry.json
+python -m ray_proto.experiments.driver_operations metadata-ambiguous --output docs/fase1/evidencia/r6/metadata-ambiguous.json
+python -m ray_proto.experiments.driver_operations latency --delay 1.5 --output docs/fase1/evidencia/r6/slow-replica.json
+python -m ray_proto.experiments.driver_operations concurrent --output docs/fase1/evidencia/r6/concurrent-put.json
+python -m ray_proto.experiments.driver_operations placement --output docs/fase1/evidencia/r6/physical-placement.json
+```
+
+En PowerShell usa `\.venv\Scripts\python.exe` en lugar de `python` si tu entorno no está
+activado. Cada comando produce un JSON de evidencia y un HTML junto a él. El cluster local
+tiene una sola máquina; estos experimentos no prueban separación física ni reparación
+automática. Revisa [la correspondencia con los escenarios nativos](escenarios/ray/README.md)
+antes de la demo.
+
+---
 ## Contrato que ofrece el sistema
 
 | | |
@@ -320,6 +479,23 @@ docs/COMANDOS.md           referencia de todos los comandos
 - **Ver qué está pasando**: `docker compose logs -f gateway` o `python3 scripts/p16.py events 50`.
 
 ---
+
+<!-- ai_use:start -->
+## ai_use — Declaración de uso de inteligencia artificial
+
+- **Herramienta registrada:** OpenAI Codex.
+- **Uso:** apoyo para explorar el repositorio, preparar y revisar cambios de código,
+  redactar y mantener documentación, y preparar guiones de experimentación.
+- **Decisiones y responsabilidad:** las decisiones de diseño distribuido y la aceptación
+  de cambios corresponden a Ronald y Agustín. El equipo revisa las propuestas y responde
+  por el código y los documentos integrados.
+- **Resultados:** los informes experimentales deben reflejar sólo ejecuciones observadas;
+  la asistencia de IA no sustituye la ejecución ni la revisión de la evidencia.
+- **Alcance de esta declaración:** registra el uso de Codex visible en el trabajo del repo.
+  Cada integrante debe añadir otras herramientas que haya usado para producir aportes al
+  proyecto antes de la entrega.
+
+<!-- ai_use:end -->
 
 ## Enunciado inicial del proyecto
 

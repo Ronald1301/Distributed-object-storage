@@ -1,0 +1,25 @@
+{
+  "final_checksum_matches_stored_blob": true,
+  "final_payload": "contenido-A",
+  "final_version": 2,
+  "final_writer": "A",
+  "ray_version": "2.60.0",
+  "writes": [
+    {
+      "blob_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "checksum": "3ce50d192ded5a18cebfc94f8a10617531bc71dcd93fe48b2e0b5b1872797ef1",
+      "created": false,
+      "object_id": "01M8MA5NTY9RH31VVQQ951EM7A",
+      "version": 2,
+      "writer": "A"
+    },
+    {
+      "blob_id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+      "checksum": "56403e71a08d28da397545aacdf95c1042cdf7f8213b0e88311b2c16d32271c3",
+      "created": true,
+      "object_id": "01M8MA5NTY9RH31VVQQ951EM7A",
+      "version": 1,
+      "writer": "B"
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "alive_ray_nodes": 1,
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "failed_nodes": [
+    "node-b",
+    "node-c"
+  ],
+  "get_succeeded": false,
+  "initial_acknowledged_nodes": [
+    "node-b",
+    "node-c"
+  ],
+  "injection_layer": "two Ray actors on one local Ray host; not two physical nodes",
+  "interpretation": "RF=2 loses availability when both copies fail; this is a counterexample to level-two continuity",
+  "observed": "no valid replica for default/course/two-storage-failures.bin; attempts={'node-b': 'error:ActorDiedError', 'node-c': 'error:ActorDiedError'}",
+  "ray_version": "2.60.0",
+  "scenario": "two-simultaneous-storage-actor-crashes"
+}

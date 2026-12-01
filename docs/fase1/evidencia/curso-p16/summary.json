@@ -1,0 +1,14 @@
+{
+  "alive_ray_nodes": 1,
+  "completed_scenarios": [
+    "message-loss",
+    "partition-heal",
+    "ack-loss",
+    "two-failures",
+    "load-profile",
+    "large-objects"
+  ],
+  "experiment_group": "P16/F0-F21/W1-W8",
+  "ray_version": "2.60.0",
+  "scenario": "p16-course-gap-experiments"
+}

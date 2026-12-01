@@ -1,0 +1,20 @@
+{
+  "fast_node_put": {
+    "elapsed_s": 0.07,
+    "response": {
+      "blob_id": "01ARZ3NDEKTSV4RRFFQ69G5FAV",
+      "sha256": "d49383ebc62be4e487c29678bc4441fa86f5328557fb32de34f1e68672b05ea2",
+      "size": 19
+    }
+  },
+  "injected_delay_s": 1.5,
+  "ray_version": "2.60.0",
+  "slow_node_put": {
+    "elapsed_s": 1.545,
+    "response": {
+      "blob_id": "01ARZ3NDEKTSV4RRFFQ69G5FAW",
+      "sha256": "d49383ebc62be4e487c29678bc4441fa86f5328557fb32de34f1e68672b05ea2",
+      "size": 19
+    }
+  }
+}

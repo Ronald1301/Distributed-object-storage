@@ -59,12 +59,28 @@ REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --buil
 # E2E (requiere el sistema levantado)
 python3 tests/e2e_test.py
 
-# Rama ray-prototype (cuando exista): ver ray_proto/README.md
-#   ray start --head && python -m ray_proto.driver
+# ray-prototype: crea el entorno y ejecuta pruebas/experimentos según README.md
 
 # Apagar y limpiar
 docker compose --profile scale down -v
 ```
+
+### Entorno y comprobaciones de `ray-prototype`
+
+El prototipo vive en la rama `ray-prototype`, usa el paquete `ray_proto/` y no expone la
+API HTTP ni la UI nativa. Crea un entorno virtual e instala Ray antes de ejecutar sus
+pruebas o experimentos. Las instrucciones completas y específicas para PowerShell/Linux
+están en el README.
+
+```bash
+python -m pip install "ray==2.60.0"
+python -m unittest discover -s ray_proto/tests -p 'test_*.py'
+python -m unittest ray_proto.tests.e2e_test
+python -m ray_proto.experiments.driver_operations all --output docs/fase1/evidencia/r6
+```
+
+Los experimentos locales usan un único nodo Ray. No describas esa ejecución como prueba de
+fallo de máquina o de separación física entre réplicas.
 
 ## Reglas de trabajo
 
@@ -94,7 +110,7 @@ docker compose --profile scale down -v
 
 ## Notas para `ray-prototype`
 
-- Estructura propuesta: `ray_proto/storage_actor.py`, `ray_proto/metadata_actor.py`, `ray_proto/driver.py`, `ray_proto/README.md`; tests en `ray_proto/tests/`.
+- Código Ray actual: `ray_proto/storage_actor.py`, `ray_proto/metadata_actor.py`, `ray_proto/driver.py`, `ray_proto/experiments/` y `ray_proto/tests/`. No existe `ray_proto/README.md`; el paso a paso está en la sección Ray del README raíz.
 - Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y el contrato HTTP.
 - Un `ObjectRef` es transporte, nunca almacenamiento duradero. Los reintentos de Ray no son exactly-once: cada intento usa un `blob_id` nuevo y el commit de metadatos es atómico; los huérfanos se recolectan.
 - Un actor reiniciado pierde su memoria: todo lo que deba sobrevivir se persiste en disco.

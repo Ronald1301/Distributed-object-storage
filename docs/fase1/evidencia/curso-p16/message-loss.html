@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Message Loss · Experimento P16/F0-F21/W1-W8</title>
+  <style>
+    :root { color-scheme: light; font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+      background: #f3f6fb; color: #172033; }
+    body { margin: 0; }
+    header { padding: 2.5rem max(1.25rem, calc((100% - 1040px) / 2));
+      color: white; background: linear-gradient(120deg, #172554, #2563eb); }
+    header p { margin: .4rem 0 0; color: #dbeafe; }
+    main { max-width: 1040px; margin: 1.5rem auto; padding: 0 1.25rem 3rem; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: .8rem; margin-bottom: 1rem; }
+    .metric, .panel { background: white; border: 1px solid #dce4f0; border-radius: 14px;
+      box-shadow: 0 5px 20px #1725540a; }
+    .metric { padding: 1rem; } .metric span { display: block; color: #526078; font-size: .86rem; }
+    .metric strong { display: block; margin-top: .35rem; overflow-wrap: anywhere; }
+    .panel { padding: 1.1rem 1.25rem; margin-top: 1rem; }
+    h1 { margin: 0; font-size: clamp(1.7rem, 4vw, 2.5rem); } h2 { margin-top: 0; }
+    .result-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: .8rem; }
+    .result { padding: 1rem; border-radius: 10px; background: #f4f7fc; overflow-wrap: anywhere; }
+    .result h3 { margin: 0 0 .6rem; color: #1d4ed8; }
+    dl { display: grid; grid-template-columns: minmax(120px, 1fr) 2fr; gap: .4rem .8rem; margin: 0; }
+    dt { color: #526078; } dd { margin: 0; font-weight: 600; }
+    pre { max-height: 32rem; overflow: auto; padding: 1rem; border-radius: 10px;
+      color: #e2e8f0; background: #111827; font-size: .86rem; }
+    a { color: #1d4ed8; } footer { margin-top: 1.5rem; color: #526078; font-size: .9rem; }
+  </style>
+</head>
+<body>
+  <header><h1>Message Loss</h1><p>Informe visual autocontenido · Fase 1, experimento P16/F0-F21/W1-W8</p></header>
+  <main>
+    <section class="metrics" aria-label="Indicadores"><article class="metric"><span>Ray Version</span><strong>2.60.0</strong></article></section>
+    <section class="panel"><h2>Resultados</h2><div class="result-grid"><article class="result"><h3>Scenario</h3><dl><dt>valor</dt><dd>f4-bounded-application-call-loss</dd></dl></article>
+<article class="result"><h3>Injection Layer</h3><dl><dt>valor</dt><dd>storage actor method boundary; not packet loss</dd></dl></article>
+<article class="result"><h3>Injected Node</h3><dl><dt>valor</dt><dd>node-b</dd></dl></article>
+<article class="result"><h3>Injected Drops</h3><dl><dt>valor</dt><dd>1</dd></dl></article>
+<article class="result"><h3>Request Id</h3><dl><dt>valor</dt><dd>course-f4-message-loss-stable-id</dd></dl></article>
+<article class="result"><h3>Attempt History</h3><dl><dt>valor</dt><dd>[{&quot;attempt&quot;: 1, &quot;blob_id&quot;: &quot;01M8N5RPPXWNZDV31PW66V79AF&quot;, &quot;failures&quot;: {&quot;node-b&quot;: &quot;RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=&lt;course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70&gt;)\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2205, in ray._raylet.execute_task\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2147, in ray._raylet.execute_task.function_executor\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\&quot;, line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\&quot;, line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\&quot;, line 61, in put\n    raise ConnectionError(\&quot;injected lost actor call before PUT effect\&quot;)\nConnectionError: injected lost actor call before PUT effect&quot;}, &quot;request_id&quot;: &quot;course-f4-message-loss-stable-id&quot;, &quot;successful_nodes&quot;: [&quot;node-c&quot;]}, {&quot;attempt&quot;: 2, &quot;blob_id&quot;: &quot;01M8N5RPQAPH413BT56VV32NNT&quot;, &quot;failures&quot;: {&quot;node-b&quot;: &quot;RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=&lt;course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70&gt;)\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2205, in ray._raylet.execute_task\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2147, in ray._raylet.execute_task.function_executor\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\&quot;, line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\&quot;, line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\&quot;, line 61, in put\n    raise ConnectionError(\&quot;injected lost actor call before PUT effect\&quot;)\nConnectionError: injected lost actor call before PUT effect&quot;}, &quot;request_id&quot;: &quot;course-f4-message-loss-stable-id&quot;, &quot;successful_nodes&quot;: [&quot;node-c&quot;, &quot;node-a&quot;]}]</dd></dl></article>
+<article class="result"><h3>Active Version</h3><dl><dt>valor</dt><dd>1</dd></dl></article>
+<article class="result"><h3>Visible Versions</h3><dl><dt>valor</dt><dd>1</dd></dl></article>
+<article class="result"><h3>Get Checksum Matches</h3><dl><dt>valor</dt><dd>True</dd></dl></article>
+<article class="result"><h3>Experiment Group</h3><dl><dt>valor</dt><dd>P16/F0-F21/W1-W8</dd></dl></article>
+<article class="result"><h3>Ray Version</h3><dl><dt>valor</dt><dd>2.60.0</dd></dl></article>
+<article class="result"><h3>Alive Ray Nodes</h3><dl><dt>valor</dt><dd>1</dd></dl></article></div></section>
+    <section class="panel"><h2>Salida JSON completa</h2><details><summary>Mostrar evidencia sin resumir</summary>
+      <pre><code>{
+  &quot;active_version&quot;: 1,
+  &quot;alive_ray_nodes&quot;: 1,
+  &quot;attempt_history&quot;: [
+    {
+      &quot;attempt&quot;: 1,
+      &quot;blob_id&quot;: &quot;01M8N5RPPXWNZDV31PW66V79AF&quot;,
+      &quot;failures&quot;: {
+        &quot;node-b&quot;: &quot;RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=&lt;course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70&gt;)\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2205, in ray._raylet.execute_task\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2147, in ray._raylet.execute_task.function_executor\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\&quot;, line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\&quot;, line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\&quot;, line 61, in put\n    raise ConnectionError(\&quot;injected lost actor call before PUT effect\&quot;)\nConnectionError: injected lost actor call before PUT effect&quot;
+      },
+      &quot;request_id&quot;: &quot;course-f4-message-loss-stable-id&quot;,
+      &quot;successful_nodes&quot;: [
+        &quot;node-c&quot;
+      ]
+    },
+    {
+      &quot;attempt&quot;: 2,
+      &quot;blob_id&quot;: &quot;01M8N5RPQAPH413BT56VV32NNT&quot;,
+      &quot;failures&quot;: {
+        &quot;node-b&quot;: &quot;RayTaskError(ConnectionError): \u001b[36mray::GapStorageNode.put()\u001b[39m (pid=34404, ip=127.0.0.1, actor_id=8eb470452fbfe582df27f09301000000, repr=&lt;course_gap_scenarios.GapStorageNode object at 0x000002AC94928D70&gt;)\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2205, in ray._raylet.execute_task\n  File \&quot;python\\\\ray\\\\_raylet.pyx\&quot;, line 2147, in ray._raylet.execute_task.function_executor\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\_private\\function_manager.py\&quot;, line 740, in actor_method_executor\n    return method(__ray_actor, *args, **kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\.venv\\Lib\\site-packages\\ray\\util\\tracing\\tracing_helper.py\&quot;, line 487, in _resume_span\n    return method(self, *_args, **_kwargs)\n  File \&quot;D:\\Mrs Projects\\Distributed-object-storage\\ray_proto\\experiments\\course_gap_scenarios.py\&quot;, line 61, in put\n    raise ConnectionError(\&quot;injected lost actor call before PUT effect\&quot;)\nConnectionError: injected lost actor call before PUT effect&quot;
+      },
+      &quot;request_id&quot;: &quot;course-f4-message-loss-stable-id&quot;,
+      &quot;successful_nodes&quot;: [
+        &quot;node-c&quot;,
+        &quot;node-a&quot;
+      ]
+    }
+  ],
+  &quot;experiment_group&quot;: &quot;P16/F0-F21/W1-W8&quot;,
+  &quot;get_checksum_matches&quot;: true,
+  &quot;injected_drops&quot;: 1,
+  &quot;injected_node&quot;: &quot;node-b&quot;,
+  &quot;injection_layer&quot;: &quot;storage actor method boundary; not packet loss&quot;,
+  &quot;ray_version&quot;: &quot;2.60.0&quot;,
+  &quot;request_id&quot;: &quot;course-f4-message-loss-stable-id&quot;,
+  &quot;scenario&quot;: &quot;f4-bounded-application-call-loss&quot;,
+  &quot;visible_versions&quot;: 1
+}</code></pre></details></section>
+    <footer>Generado a partir de la salida JSON guardada. Los datos no se recalculan ni se alteran.</footer>
+  </main>
+</body>
+</html>
