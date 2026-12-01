@@ -22,14 +22,14 @@ El repo contiene tres versiones del sistema, cada una en su rama. Comprueba en q
 |---|---|---|
 | `main` | Rama estable. Recibe merges graduales por PR. | Sólo docs y cambios ya aceptados. |
 | `native-v1` | Versión actual (gateway FastAPI + PostgreSQL + HRW). **Línea base de la Fase 2 y comparativa frente a Ray.** Tag `baseline-postgres-2026-11`. | Congelada: sólo correcciones de bugs, tests y docs. No añadas funcionalidades que acoplen más el sistema a PostgreSQL o FastAPI. |
-| `ray-prototype` | Versión Ray para la entrega del 1 de diciembre (Fase 1). | Ray sólo vive aquí. Código en `ray_proto/`, documentos en `docs/fase1/`. |
+| `ray-prototype` | Rama de trabajo y referencia de la versión Ray para la entrega del 1 de diciembre (Fase 1); su estado entregado también está integrado en `main`. | Todo cambio específico de Ray se desarrolla aquí y entra por PR. Código en `ray_proto/`, documentos en `docs/fase1/`. |
 | `native-v2` | Fase 2: rediseño nativo sin Ray (se crea después del 1 dic). | Sin Ray. Decisiones de diseño documentadas en `docs/fase2/`. |
 
 Cada PR va contra la rama de la versión que modifica (no todo contra `main`). Las ramas de trabajo salen de la rama de su versión.
 
 ## Restricciones del curso (no negociables)
 
-- **Ray sólo en `ray-prototype`.** Después de la Fase 1 Ray no puede ser dependencia de ejecución; en la memoria puede aparecer sólo como comparación.
+- **Ray se desarrolla sólo en `ray-prototype`.** Su entrega quedó integrada en `main` para la Fase 1. Después de la Fase 1 Ray no puede ser dependencia de ejecución de la versión final; en `native-v2` no se usa y en la memoria puede aparecer como comparación.
 - **No introduzcas tecnologías que automaticen o simplifiquen decisiones de diseño distribuido** (coordinación, elección de líder, consenso, descubrimiento, orden de versiones, exclusión mutua) sin que el profesor lo haya confirmado por escrito. Ante la duda: no lo añadas, descríbelo en el PR y pregunta a Ronald, que consulta al profesor. Sin respuesta, se asume que no está permitido.
 - **PostgreSQL:** sólo instancia única, nunca su variante distribuida o replicada (réplicas, Patroni…). FastAPI sólo como capa HTTP. El profesor (25-nov) confirmó que la versión Ray **puede** usar ambos, pero espera que saque partido de Ray; por defecto `ray-prototype` guarda metadatos en un actor propio y no usa PostgreSQL salvo indicación expresa de Ronald. En `native-v2` no se usan.
 - **Sin puntos únicos de fallo en la entrega final (regla del profesor, 25-nov):** si por diseño hay un componente cuya caída detiene el servicio (una instancia de PostgreSQL, un único gateway, un coordinador único), el intento no se supera. En `native-v2` no diseñes ni introduzcas ninguno; en `ray-prototype` y `native-v1` se permiten pero deben quedar declarados en la documentación.
@@ -111,7 +111,7 @@ fallo de máquina o de separación física entre réplicas.
 ## Notas para `ray-prototype`
 
 - Código Ray actual: `ray_proto/storage_actor.py`, `ray_proto/metadata_actor.py`, `ray_proto/driver.py`, `ray_proto/experiments/` y `ray_proto/tests/`. No existe `ray_proto/README.md`; el paso a paso está en la sección Ray del README raíz.
-- Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y el contrato HTTP.
+- Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y la semántica del contrato de objetos. El prototipo Ray no expone la API HTTP ni usa la UI nativa.
 - Un `ObjectRef` es transporte, nunca almacenamiento duradero. Los reintentos de Ray no son exactly-once: cada intento usa un `blob_id` nuevo y el commit de metadatos es atómico; los huérfanos se recolectan.
 - Un actor reiniciado pierde su memoria: el reinicio vuelve a ejecutar el constructor. `max_restarts` vale 0 por defecto (el actor no se reinicia): fíjalo de forma explícita. Todo lo que deba sobrevivir se persiste en disco y se recupera en el constructor.
 - Las tareas de actor son "a lo sumo una vez" por defecto (`max_task_retries=0`): un `RayActorError` puede ocurrir aunque la tarea se ejecutó. Los reintentos usan el mismo `request_id`. Las tareas normales reintentan 3 veces por defecto (`max_retries`) y no reintentan excepciones de la aplicación (`retry_exceptions=False`).
@@ -119,6 +119,12 @@ fallo de máquina o de separación física entre réplicas.
 - `SPREAD` solo "intenta" repartir; no garantiza réplicas en nodos distintos. Un actor con nombre vive mientras viva el driver que lo creó, salvo `lifetime="detached"` (y entonces hay que matarlo con `ray.kill`). Los nombres se acotan por namespace.
 - Si muere el dueño de un `ObjectRef`, el objeto se pierde (`OwnerDiedError`); lo creado con `ray.put` no es recuperable.
 - Los experimentos (caída, nodo lento, concurrencia) se registran en `docs/fase1/experimentos.md` con hipótesis, resultado y evidencia.
+
+La UI de `gateway/app/static/ui.html` en `main` sigue conectada al backend FastAPI/PostgreSQL
+nativo. No la presentes como interfaz del driver Ray. Para reutilizarla, implementa en una
+tarea separada un adaptador HTTP que cubra las rutas de objetos y de estado que consulta la
+UI; mantén `MetadataService` como fuente de verdad para el backend Ray y documenta los datos
+de estado que no existan en ese modelo.
 
 ## Seguridad
 

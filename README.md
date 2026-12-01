@@ -17,7 +17,7 @@ El trabajo se organiza por fases. Cada cambio se integra mediante un pull reques
 
 | Rama | Estado y propósito |
 |---|---|
-| `main` | Rama estable del repositorio; contiene la versión nativa actual y documentación compartida. |
+| `main` | Rama estable; contiene la versión nativa y la entrega Ray integrada. La UI que arranca sigue usando el backend nativo. |
 | `native-v1` | Línea base nativa con FastAPI, PostgreSQL y HRW para comparación con Ray. Se conserva en el tag `baseline-postgres-2026-11` y está protegida. |
 | `ray-prototype` | Rama de la Fase 1 para desarrollar y documentar el prototipo con Ray. |
 | `native-v2` | Rama planificada para la Fase 2: rediseño nativo sin Ray. Se creará después de la entrega del prototipo. |
@@ -44,6 +44,24 @@ sistema están en las secciones siguientes de este README.
 experimentos. Es un prototipo de biblioteca/driver: no levanta la API HTTP ni la UI de
 `native-v1`. Los experimentos arrancan un clúster Ray local de un nodo; no demuestran
 separación física entre máquinas.
+
+#### La UI de `main` todavía no usa el motor Ray
+
+La página `/ui` se sirve desde `gateway/app/static/ui.html`. En `main`, el arranque de
+FastAPI configura `ObjectService`, PostgreSQL, los Storage Nodes HTTP y el reconciliador
+nativo. La UI consume `/cluster/map`, `/cluster/feed`, `/cluster/config` y las rutas REST de
+objetos. El `RayObjectDriver` actual sólo expone métodos Python; no tiene un adaptador HTTP
+ni implementa esos endpoints de estado. Por tanto, levantar `main` con Docker abre la UI
+nativa, aunque el código Ray también esté en la rama.
+
+Para conectar esa UI a Ray hace falta una tarea aparte: conservar la página y sus rutas
+visuales, añadir una capa FastAPI que delegue las operaciones de objetos al
+`RayObjectDriver`, y traducir el estado disponible en `MetadataService` al formato esperado
+por el mapa y la configuración. También hay que decidir cómo iniciar/conectar un clúster
+Ray y persistir las rutas de disco de los actores; no se debe iniciar un clúster local
+independiente por cada worker web. El feed de actividad es telemetría, no fuente de verdad.
+La UI podrá operar con Ray sólo cuando exista y se pruebe este adaptador; hasta entonces usa
+el backend nativo.
 
 Clona la rama y crea un entorno virtual:
 
