@@ -10,10 +10,11 @@ donde todavía no hay evidencia, se marca `TODO` con el issue que la aportará.
   consultada el 29-nov-2026.
 - Contraste con el código instalado: los valores por defecto se comprobaron en el código
   fuente de Ray 2.60.1, no solo en la documentación (ver [§4](#4-valores-por-defecto-comprobados-en-ray-2601)).
-- Evidencia propia: tests de `ray_proto/tests/`, operaciones R6/EX6 y
+- Evidencia propia: tests de `ray_proto/tests/`, experimentos del driver y
   [`dependencias-notas.md`](dependencias-notas.md). Los resultados ejecutados están en
-  `evidencia/r4/` y `evidencia/r6/`; los `TODO` restantes identifican límites como la prueba
-  física multi-host, no cambios aún no implementados del driver.
+  `evidencia/r4/` y `evidencia/r6/`, obtenidos por Ronald en Windows con Ray 2.60.0 y
+  Python 3.14 en una sola máquina (ver `experimentos.md`). Los `TODO` restantes son
+  escenarios que la Fase 1 deja sin probar (§5), no partes del driver sin implementar.
 
 ## 1. Resumen
 
@@ -91,8 +92,10 @@ recogía.
 - **Pregunta nativa:** sin registro de nombres, ¿los nodos se conocen por configuración
   estática, por un protocolo de membresía o por un directorio replicado? ¿Qué pasa si dos
   procesos creen ser el mismo nodo?
-- **Pendiente de acordar:** los dos namespaces distintos (ver
-  [dependencias-notas.md](dependencias-notas.md#por-acordar-con-ronald-driver-32)).
+- **Acordado:** los dos namespaces se mantienen distintos (`p16` y `p16-storage-v1`); ver
+  [dependencias-notas.md](dependencias-notas.md#contratos-del-driver-implementados-y-límites-pendientes).
+  El driver encuentra los StorageNode por la membresía del MetadataService
+  (`discover_named_nodes`), que guarda el nombre de cada actor.
 
 ### 3. Serialización de las mutaciones de metadatos
 
@@ -169,9 +172,15 @@ recogía.
   retornos normales como ACK; los errores no publican una versión.
 - **Supuesto:** para RF=2/W=2, el PUT espera las dos respuestas; `ray.wait` no cancela las
   refs que siguen ejecutándose y no se responde antes de W ACK.
-- **Evidencia propia:** `evidencia/r4/ray_wait.json` muestra una tarea no lista que siguió
-  ejecutándose; `evidencia/r6/partial.json` y `latency.json` ejercitan el quórum del
-  driver. El comportamiento con timeout sigue fuera del alcance.
+- **Evidencia propia:**
+  - `evidencia/r4/ray_wait.json`: la tarea no lista **siguió ejecutándose** después de
+    volver `ray.wait`. Responde a la primera pregunta que la documentación dejaba abierta.
+  - `evidencia/r6/partial.json`: una referencia lista **trae la excepción** del nodo
+    (`RayTaskError`), y el driver la descuenta y termina en `WriteQuorumError` sin publicar
+    nada. Responde a la segunda: "lista" no es "con éxito".
+  - `evidencia/r6/latency.json`: con un nodo que tarda 1,5 s, el PUT espera a esa copia.
+  - El driver no pasa `timeout` a `ray.wait` ni a `ray.get`: un nodo colgado sin caerse
+    bloquea el PUT. No probado.
 - **Pregunta nativa:** ¿cómo se espera a W confirmaciones con un plazo, y qué se hace con
   una escritura que llega después de responder al cliente?
 
@@ -189,9 +198,15 @@ recogía.
   actor con `NodeAffinitySchedulingStrategy(soft=False)`. Antes de PUT, el driver consulta
   `ray_node_id()` y conserva un actor por host físico. `require_distinct_nodes=False` se usa
   explícitamente sólo en pruebas/experimentos locales.
-- **Supuesto:** en el clúster local de un solo nodo, todos los StorageNode corren en la
-  misma máquina. Dos réplicas en "nodos distintos" son dos actores distintos, **no** dos
-  máquinas, así que no hay aislamiento de fallos entre ellas.
+- **Supuesto:**
+  - Todos los StorageNode registrados responden cuando el driver les pregunta su máquina.
+    Si uno está caído, `ray_node_id()` falla y el PUT termina en `NodePlacementError`,
+    aunque queden nodos sanos en máquinas distintas (`_distinct_ray_candidates` en
+    [driver.py](../../ray_proto/driver.py)). En modo estricto, un StorageNode caído bloquea
+    todos los PUT hasta que vuelve o sale de la membresía.
+  - En el clúster local de un solo nodo, con el modo estricto desactivado, dos réplicas en
+    "nodos distintos" son dos actores en la **misma máquina**, sin aislamiento de fallos
+    entre ellas.
 - **Evidencia propia:** `test_strict_placement_rejects_two_actors_on_one_ray_node` y el
   escenario `placement` muestran que el modo estricto rechaza un clúster local de un nodo.
   La afinidad dura está implementada y la factory valida el ID real. `TODO`: probar réplicas
@@ -219,8 +234,9 @@ recogía.
   - `test_put_writes_blob_and_checksum_sidecar` y
     `test_checksum_mismatch_does_not_publish_partial_blob`.
   - `ray_proto/tests/e2e_test.py` cubre PUT/GET/DELETE/LIST, fallback por checksum, PUT
-    parcial y resultado ambiguo tras muerte de actor. Caída del driver a mitad de PUT sigue
-    `TODO`.
+    parcial y resultado ambiguo tras muerte de actor.
+  - `TODO`, declarado sin probar en la Fase 1: la caída del driver (el dueño de los
+    `ObjectRef`) a mitad de un PUT. Ningún experimento la cubre.
 - **Pregunta nativa:** ¿cómo se envían los bytes (HTTP en streaming, troceado con checksum
   por bloque) y cómo se reanuda o se descarta una transferencia cortada?
 
@@ -284,8 +300,8 @@ recogía.
   los datos sigan en disco.
 - **Supuesto:** el nodo cabeza no cae. Es un punto único de fallo de la propia plataforma,
   y se suma al del MetadataService.
-- **Evidencia propia:** `TODO`. No hay un experimento que mate el nodo cabeza; habría que
-  añadirlo a #33 o declararlo sin probar.
+- **Evidencia propia:** `TODO`, declarado sin probar en la Fase 1. Ningún experimento
+  mata el nodo cabeza; lo que se afirma sale solo de la documentación de Ray.
 - **Pregunta nativa:** ¿cómo se evita un componente central para la membresía y el
   descubrimiento? Este es justo el requisito de la entrega final: ningún punto único de
   fallo.
@@ -317,11 +333,35 @@ Coinciden con la documentación y con la tabla de `PIPELINE.md`.
 
 ## 5. Pendiente
 
-| `TODO` | Fila | Lo aporta |
+Resuelto con el driver y los experimentos, que antes figuraba aquí:
+
+- Reintentos con blob nuevo y `request_id` estable (fila 4).
+- `RayActorError` con la tarea ya ejecutada, y el mismo id de tarea en el reintento
+  (fila 5, `evidencia/r4/actor_failure.json` y `actor_retry.json`).
+- Las tareas no listas siguen ejecutándose, y una referencia lista puede traer un error
+  (fila 6).
+- Afinidad dura y rechazo del clúster de una sola máquina (fila 7).
+
+Queda sin probar en la Fase 1, declarado:
+
+| `TODO` | Fila | Por qué sigue abierto |
 |---|---|---|
-| Uso real de `max_retries` en las escrituras de réplicas | 4 | #32 |
-| `RayActorError` cuando la tarea sí se ejecutó; si los reintentos conservan el id de tarea | 5 | #33 |
-| Si `ray.wait` deja ejecutando las no listas; si una referencia lista puede traer un error | 6 | #33, #46 |
-| StorageNode fijados a nodos distintos y prueba con varios nodos | 7 | #32 |
-| Caída del driver (dueño de los `ObjectRef`) a mitad de un PUT | 8 | #33 |
-| Caída del nodo cabeza | 10 | #33 o declarar sin probar |
+| Réplicas en un clúster de al menos dos máquinas | 7 | Solo había una máquina; el modo estricto rechaza ese caso, pero no se ha visto funcionar el caso bueno |
+| PUT en modo estricto con un StorageNode caído | 7 | Según el código falla con `NodePlacementError`; el experimento `node-down` usó el modo no estricto |
+| Caída del driver a mitad de un PUT | 8 | Ningún experimento la cubre |
+| Caída del nodo cabeza | 10 | Ningún experimento la cubre; solo hay documentación |
+
+## 6. Qué cubre el mapa
+
+| Punto | Fila |
+|---|---|
+| Descubrimiento de actores | 2 |
+| Reintentos (no exactly-once) | 4 y 5 |
+| Reinicio de actores (pierde estado) | 1 |
+| Scheduling por recursos lógicos | 7 |
+| Movimiento de datos / `ObjectRef` no duradero | 8 |
+| Observabilidad | 9 |
+| Evidencia citada en cada fila, o `TODO` | Todas; los `TODO` están en §5 |
+
+El criterio de hecho pide un mínimo de 6 filas con evidencia o referencia al código: hay 10
+filas, y 9 tienen evidencia propia o código. La 10 se apoya solo en la documentación.
