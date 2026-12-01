@@ -1,11 +1,25 @@
 # PIPELINE: hoja de ruta del proyecto P16
 
 Servicio distribuido de almacenamiento de objetos (Sistemas Distribuidos, Universidad de La Habana, curso 2026).
-Equipo: @Ronald1301 y @agustin030902. Última actualización: 25-nov-2026.
+Equipo: @Ronald1301 y @agustin030902. Última actualización: 1-dic-2026.
 
 Este documento explica **qué versiones del sistema existen, en qué rama vive cada una, qué se entrega y cuándo, y cómo trabajamos**. Si llegas al repo por primera vez, empieza aquí.
 
 ## 1. Resumen
+
+### Estado al 1 de diciembre de 2026
+
+- La versión Ray, sus experimentos y documentos de Fase 1 están fusionados en
+  `ray-prototype`; esa rama fue integrada en `main` mediante PR #54 después de integrar
+  R9 (#62) y la arquitectura/mapa (#63).
+- La UI que arranca `main` continúa conectada al backend nativo FastAPI/PostgreSQL. El
+  `RayObjectDriver` aún no tiene adaptador HTTP; la reutilización de la UI requiere una
+  tarea y un issue separados.
+- `native-v1` sigue congelada como línea base. `native-v2` aún no se ha creado; es la rama
+  prevista para diseñar la Fase 2 sin Ray.
+- Los issues de ai_use, arquitectura y mapa (#34, #37 y #38) se cerraron después de
+  verificar los PR fusionados. El bloque `ai_use` sigue declarado como provisional por no
+  haberse localizado una plantilla oficial exacta.
 
 El curso evalúa el proyecto en tres fases:
 
@@ -23,8 +37,8 @@ Fechas confirmadas por el profesor: **1 de diciembre de 2026** entrega de la ver
 |---|---|---|
 | `main` | Rama estable; recibe merges graduales por PR | activa |
 | `native-v1` | Versión actual: gateway FastAPI, 3 nodos de almacenamiento, PostgreSQL de una sola instancia, ubicación HRW, replicación RF=2/W=2, checksums SHA-256, reconciliación, read-repair y scrub. Tag `baseline-postgres-2026-11` | congelada; **línea base y comparativa**, no es la entrega final |
-| `ray-prototype` | Versión Ray de la Fase 1 (`ray_proto/`, documentos en `docs/fase1/`) | en desarrollo hasta el 1 dic |
-| `native-v2` | Rediseño nativo de la Fase 2, sin Ray y sin puntos únicos de fallo | se crea después del 1 dic |
+| `ray-prototype` | Versión Ray de la Fase 1 (`ray_proto/`, documentos en `docs/fase1/`) | entrega integrada en `main`; se conserva para comparación |
+| `native-v2` | Rediseño nativo de la Fase 2, sin Ray y sin puntos únicos de fallo | pendiente de crear y diseñar |
 
 La versión `native-v1` declara dos puntos únicos de fallo (PostgreSQL y el gateway). Por eso sirve para comparar, pero no puede ser la entrega final (ver sección 3).
 
@@ -43,89 +57,42 @@ Consecuencias que asumimos:
 - En la versión Ray, un componente único (por ejemplo, el servicio de metadatos) es aceptable si está **declarado**: su limitación alimenta el mapa de dependencias del middleware.
 - Decisión por defecto de la versión Ray: metadatos en un actor propio (`MetadataService`) y no en PostgreSQL, porque así Ray hace más trabajo visible. PostgreSQL queda permitido como alternativa si hay un motivo técnico, que se anotará en `docs/fase1/`.
 
-## 4. Fase 1: entrega del 1 de diciembre (versión Ray)
+## 4. Fase 1: entrega Ray (completada el 1 de diciembre)
 
-### Qué se entrega
+La implementación Ray, los documentos de diseño y la evidencia de Fase 1 están en
+`ray-prototype` y se integraron en `main` por PR #54. Los PR #62 y #63 se integraron
+primero en `ray-prototype`; sus issues asociados (#34, #37 y #38) están cerrados.
 
-1. Prototipo Ray funcionando (put, get, delete, list) en la rama `ray-prototype`.
-2. Diagrama de arquitectura.
-3. Contrato de comportamiento/API, sin detalles internos de Ray.
-4. Mapa de dependencias del middleware: requisito | qué da Ray | supuesto | pregunta para la versión nativa.
-5. Experimento inicial: caída de un nodo, nodo lento y concurrencia, con evidencia real.
-6. Declaración de uso de IA (`ai_use`) en el repo.
-7. Un issue en `matcom/distributed-systems-2026` con el tema, nombre y grupo de cada integrante y el enlace público a la solución (lo publica Ronald).
-
-### Cómo sacarle partido a Ray
-
-Mecanismos de Ray que usaremos donde aporten, contrastados con la documentación oficial de Ray (rama `latest`, consultada el 25-nov-2026; hay que volver a comprobar con la versión que se instale):
-
-| Necesidad | Mecanismo | Lo que dice la documentación | Qué implica para nosotros |
-|---|---|---|---|
-| Nodos con estado | Actores con `max_restarts` | Por defecto vale 0 (no se reinicia); -1 reinicia sin límite. Al reiniciar se vuelve a ejecutar el constructor y el estado no se conserva; recomienda guardar checkpoints propios | Fijar `max_restarts` de forma explícita; persistir en disco y recuperar el estado en el constructor |
-| Descubrimiento | Actores con nombre (`ray.get_actor`) | El nombre se acota por namespace. Un actor con nombre que no es `detached` solo se puede recuperar mientras viva el driver que lo creó. `lifetime="detached"` lo desacopla del job y obliga a matarlo con `ray.kill`. Existe `get_if_exists` | Usar `detached` para nodos y metadatos y fijar un namespace |
-| Reintentos de tareas | `max_retries` | Por defecto 3 (-1 infinito, 0 desactiva). `retry_exceptions` es `False` por defecto: los errores de la aplicación no se reintentan. Reintenta si muere el worker o la máquina | La documentación consultada no habla de idempotencia; la protección (`request_id`, `blob_id` nuevo por intento) es nuestra |
-| Reintentos de tareas de actor | `max_task_retries` | Por defecto 0 (a lo sumo una vez); un `RayActorError` puede lanzarse aunque la tarea sí se ejecutó. Con valor > 0 o -1 es al menos una vez | Resultado ambiguo (como el timeout ambiguo de los laboratorios): el cliente reintenta con el mismo `request_id` |
-| Escritura con quórum W | `ray.wait(refs, num_returns=W, timeout=...)` | Devuelve dos listas (listas y no listas); sin `timeout` espera hasta tener `num_returns`. La página no dice que cancele las tareas no listas | Comprobar con un experimento si siguen ejecutándose. "Lista" se debe contrastar con `ray.get` para contar solo éxitos (no contrastado con la documentación) |
-| Reparto de réplicas | `scheduling_strategy="SPREAD"` | "Intenta" repartir entre nodos (no garantiza). `NodeAffinitySchedulingStrategy` es de bajo nivel y tiene el flag `soft`; también existe `PlacementGroupSchedulingStrategy` | No contar con nodos distintos solo por `SPREAD`: fijar cada nodo de almacenamiento o documentar la limitación |
-| Transferencia de datos | Object store y `ObjectRef` | Si muere el dueño, `OwnerDiedError` y no hay recuperación. Lo creado con `ray.put` no es recuperable; los resultados de tareas de actor solo se reconstruyen si `max_task_retries` no es 0 | Un `ObjectRef` es transporte, nunca almacenamiento duradero |
-| Observabilidad | Dashboard y API de estado | No contrastado (pendiente de leer esa documentación) | Revisar antes de documentarlo en el mapa de dependencias |
-
-Cada uso se documenta: qué hizo Ray y qué tuvo que implementar la aplicación. Esa tabla es la base del mapa de dependencias.
-
-### Tareas y responsables
-
-| Id | Tarea | Responsable | Puntos | Plazo |
-|---|---|---|---|---|
-| R1 | Ramas, tag de línea base y escenario base | @Ronald1301 | 1 | 25–26 nov |
-| R2 | Actores `StorageNode` con persistencia atómica | @Ronald1301 | 3 | 26–27 nov |
-| R3 | Actor `MetadataService` con snapshot/WAL | @agustin030902 | 3 | 26–27 nov |
-| R4 | Experimentos de caída, nodo lento y concurrencia | @Ronald1301 | 3 | 28 nov |
-| R5 | Diagrama de arquitectura | @agustin030902 | 2 | 27–28 nov |
-| R6 | Operaciones put/get/delete/list con réplicas e idempotencia | @Ronald1301 | 5 | 27–28 nov |
-| R7 | Contrato de comportamiento/API | @agustin030902 | 2 | 26–27 nov |
-| R8 | Mapa de dependencias del middleware | @agustin030902 | 3 | 29 nov |
-| R9 | `ai_use`, README y documentos de guía | @Ronald1301 | 2 | 29–30 nov |
-
-### Dependencias y orden de trabajo
-
-R2 y R3 pueden avanzar en paralelo. La dependencia que más puede frenar a ambos es dejar por escrito las firmas de sus actores para que R6 no tenga que adivinar ni cambiar interfaces durante la integración.
-
-| Orden | Tarea | Depende de | Qué desbloquea / cuándo puede empezar Agustín |
-|---|---|---|---|
-| 0 | **R1 — ramas y línea base** (#30) | Nada | **Completada:** PR #40 y #41; el issue #30 está cerrado. No repetir. |
-| 1A | **R2 — StorageNode** (#31, extensión #45) | R1 | Base integrada por PR #42. La extensión está en PR #49 y espera revisión/merge. Desbloquea la integración de almacenamiento en R6. |
-| 1B | **R3 — MetadataService** (#35, extensión #47) | R1; acordar el contrato que consumirá R6 | Base integrada por PR #43. Agustín puede trabajar ya en #47 (actor detached y recuperación); debe fijar junto a Ronald la firma que usará R6. |
-| 2 | **Acordar firmas R2/R3** | Métodos reales de los actores | Ronald y Agustín anotan nombres, argumentos y respuestas de las operaciones del driver. Esto desbloquea R6. Se puede acordar mientras se revisan #45 y #47. |
-| 3 | **R6 — PUT/GET/DELETE/LIST y extensión #46** (#32, #46) | Firmas acordadas de R2/R3; para integración final, PR #49 y la interfaz de R3 estables | Ronald puede crear el driver y trabajar con dobles/stubs desde ya. Su integración real habilita R4 y el diagrama final R5. |
-| 4 | **R7 — contrato de comportamiento** (#36) | La semántica objetivo; validar contra R6 antes de cerrar | Agustín puede redactar el borrador ahora; confirma garantías y errores cuando R6 tenga operaciones ejecutables. |
-| 5 | **R4 — experimentos** (#33) | R6 ejecutable y actores R2/R3 disponibles | Ronald puede preparar escenarios ya; debe ejecutar y registrar evidencia después de integrar R6. Esa evidencia desbloquea el cierre de R8. |
-| 6 | **R5 — diagrama** (#37) | Código estable de R2, R3 y R6 | Agustín puede preparar la estructura Mermaid ahora; dibuja los flujos definitivos cuando R6 esté integrado. |
-| 7 | **R8 — mapa de dependencias** (#38, extensión #48) | Documentación oficial de Ray y evidencia de R4 | Agustín puede investigar/documentar Ray en paralelo; completa las filas con resultados cuando Ronald entregue R4. |
-| Paralelo | **R9 — `ai_use` y guías** (#34) | No bloquea R2–R8; sincronizar al final con ramas y comandos reales | Ronald puede avanzarla sin esperar las operaciones; verificar los comandos finales al terminar R6. |
-
-**Camino práctico para desbloquear a Agustín:** (1) Ronald y Agustín acuerdan ahora las firmas de StorageNode y MetadataService; (2) Ronald obtiene la revisión/merge del PR #49 mientras Agustín termina #47; (3) Ronald integra R6 con esas firmas; (4) Agustín puede cerrar R7 y R5 sobre el comportamiento real, y R8 cuando exista la evidencia R4. R7, R5 y R8 admiten borradores en paralelo desde ahora.
-
-### Calendario
-
-| Fecha | Hito |
+| Entregable | Estado y ubicación |
 |---|---|
-| 25–26 nov | Ramas creadas; firmas de las interfaces acordadas; contrato en borrador |
-| 26–27 nov | Actores de almacenamiento y `MetadataService` |
-| 27–28 nov | Operaciones completas; diagrama |
-| 28 nov | Experimentos ejecutados con evidencia |
-| 29 nov | Mapa de dependencias; contrato final |
-| 30 nov | Revisión cruzada de todo, README y `ai_use` |
-| 1 dic | Publicación del issue de entrega |
+| Operaciones PUT/GET/DELETE/LIST, actores y persistencia | Integradas en `ray-prototype`; código en `ray_proto/` |
+| Experimentos R4 y R6, informes y evidencia | `ray_proto/experiments/` y `docs/fase1/` |
+| Arquitectura, contrato y mapa Ray/aplicación | `docs/fase1/arquitectura.md`, `contrato.md` y `mapa-dependencias.md` |
+| Uso de IA e instrucciones de ejecución | README raíz y archivos del repositorio; la plantilla exacta de `ai_use` sigue provisional |
+| Adaptación de la UI de `main` a Ray | Pendiente; la UI actual sigue usando el backend nativo. Requiere un issue y un adaptador HTTP propio |
 
-### Riesgos técnicos conocidos
+No quedan tareas R1–R9 ni extensiones EX pendientes de implementación según el estado
+actual revisado. Los prompts que aparecen más adelante son el registro histórico de las
+tareas ya completadas. Consulta GitHub para el estado vivo de issues y PRs.
 
-- Un reintento puede repetir el efecto de una operación: dos intentos de un mismo PUT pueden dejar blobs huérfanos. Mitigación: `blob_id` nuevo por intento, commit atómico de metadatos y recolección de huérfanos.
-- Las tareas de actor son "a lo sumo una vez" por defecto: un error puede llegar aunque la operación se ejecutó. El cliente no puede saber si ocurrió; por eso el mismo `request_id` en cada reintento.
-- Un actor reiniciado pierde su memoria; si `max_restarts` queda en 0 no se reinicia. Todo lo que deba sobrevivir se escribe en disco (temporal + fsync + renombrado) y se recupera en el constructor.
-- Un actor con nombre sin `lifetime="detached"` muere con el driver que lo creó.
-- Un `ObjectRef` es una referencia, no almacenamiento duradero: si muere su dueño, el objeto se pierde.
-- Preguntas abiertas que resolverá el experimento R4: si `ray.wait` deja ejecutando las tareas no listas, si los reintentos conservan el mismo id de tarea (el ejemplo de la documentación sugiere que sí, sin afirmarlo), y qué ve el cliente cuando un actor cae a mitad de una operación.
-- El scheduling por recursos lógicos no aísla fallos (así lo explican las clases; la página de scheduling consultada no lo afirma ni lo niega).
+### Hallazgos y límites que deben conservarse en la defensa
+
+- Los experimentos locales se ejecutaron en un solo nodo Ray; no demuestran tolerancia a
+  caída de máquina ni separación física entre réplicas.
+- Ray aporta actores, reinicio, descubrimiento por nombre, scheduling y transporte de
+  objetos; la aplicación persiste blobs y metadatos y aplica sus reglas de quórum e
+  idempotencia. El detalle con evidencia está en `docs/fase1/mapa-dependencias.md` y
+  `docs/fase1/experimentos.md`.
+- `RayActorError` puede dejar ambiguo si una operación de actor tuvo efecto. Los reintentos
+  no garantizan exactly-once; el driver conserva `request_id`, crea un `blob_id` por intento
+  y confirma la versión en metadatos sólo tras satisfacer el quórum.
+- `MetadataService` y el gateway/adaptador HTTP serían puntos únicos de fallo del diseño
+  actual. Están declarados en la arquitectura y no satisfacen por sí mismos el requisito
+  final de no tener puntos únicos de fallo.
+
+La UI de `main` sigue conectada a FastAPI/PostgreSQL y al servicio nativo. El prototipo Ray
+es un driver Python sin API HTTP ni UI. La sección Ray del README describe el estado y los
+requisitos para una futura adaptación sin fingir que ya está integrada.
 
 Fuentes de Ray consultadas: [fallos de actores](https://docs.ray.io/en/latest/ray-core/fault_tolerance/actors.html), [fallos de tareas](https://docs.ray.io/en/latest/ray-core/fault_tolerance/tasks.html), [fallos de objetos](https://docs.ray.io/en/latest/ray-core/fault_tolerance/objects.html), [`ray.wait`](https://docs.ray.io/en/latest/ray-core/api/doc/ray.wait.html), [scheduling](https://docs.ray.io/en/latest/ray-core/scheduling/index.html), [actores con nombre](https://docs.ray.io/en/latest/ray-core/actors/named-actors.html).
 
