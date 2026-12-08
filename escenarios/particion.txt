@@ -1,0 +1,30 @@
+# Partición de red: el sistema elige DISPONIBILIDAD (AP). Los dos lados aceptan escrituras
+# si tienen W nodos; al curar la red, la anti-entropía converge y gana la escritura con el
+# sello HLC mayor (last-writer-wins). Un nodo aislado solo no llega a W y rechaza (503).
+#
+# Uso:   ./boveda run escenarios/particion.txt
+# Antes: ./boveda up --nodes 5   (o ./boveda local up -n 5)
+
+-b red put --text "versión inicial" doc.txt
+partition node1,node2 node3,node4,node5
+sleep 6
+nodes
+
+echo Cada lado escribe su versión
+--via node1 -b red put --text "escrito en el lado A" doc.txt
+--via node3 -b red put --text "escrito en el lado B (más tarde)" doc.txt
+--via node2 -b red get doc.txt
+--via node5 -b red get doc.txt
+
+echo Se cura la red y todos convergen a la última escritura
+heal
+wait converged --timeout 120
+--via node1 -b red get doc.txt
+--via node4 -b red get doc.txt
+
+echo Un nodo aislado no puede confirmar escrituras (no llega a W=2)
+isolate node5
+sleep 6
+?--via node5 -b red put --text "no debería confirmarse" aislado.txt
+heal
+wait converged --timeout 120

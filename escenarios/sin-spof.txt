@@ -1,0 +1,39 @@
+# Sin punto único de fallo: se cae CADA nodo por turnos (también node1, el que usa la CLI
+# por defecto) y el servicio sigue: la CLI cambia sola de nodo.
+#
+# Uso:   ./boveda run escenarios/sin-spof.txt --yes
+# Antes: REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 4
+
+-b spof put --text "dato importante" dato.txt
+
+echo Cae node1
+kill node1
+-b spof get dato.txt
+-b spof put --text "escrito sin node1" sin-node1.txt
+start node1
+wait node1 HEALTHY --timeout 60
+
+echo Cae node2
+kill node2
+-b spof get dato.txt
+-b spof put --text "escrito sin node2" sin-node2.txt
+start node2
+wait node2 HEALTHY --timeout 60
+
+echo Cae node3
+kill node3
+-b spof get dato.txt
+-b spof put --text "escrito sin node3" sin-node3.txt
+start node3
+wait node3 HEALTHY --timeout 60
+
+echo Cae node4
+kill node4
+-b spof get dato.txt
+-b spof put --text "escrito sin node4" sin-node4.txt
+start node4
+wait node4 HEALTHY --timeout 60
+
+echo Todo en su sitio
+wait converged --timeout 120
+-b spof ls

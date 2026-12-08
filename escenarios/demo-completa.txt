@@ -1,66 +1,70 @@
-# Demo completa para la defensa, con pausas (ENTER). Sin pausas: añade --yes
+# Demo completa de Bóveda (≈ 5 min). Recorre todos los requisitos del enunciado.
 #
-# Uso:   python3 scripts/p16.py run escenarios/demo-completa.txt
-# Recomendado arrancar con tiempos cortos:
-#   REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --build --wait
+# Uso:   ./boveda run escenarios/demo-completa.txt
+#        (--yes para no parar en las pausas, --keep-going para seguir si algo falla)
+# Antes: REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 5
+#        (o sin Docker: ... ./boveda local up -n 5)
 
-echo 1) Estado inicial
+echo 1. El clúster: nodos iguales, sin gateway ni base de datos central
 status
+config
 pause
 
-echo 2) PUT: distribución y replicación
-seed 12
-status
-locate demo/objeto-000.txt
+echo 2. Escribir y leer a través de nodos DISTINTOS (cualquiera coordina)
+--via node2 -b demo put --text "hola desde node2" saludo.txt
+--via node4 -b demo get saludo.txt
+-b demo where saludo.txt
+fill 20 --size 8KB --prefix demo/
+-b default ls demo/ --limit 5
+buckets
 pause
 
-echo 3) Fallo de un nodo: las lecturas siguen funcionando
-!docker compose stop storage2
-get demo/objeto-001.txt
-get demo/objeto-002.txt
-get demo/objeto-003.txt
-wait storage2 DOWN
-seed 3 durante-caida/
-status
-pause
-
-echo 4) Re-replicación tras REPAIR_DELAY
-wait repaired --timeout 300
-events 8
-pause
-
-echo 5) Vuelta del nodo y reconciliación
-!docker compose start storage2
-wait storage2 HEALTHY
-wait converged
-status
-pause
-
-echo 6) Corrupción detectada al leer (read-repair)
-corrupt demo/objeto-004.txt
-get demo/objeto-004.txt
-sleep 1
-events 3
-pause
-
-echo 7) Corrupción detectada por el scrub
-corrupt demo/objeto-005.txt
-scrub
-pause
-
-echo 8) Disco perdido
-wipe storage1
-reconcile
-wait converged
+echo 3. Un nodo se cae de golpe: se sigue leyendo y escribiendo
+kill node2
+wait node2 DOWN --timeout 30
+-b demo get saludo.txt
+-b demo put --text "escrito con node2 caído" durante-caida.txt
 events 6
 pause
 
-echo 9) Añadir y retirar storage4
-!docker compose --profile scale up -d --wait storage4
-wait storage4 HEALTHY
-wait converged
-status
-drain storage4
-wait storage4 DECOMMISSIONED
-!docker compose --profile scale stop storage4
+echo 4. Pasado REPAIR_DELAY, sus copias se re-crean en los nodos vivos
+wait converged --timeout 180
+check
+pause
+
+echo 5. node2 vuelve: se pone al día (anti-entropía) y devuelve lo prestado
+start node2
+wait node2 HEALTHY --timeout 60
+wait converged --timeout 120
+-b demo where durante-caida.txt
+pause
+
+echo 6. Partición de red: los dos lados escriben la misma clave; al curar gana la última escritura
+partition node1,node2 node3,node4,node5
+sleep 6
+--via node1 -b demo put --text "versión del lado izquierdo" conflicto.txt
+--via node4 -b demo put --text "versión del lado derecho" conflicto.txt
+heal
+wait converged --timeout 120
+--via node1 -b demo get conflicto.txt
+--via node5 -b demo get conflicto.txt
+pause
+
+echo 7. Integridad: una copia corrupta nunca se sirve y se repone
+-b demo corrupt saludo.txt
+-b demo get saludo.txt
+scrub
+wait converged --timeout 60
+pause
+
+echo 8. Escalar: se añade un nodo y los datos se reequilibran solos
+add --count 1 --wait
+wait converged --timeout 180
+nodes
+pause
+
+echo 9. Retirar un nodo sin perder nada: drenado
+drain node3
+wait node3 DECOMMISSIONED --timeout 180
+wait converged --timeout 120
 status

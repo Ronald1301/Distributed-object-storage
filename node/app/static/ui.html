@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bóveda · clúster en vivo</title>
+<style>
+:root {
+  --bg: #eef1f5; --panel: #fff; --soft: #f5f7fa; --ink: #172033; --muted: #5f6b84; --line: #d6dbe4;
+  --ok: #15803d; --warn: #b45309; --bad: #dc2626; --info: #2563eb; --rec: #0e7490; --drain: #7e22ce;
+  --put: #2563eb; --get: #047857; --del: #dc2626; --head: #475569; --list: #7c3aed;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --fs: 14px;
+}
+:root[data-theme="dark"] { --bg: #0e1117; --panel: #161b24; --soft: #1d2330; --ink: #e6e9ef; --muted: #9aa4b8; --line: #2c3444;
+  --ok: #22c55e; --warn: #f59e0b; --bad: #f87171; --info: #60a5fa; --rec: #22d3ee; --drain: #c084fc; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0e1117; --panel: #161b24; --soft: #1d2330;
+  --ink: #e6e9ef; --muted: #9aa4b8; --line: #2c3444; --ok: #22c55e; --warn: #f59e0b; --bad: #f87171; --info: #60a5fa;
+  --rec: #22d3ee; --drain: #c084fc; } }
+body.big { --fs: 17px; }
+body.big { --muted: var(--ink); }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: var(--fs)/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+button, input, select, textarea { font: inherit; color: inherit; }
+h2 { margin: 0; font-size: 1.05em; }
+.muted { color: var(--muted); } .mono { font-family: var(--mono); }
+
+/* cabecera */
+.top { position: sticky; top: 0; z-index: 30; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 18px;
+  background: var(--panel); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 10px; }
+.logo { width: 34px; height: 34px; border-radius: 9px; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 2px; padding: 5px; background: var(--ink); }
+.logo i { border-radius: 2px; background: var(--panel); } .logo i:nth-child(3n+1) { background: #60a5fa; } .logo i:nth-child(5) { background: #34d399; }
+.brand h1 { margin: 0; font-size: 1.15em; } .brand p { margin: 0; font-size: .85em; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.chip { padding: 4px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--soft); font: 600 .8em/1.2 var(--mono); white-space: nowrap; }
+.chip.ok { border-color: var(--ok); color: var(--ok); } .chip.bad { border-color: var(--bad); color: var(--bad); } .chip.warn { border-color: var(--warn); color: var(--warn); }
+.controls { margin-left: auto; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; font-size: .85em; color: var(--muted); }
+.controls select { padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: var(--panel); }
+.conn { font-weight: 700; } .conn.on { color: var(--ok); } .conn.off { color: var(--bad); }
+
+/* estructura */
+main { display: grid; grid-template-columns: minmax(0, 1fr) 400px; gap: 16px; padding: 14px 18px 30px; }
+@media (min-width: 1800px) { main { grid-template-columns: minmax(0, 1fr) 470px; } }
+@media (max-width: 1100px) { main { grid-template-columns: 1fr; } }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; margin-bottom: 14px; }
+.panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+.panel-head .grow { flex: 1; }
+.btn { padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--soft); font-size: .88em; font-weight: 600; cursor: pointer; white-space: nowrap; }
+.btn:hover:not(:disabled) { border-color: var(--info); } .btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--info); border-color: var(--info); color: #fff; }
+.btn.danger { color: var(--bad); border-color: color-mix(in srgb, var(--bad) 45%, var(--line)); }
+.btn.small { padding: 2px 7px; font-size: .8em; }
+input[type=text], input[type=number], select.f, textarea { padding: 5px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--panel); min-width: 0; }
+textarea { width: 100%; resize: vertical; font-family: var(--mono); font-size: .88em; }
+label.inline { display: inline-flex; align-items: center; gap: 5px; font-size: .88em; }
+
+/* nodos */
+.nodes { display: grid; grid-template-columns: repeat(auto-fill, minmax(232px, 1fr)); gap: 12px; }
+.node { position: relative; padding: 10px 11px; border: 2px solid var(--line); border-radius: 12px; background: var(--panel); transition: border-color .3s, box-shadow .3s; }
+.node.h-HEALTHY { border-color: color-mix(in srgb, var(--ok) 55%, var(--line)); }
+.node.h-SUSPECT { border-color: var(--warn); } .node.h-DOWN { border-color: var(--bad); border-style: dotted; }
+.node.h-RECOVERING { border-color: var(--rec); } .node.m-DRAINING { border-style: dashed; } .node.m-DECOMMISSIONED { opacity: .55; }
+.node.flash-coord { box-shadow: 0 0 0 4px color-mix(in srgb, var(--info) 40%, transparent); }
+.node.flash-data { box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 40%, transparent); }
+.node.flash-bad { box-shadow: 0 0 0 4px color-mix(in srgb, var(--bad) 45%, transparent); }
+.node-head { display: flex; align-items: center; gap: 6px; }
+.node-name { font: 800 1.05em var(--mono); }
+.badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 7px; border-radius: 999px; font: 700 .74em/1.1 system-ui; border: 1px solid; white-space: nowrap; }
+.b-HEALTHY { color: var(--ok); } .b-SUSPECT { color: var(--warn); } .b-DOWN { color: var(--bad); } .b-RECOVERING { color: var(--rec); }
+.b-ACTIVE { color: var(--muted); } .b-DRAINING { color: var(--drain); } .b-DECOMMISSIONED { color: var(--muted); }
+.b-fault { color: var(--bad); } .b-docker { color: var(--muted); }
+.node-meta { margin: 4px 0 6px; font-size: .8em; color: var(--muted); word-break: break-all; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 6px 0; }
+.stat { padding: 4px 6px; border-radius: 7px; background: var(--soft); border: 1px solid var(--line); text-align: center; }
+.stat b { display: block; font: 800 1.05em/1.15 var(--mono); } .stat span { font-size: .72em; color: var(--muted); }
+.rack { display: flex; flex-wrap: wrap; gap: 3px; min-height: 22px; padding: 5px; border-radius: 7px; background: var(--soft); border: 1px solid var(--line); }
+.box { width: 11px; height: 11px; border-radius: 3px; cursor: help; }
+.box.stale { outline: 2px dashed var(--warn); outline-offset: -2px; }
+.node-foot { display: flex; align-items: center; gap: 6px; margin-top: 7px; font-size: .78em; color: var(--muted); }
+.node-foot .grow { flex: 1; }
+.menu { position: relative; }
+.menu > summary { list-style: none; } .menu > summary::-webkit-details-marker { display: none; }
+.menu-items { position: absolute; right: 0; top: 26px; z-index: 40; width: 236px; padding: 6px; border-radius: 10px; background: var(--panel);
+  border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0,0,0,.18); display: grid; gap: 3px; }
+.menu-items h4 { margin: 4px 4px 1px; font-size: .72em; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.menu-items button { text-align: left; padding: 4px 8px; border-radius: 6px; border: 0; background: transparent; cursor: pointer; font-size: .86em; }
+.menu-items button:hover:not(:disabled) { background: var(--soft); } .menu-items button:disabled { opacity: .4; cursor: not-allowed; }
+.overlay { position: absolute; inset: 40px 6px 6px; display: none; place-items: center; border-radius: 10px; pointer-events: none;
+  font: 800 .95em/1.3 system-ui; color: var(--bad); text-align: center;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 8%, transparent) 0 10px, color-mix(in srgb, var(--bad) 16%, transparent) 10px 20px); }
+.node.unreach .overlay { display: grid; }
+
+/* red */
+.net { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .88em; }
+
+/* objetos */
+table { width: 100%; border-collapse: collapse; font-size: .86em; }
+th, td { padding: 5px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+th { font-size: .78em; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+td.key { font-family: var(--mono); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dot { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+.st-ok { color: var(--ok); } .st-under, .st-misplaced { color: var(--warn); } .st-over { color: var(--info); } .st-unavailable { color: var(--bad); }
+.hold { display: inline-block; padding: 1px 5px; margin: 1px; border-radius: 5px; background: var(--soft); border: 1px solid var(--line); font: 600 .82em var(--mono); }
+.hold.extra { border-style: dashed; } .hold.missing { color: var(--bad); border-color: var(--bad); text-decoration: line-through; }
+.summary { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+
+/* operaciones */
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 10px; }
+.tab { padding: 4px 9px; border-radius: 7px; border: 1px solid var(--line); background: var(--soft); cursor: pointer; font: 700 .8em var(--mono); }
+.tab.on { color: #fff; border-color: transparent; }
+.tab.on[data-op=PUT] { background: var(--put); } .tab.on[data-op=GET] { background: var(--get); } .tab.on[data-op=DELETE] { background: var(--del); }
+.tab.on[data-op=HEAD] { background: var(--head); } .tab.on[data-op=LIST] { background: var(--list); } .tab.on[data-op=WHERE] { background: var(--rec); }
+.form { display: grid; gap: 7px; }
+.form .row { display: flex; gap: 6px; align-items: center; }
+.form .row > * { flex: 1; } .form .row > label { flex: none; width: 74px; font-size: .82em; color: var(--muted); }
+.result { margin-top: 10px; max-height: 330px; overflow: auto; padding: 8px 10px; border-radius: 8px; background: var(--soft); border: 1px solid var(--line);
+  font: .78em/1.45 var(--mono); white-space: pre-wrap; word-break: break-word; }
+.result.ok { border-color: color-mix(in srgb, var(--ok) 50%, var(--line)); } .result.bad { border-color: var(--bad); }
+.result:empty { display: none; }
+
+/* actividad */
+.feed { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; max-height: 520px; overflow: auto; }
+.feed li { padding: 5px 7px; border-radius: 7px; background: var(--soft); border: 1px solid var(--line); font-size: .8em; animation: in .3s ease-out; }
+.feed .t { color: var(--muted); font-family: var(--mono); margin-right: 5px; }
+.feed .who { font-weight: 800; font-family: var(--mono); margin-right: 5px; }
+.op { display: inline-block; min-width: 50px; text-align: center; padding: 1px 4px; border-radius: 5px; color: #fff; font: 800 .82em/1.4 var(--mono); margin-right: 5px; }
+.op.PUT { background: var(--put); } .op.GET { background: var(--get); } .op.DELETE { background: var(--del); } .op.HEAD { background: var(--head); } .op.LIST { background: var(--list); }
+.ev { font-weight: 700; margin-right: 5px; }
+.ev.bad { color: var(--bad); } .ev.warn { color: var(--warn); } .ev.ok { color: var(--ok); } .ev.info { color: var(--info); }
+.code-ok { color: var(--ok); font-weight: 800; } .code-bad { color: var(--bad); font-weight: 800; }
+.feed-tools { display: flex; gap: 8px; align-items: center; font-size: .82em; }
+
+/* modal + avisos */
+dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--panel); color: var(--ink); padding: 16px 18px; max-width: 640px; width: 92vw; }
+dialog::backdrop { background: rgba(0,0,0,.35); }
+dialog pre { white-space: pre-wrap; background: var(--soft); padding: 8px; border-radius: 8px; font-size: .82em; }
+.toasts { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: grid; gap: 8px; max-width: 420px; }
+.toast { padding: 9px 12px; border-radius: 9px; background: var(--panel); border: 1px solid var(--line); border-left: 5px solid var(--info);
+  box-shadow: 0 6px 20px rgba(0,0,0,.16); font-size: .86em; animation: in .3s ease-out; }
+.toast.ok { border-left-color: var(--ok); } .toast.bad { border-left-color: var(--bad); }
+@keyframes in { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+body.big .node-meta, body.big .stat span, body.big th { font-size: .85em; }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <div class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+    <div><h1>Bóveda</h1><p>almacén de objetos distribuido · nodos iguales, sin coordinador central</p></div>
+  </div>
+  <div class="chips" id="chips"></div>
+  <div class="controls">
+    <span id="conn" class="conn">conectando…</span>
+    <label>Tema <select id="theme"><option value="">sistema</option><option value="light">claro</option><option value="dark">oscuro</option></select></label>
+    <label><input type="checkbox" id="big"> letra grande</label>
+    <label><input type="checkbox" id="paused"> pausar</label>
+  </div>
+</header>
+
+<main>
+  <div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Nodos</h2><span class="muted" id="nodes-note"></span><span class="grow"></span>
+        <label class="inline">cuántos <input type="number" id="add-count" value="1" min="1" max="20" style="width:56px"></label>
+        <label class="inline">peso <input type="number" id="add-weight" value="1" min="0.1" step="0.5" style="width:60px"></label>
+        <button class="btn primary" id="add-node" title="Crea contenedores nuevos que se unen solos por gossip">＋ Añadir nodo</button>
+        <button class="btn" data-cluster="repair" title="Cada nodo ejecuta ya un ciclo de anti-entropía y reparación">↻ Reparar ahora</button>
+        <button class="btn" data-cluster="scrub" title="Cada nodo recalcula el SHA-256 de todo su disco">🔍 Scrub</button>
+        <button class="btn" data-cluster="check" title="¿Tiene cada objeto sus N copias en su sitio?">✔ Comprobar réplicas</button>
+      </div>
+      <div class="nodes" id="nodes"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Red (fallos simulados)</h2><span class="muted">marca un grupo y parte la red en dos</span></div>
+      <div class="net">
+        <span id="part-boxes"></span>
+        <button class="btn" id="partition">✂ Partir: marcados | resto</button>
+        <button class="btn" id="heal">✚ Curar red (todos)</button>
+        <span class="muted" id="part-note"></span>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Objetos y réplicas</h2><span class="grow"></span>
+        <input type="text" id="obj-filter" placeholder="filtrar bucket/clave" style="width:200px">
+        <button class="btn" id="fill">＋ 10 objetos de prueba</button>
+      </div>
+      <div class="summary" id="obj-summary"></div>
+      <div style="overflow:auto; max-height: 460px">
+        <table><thead><tr><th>Objeto</th><th>Tamaño</th><th>Estado</th><th>Copias (✔ tiene · tachado falta)</th><th></th></tr></thead>
+          <tbody id="objects"></tbody></table>
+      </div>
+    </section>
+  </div>
+
+  <div>
+    <section class="panel">
+      <div class="panel-head"><h2>Peticiones</h2><span class="grow"></span>
+        <label class="inline">coordinador <select class="f" id="via"><option value="">automático</option></select></label>
+      </div>
+      <div class="tabs" id="tabs">
+        <button class="tab on" data-op="PUT">PUT</button><button class="tab" data-op="GET">GET</button>
+        <button class="tab" data-op="HEAD">HEAD</button><button class="tab" data-op="DELETE">DELETE</button>
+        <button class="tab" data-op="LIST">LIST</button><button class="tab" data-op="WHERE">¿DÓNDE?</button>
+      </div>
+      <form class="form" id="op-form" autocomplete="off">
+        <div class="row"><label for="f-bucket">bucket</label><input type="text" id="f-bucket" value="default"></div>
+        <div class="row" id="row-key"><label for="f-key">clave</label><input type="text" id="f-key" placeholder="fotos/gato.jpg"></div>
+        <div class="row" id="row-prefix" hidden><label for="f-prefix">prefijo</label><input type="text" id="f-prefix" placeholder="(todos)"></div>
+        <div id="row-body">
+          <div class="row"><label for="f-file">fichero</label><input type="file" id="f-file"></div>
+          <div class="row"><label for="f-text">o texto</label><textarea id="f-text" rows="3" placeholder="contenido del objeto"></textarea></div>
+        </div>
+        <div class="row"><button class="btn primary" type="submit" id="op-go">Enviar PUT</button></div>
+      </form>
+      <div class="result" id="op-result"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Actividad en vivo</h2><span class="grow"></span>
+        <div class="feed-tools">
+          <label class="inline"><input type="checkbox" id="show-req" checked> peticiones</label>
+          <label class="inline"><input type="checkbox" id="show-ev" checked> eventos</label>
+        </div>
+      </div>
+      <ul class="feed" id="feed"></ul>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg"><h2 id="dlg-title"></h2><div id="dlg-body"></div>
+  <form method="dialog" style="text-align:right;margin-top:10px"><button class="btn">Cerrar</button></form></dialog>
+<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+
+<script>
+"use strict";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const HEALTH = {HEALTHY: "● HEALTHY", SUSPECT: "◐ SUSPECT", DOWN: "✖ DOWN", RECOVERING: "↻ RECOVERING"};
+const MEMB = {ACTIVE: "ACTIVE", DRAINING: "⇢ DRAINING", DECOMMISSIONED: "⊘ RETIRADO"};
+const STATE = {ok: "✔ en su sitio", under: "▼ copias de menos", over: "▲ copias de más", misplaced: "⇄ fuera de sitio", unavailable: "✖ sin copia accesible"};
+const fmtBytes = n => n == null ? "-" : n < 1024 ? `${n} B` : n < 1048576 ? `${(n/1024).toFixed(1)} KB` : n < 1073741824 ? `${(n/1048576).toFixed(1)} MB` : `${(n/1073741824).toFixed(2)} GB`;
+const hueOf = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
+const objPath = (b, k) => `/buckets/${encodeURIComponent(b)}/objects/${k.split("/").map(encodeURIComponent).join("/")}`;
+const params = new URLSearchParams(location.search);
+
+// ---------------------------------------------------------- conexión con failover
+let base = location.origin, bases = [location.origin], lastStatus = null, config = null;
+async function alive(url) {
+  try { const r = await fetch(url + "/health", {signal: AbortSignal.timeout(1500)}); return r.ok; } catch { return false; }
+}
+async function failover(bad) {
+  for (const b of bases) {
+    if (b !== bad && await alive(b)) {
+      base = b;
+      toast(`El nodo ${bad} no responde: la interfaz sigue a través de ${b}`, "bad");
+      return true;
+    }
+  }
+  return false;
+}
+async function api(path, opts = {}, target = null) {
+  const url0 = target || base;
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const url = (attempt === 0 ? url0 : base) + path;
+    try {
+      const r = await fetch(url, {...opts, signal: opts.signal || AbortSignal.timeout(opts.timeout || 60000)});
+      setConn(true);
+      return r;
+    } catch (e) {
+      if (target || attempt === 1 || !(await failover(base))) { setConn(false); throw new Error(`${url0}: sin respuesta`); }
+    }
+  }
+}
+async function jget(path) { const r = await api(path); if (!r.ok) throw new Error((await r.json()).error); return r.json(); }
+async function jpost(path, body, method = "POST") {
+  const r = await api(path, {method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined, timeout: 600000});
+  const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
+  return data;
+}
+function setConn(ok) {
+  const el = $("#conn"); const who = lastStatus ? lastStatus.seen_from : base;
+  el.className = "conn " + (ok ? "on" : "off");
+  el.textContent = ok ? `● conectado a ${who}` : "✖ sin conexión";
+  el.title = base;
+}
+function toast(msg, kind = "") {
+  const t = document.createElement("div"); t.className = "toast " + kind; t.textContent = msg;
+  $("#toasts").prepend(t); setTimeout(() => t.remove(), 6500);
+}
+function dialog(title, html) { $("#dlg-title").textContent = title; $("#dlg-body").innerHTML = html; $("#dlg").showModal(); }
+async function act(label, fn) {
+  try { const r = await fn(); toast(label, "ok"); refresh(); return r; }
+  catch (e) { toast(`${label}: ${e.message}`, "bad"); }
+}
+
+// ---------------------------------------------------------------- render: nodos
+function nodeCard(n, objs) {
+  const unreachable = !n.reachable && n.membership !== "DECOMMISSIONED";
+  const c = n.counts || {}, f = n.faults || {}, rep = n.last_repair;
+  const dockerState = Array.isArray(lastStatus.docker) ? (lastStatus.docker.find(d => d.node_id === n.node_id) || {}).state : null;
+  const faults = [];
+  if (f.blocked && f.blocked.length) faults.push(`✂ no habla con ${f.blocked.join(",")}`);
+  if (f.loss) faults.push(`⚡ pierde ${Math.round(f.loss * 100)}%`);
+  if (f.delay_ms) faults.push(`🐢 +${f.delay_ms} ms`);
+  const boxes = objs.filter(o => o.holders.includes(n.node_id) || o.stale.includes(n.node_id)).slice(0, 120)
+    .map(o => `<span class="box ${o.stale.includes(n.node_id) ? "stale" : ""}" style="background:hsl(${hueOf(o.key)} 65% 52%)" title="${esc(o.bucket + "/" + o.key)}${o.stale.includes(n.node_id) ? " (versión vieja)" : ""}"></span>`).join("");
+  const hasDocker = config && config.docker_admin;
+  const dis = hasDocker ? "" : "disabled title='Necesita Docker (DOCKER_ADMIN=1)'";
+  const repTxt = !rep ? "sin ciclos aún" : rep.converged ? `✔ al día (${rep.at})` : `… reparando (${rep.at})`;
+  return `<div class="node h-${n.health} m-${n.membership} ${unreachable ? "unreach" : ""}" data-node="${esc(n.node_id)}">
+    <div class="node-head"><span class="node-name">${esc(n.node_id)}</span>
+      <span class="badge b-${n.health}" title="salud vista desde ${esc(lastStatus.seen_from)}">${HEALTH[n.health] || n.health}</span>
+      ${n.membership !== "ACTIVE" ? `<span class="badge b-${n.membership}">${MEMB[n.membership]}</span>` : ""}
+      <span style="flex:1"></span>
+      <details class="menu"><summary class="btn small" aria-label="acciones de ${esc(n.node_id)}">acciones ▾</summary>
+        <div class="menu-items">
+          <h4>Proceso (Docker)</h4>
+          <button data-a="stop" ${dis}>■ Parar (SIGTERM)</button><button data-a="kill" ${dis}>☠ Matar (corte de luz)</button>
+          <button data-a="start" ${dis}>▶ Arrancar</button><button data-a="restart" ${dis}>↻ Reiniciar</button>
+          <button data-a="pause" ${dis}>❄ Congelar (pause)</button><button data-a="unpause" ${dis}>☀ Descongelar</button>
+          <button data-a="remove" ${dis}>🗑 Eliminar contenedor…</button>
+          <h4>Membresía</h4>
+          <button data-a="drain">⇢ Drenar (vaciar y retirar)</button><button data-a="activate">✔ Activar</button>
+          <button data-a="forget">⊘ Dar por perdido (re-replicar ya)</button><button data-a="weight">⚖ Cambiar peso…</button>
+          <h4>Red y datos (simulado)</h4>
+          <button data-a="isolate">✂ Aislar del resto</button><button data-a="slow">🐢 Hacer lento…</button>
+          <button data-a="loss">⚡ Pérdida de mensajes…</button><button data-a="orphan">◌ Crear bloque huérfano</button>
+          <button data-a="repair">↻ Reparar este nodo</button><button data-a="scrub">🔍 Scrub de este nodo</button>
+        </div></details>
+    </div>
+    <div class="node-meta mono">${esc(n.public_url || n.url)} · peso ${n.weight}${dockerState ? ` · docker: ${esc(dockerState)}` : ""}</div>
+    ${faults.length ? `<div>${faults.map(x => `<span class="badge b-fault">${esc(x)}</span>`).join(" ")}</div>` : ""}
+    <div class="stats"><div class="stat"><b>${c.records ?? "-"}</b><span>objetos</span></div>
+      <div class="stat"><b>${c.blobs ?? "-"}</b><span>bloques</span></div><div class="stat"><b>${fmtBytes(c.used_bytes)}</b><span>en disco</span></div></div>
+    <div class="rack">${boxes || `<span class="muted" style="font-size:.75em">sin copias</span>`}</div>
+    <div class="node-foot"><span class="grow">${esc(repTxt)}</span>${rep && rep.blobs_copied ? `<span>copió ${rep.blobs_copied}</span>` : ""}</div>
+    <div class="overlay">${n.health === "DOWN" ? "✖ CAÍDO" : "✖ NO RESPONDE"}<br><small>${esc((n.error || "").slice(0, 60))}</small></div>
+  </div>`;
+}
+
+function renderNodes(st) {
+  const nodes = st.nodes.filter(n => n.membership !== "DECOMMISSIONED" || n.reachable);
+  $("#nodes").innerHTML = nodes.map(n => nodeCard(n, st.objects)).join("");
+  const up = st.nodes.filter(n => n.reachable).length;
+  $("#nodes-note").textContent = `${up}/${st.nodes.length} responden · salud vista desde ${st.seen_from}`;
+  // casillas para la partición (se conservan las marcas)
+  const marked = new Set([...document.querySelectorAll("#part-boxes input:checked")].map(i => i.value));
+  $("#part-boxes").innerHTML = st.nodes.filter(n => n.membership !== "DECOMMISSIONED")
+    .map(n => `<label class="inline"><input type="checkbox" value="${esc(n.node_id)}" ${marked.has(n.node_id) ? "checked" : ""}> ${esc(n.node_id)}</label>`).join(" ");
+  const blocked = st.nodes.filter(n => n.faults && n.faults.blocked && n.faults.blocked.length);
+  $("#part-note").textContent = blocked.length ? `partición activa en ${blocked.map(n => n.node_id).join(", ")}` : "red normal";
+  // selector de coordinador
+  const via = $("#via"), cur = via.value;
+  via.innerHTML = `<option value="">automático</option>` + st.nodes.filter(n => n.reachable)
+    .map(n => `<option value="${esc(n.public_url || n.url)}" ${cur === (n.public_url || n.url) ? "selected" : ""}>${esc(n.node_id)}</option>`).join("");
+}
+
+function renderChips(st) {
+  const s = st.settings, m = st.summary, up = st.nodes.filter(n => n.reachable).length;
+  const total = st.nodes.filter(n => n.membership !== "DECOMMISSIONED").length;
+  const bad = m.under_replicated + m.unavailable + m.misplaced + m.over_replicated;
+  $("#chips").innerHTML = [
+    [`N=${s.replication_factor} W=${s.write_quorum} R=${s.read_quorum}${s.strict_quorum ? " (R+W>N)" : ""}`, ""],
+    [`${up}/${total} nodos`, up === total ? "ok" : "bad"],
+    [`${m.objects} objetos · ${fmtBytes(m.bytes)}`, ""],
+    [bad ? `⚠ ${bad} sin sus ${s.replication_factor} copias en su sitio` : `✔ todas las réplicas en su sitio`, bad ? "warn" : "ok"],
+    [`reparación tras ${s.repair_delay_s} s caído`, ""],
+  ].map(([t, k]) => `<span class="chip ${k}">${esc(t)}</span>`).join("");
+}
+
+function renderObjects(st) {
+  const m = st.summary, f = $("#obj-filter").value.trim().toLowerCase();
+  $("#obj-summary").innerHTML = [
+    ["st-ok", `✔ ${m.healthy} en su sitio`], ["st-under", `▼ ${m.under_replicated} de menos`], ["st-over", `▲ ${m.over_replicated} de más`],
+    ["st-misplaced", `⇄ ${m.misplaced} fuera de sitio`], ["st-unavailable", `✖ ${m.unavailable} sin copia`], ["", `lápidas: ${m.tombstones}`],
+  ].map(([c, t]) => `<span class="chip ${c}">${t}</span>`).join("");
+  const rows = st.objects.filter(o => !f || `${o.bucket}/${o.key}`.toLowerCase().includes(f)).slice(0, 300);
+  $("#objects").innerHTML = rows.map(o => {
+    const want = new Set(o.responsible), have = new Set(o.holders);
+    const chips = [...new Set([...o.responsible, ...o.holders])].map(n =>
+      `<span class="hold ${have.has(n) ? (want.has(n) ? "" : "extra") : "missing"}" title="${have.has(n) ? (want.has(n) ? "tiene su copia" : "copia de más (se entregará)") : "le falta la copia"}">${have.has(n) ? "✔" : "✖"} ${esc(n)}</span>`).join("");
+    return `<tr data-b="${esc(o.bucket)}" data-k="${esc(o.key)}">
+      <td class="key" title="${esc(o.bucket + "/" + o.key)}"><span class="dot" style="background:hsl(${hueOf(o.key)} 65% 52%)"></span>${esc(o.bucket)}/${esc(o.key)}</td>
+      <td>${fmtBytes(o.size)}</td><td class="st-${o.state}">${STATE[o.state]}</td><td>${chips}</td>
+      <td style="white-space:nowrap"><button class="btn small" data-o="get">⬇</button> <button class="btn small" data-o="where">¿dónde?</button>
+        <button class="btn small" data-o="corrupt" title="corromper una copia en disco">☠</button> <button class="btn small danger" data-o="delete">✖</button></td></tr>`;
+  }).join("") || `<tr><td colspan="5" class="muted">No hay objetos. Sube uno con PUT o pulsa “＋ 10 objetos de prueba”.</td></tr>`;
+}
+
+// ------------------------------------------------------------------ refresco
+let refreshing = false;
+async function refresh() {
+  if (refreshing) return; refreshing = true;
+  try {
+    const st = await jget("/cluster/status?limit=1500");
+    lastStatus = st;
+    bases = [...new Set([base, ...st.nodes.filter(n => n.membership !== "DECOMMISSIONED").map(n => n.public_url || n.url)])];
+    if (!document.querySelector("details.menu[open]")) renderNodes(st);
+    renderChips(st); renderObjects(st); setConn(true);
+  } catch (e) { setConn(false); }
+  finally { refreshing = false; }
+}
+
+// ---------------------------------------------------------------- actividad
+let cursors = {};
+const EVKIND = t => /down|corrupt|unavailable|rejected|removed|kill/.test(t) ? "bad" : /suspect|fault|drain|stop|pause/.test(t) ? "warn"
+  : /healthy|copied|handoff|put|joined|done|created|start|recover/.test(t) ? "ok" : "info";
+function flash(node, cls) {
+  const el = document.querySelector(`.node[data-node="${CSS.escape(node)}"]`);
+  if (el) { el.classList.add(cls); setTimeout(() => el.classList.remove(cls), 900); }
+}
+function feedItem(it) {
+  const li = document.createElement("li"), t = (it.ts || "").slice(11, 19);
+  if (it.kind === "request") {
+    if (!$("#show-req").checked) return null;
+    const ok = it.status < 400;
+    const extra = it.served_by && it.served_by.length ? ` · datos de ${it.served_by.join(",")}` : it.replicas && it.replicas.length ? ` · copias en ${it.replicas.join(",")}` : "";
+    li.innerHTML = `<span class="t">${t}</span><span class="op ${esc(it.op)}">${esc(it.op)}</span>${esc((it.bucket || "") + "/" + (it.key || ""))} <span class="${ok ? "code-ok" : "code-bad"}">${ok ? "✔" : "✖"} ${it.status}</span> <span class="muted">· coordinó ${esc(it.node)}${esc(extra)} · ${it.ms} ms${it.error ? " · " + esc(it.error) : ""}</span>`;
+  } else {
+    if (!$("#show-ev").checked) return null;
+    const k = EVKIND(it.type);
+    li.innerHTML = `<span class="t">${t}</span><span class="who">${esc(it.node)}</span><span class="ev ${k}">${k === "bad" ? "✖" : k === "warn" ? "⚠" : k === "ok" ? "✔" : "ℹ"} ${esc(it.type)}</span>${esc(it.message)}`;
+  }
+  return li;
+}
+async function loadHistory() {
+  try {
+    const d = await jget("/cluster/events?limit=40");
+    for (const it of d.items) { const li = feedItem({...it, kind: "event"}); if (li) $("#feed").prepend(li); }
+  } catch {}
+}
+async function pollFeed() {
+  if ($("#paused").checked) return;
+  try {
+    const d = await jget("/cluster/feed?cursors=" + encodeURIComponent(JSON.stringify(cursors)));
+    cursors = d.cursors;
+    const feed = $("#feed");
+    for (const it of d.items) {
+      const li = feedItem(it);
+      if (!li) continue;
+      if (it.kind === "request") {
+        flash(it.node, it.status < 400 ? "flash-coord" : "flash-bad");
+        (it.served_by || it.replicas || []).forEach(n => flash(n, "flash-data"));
+      }
+      feed.prepend(li);
+    }
+    while (feed.children.length > 250) feed.lastChild.remove();
+    if (d.items.some(i => i.kind === "event")) refresh();
+  } catch (e) { /* el refresco general ya muestra la desconexión */ }
+}
+
+// ------------------------------------------------------------ acciones de nodo
+$("#nodes").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-a]"); if (!b) return;
+  const node = b.closest(".node").dataset.node, a = b.dataset.a;
+  b.closest("details").open = false;
+  if (["stop", "kill", "start", "restart", "pause", "unpause", "drain", "activate", "forget"].includes(a)) {
+    if ((a === "kill" || a === "forget") && !confirm(a === "kill" ? `¿Matar ${node} de golpe?` : `¿Dar ${node} por perdido? Sus datos se re-replican ya en otros nodos.`)) return;
+    return act(`${node}: ${b.textContent.trim()}`, () => jpost(`/cluster/nodes/${node}/${a}`));
+  }
+  if (a === "remove") {
+    const wipe = confirm(`¿Borrar también el disco de ${node}? (Aceptar = borrar datos, Cancelar = conservarlos)`);
+    return act(`${node}: contenedor eliminado`, () => jpost(`/cluster/nodes/${node}?wipe=${wipe}&forget=false`, null, "DELETE"));
+  }
+  if (a === "weight") { const w = prompt(`Peso nuevo de ${node} (capacidad relativa):`, "2"); if (w) act(`${node}: peso ${w}`, () => jpost(`/cluster/nodes/${node}/weight`, {weight: +w})); return; }
+  if (a === "slow") { const ms = prompt(`Retraso en ms para ${node} (0 = normal):`, "2000"); if (ms !== null) act(`${node}: +${ms} ms`, () => jpost("/cluster/faults", {node, delay_ms: +ms})); return; }
+  if (a === "loss") { const p = prompt(`Probabilidad de perder cada mensaje que envía ${node} (0-1):`, "0.3"); if (p !== null) act(`${node}: pérdida ${p}`, () => jpost("/cluster/faults", {node, loss: +p})); return; }
+  if (a === "isolate") return act(`${node} aislado del resto`, () => jpost("/cluster/partition", {groups: [[node]]}));
+  if (a === "orphan") return act(`${node}: bloque huérfano creado`, () => jpost("/cluster/chaos/orphan", {node}));
+  if (a === "repair" || a === "scrub") return clusterOp(a, node);
+});
+
+async function clusterOp(kind, node = null) {
+  try {
+    if (kind === "check") {
+      const d = await jget("/cluster/check");
+      const rows = d.problems.slice(0, 30).map(o => `${o.bucket}/${o.key}: ${STATE[o.state]} · tienen ${o.holders.join(",") || "-"} · deberían ${o.responsible.join(",")}`).join("\n");
+      return dialog(d.converged ? "✔ Clúster convergido" : "… Aún no convergido", `<p>${esc(d.explanation)}</p>${rows ? `<pre>${esc(rows)}</pre>` : ""}${Object.keys(d.unreachable).length ? `<p class="muted">Sin respuesta: ${esc(Object.keys(d.unreachable).join(", "))}</p>` : ""}`);
+    }
+    toast(kind === "repair" ? "Reparando…" : "Comprobando checksums…");
+    const d = await jpost(`/cluster/${kind}${node ? "?node=" + encodeURIComponent(node) : ""}`);
+    const lines = Object.entries(d.reports).sort().map(([n, r]) => typeof r === "string" ? `${n}: ${r}` : kind === "repair"
+      ? `${n}: ${r.converged ? "✔ al día" : "… pendiente"} · metadatos ↑${r.meta_pushed} ↓${r.meta_pulled} · bloques copiados ${r.blobs_copied} · entregados ${r.handed_off} · basura ${r.gc_superseded + r.gc_orphans} · ${r.duration_ms} ms`
+      : `${n}: ${r.checked} bloques · ${r.corrupt.length ? "✖ " + r.corrupt.length + " corruptos (retirados y repuestos)" : "✔ 0 corruptos"}`);
+    dialog(kind === "repair" ? "Ciclo de reparación" : "Scrub", `<pre>${esc(lines.join("\n"))}</pre>`);
+    refresh();
+  } catch (e) { toast(`${kind}: ${e.message}`, "bad"); }
+}
+document.querySelectorAll("[data-cluster]").forEach(b => b.addEventListener("click", () => clusterOp(b.dataset.cluster)));
+
+$("#add-node").addEventListener("click", async () => {
+  if (config && !config.docker_admin) {
+    return dialog("Añadir nodos sin Docker", `<p>Este nodo no tiene acceso a Docker, así que no puede crear contenedores. Desde la consola:</p>
+      <pre>./boveda local add --count 2      # nodos como procesos locales\n./boveda up --nodes 5             # o levanta el clúster con Docker</pre>
+      <p class="muted">Guía: docs/fase2/GUIA_CLI.md</p>`);
+  }
+  const count = +$("#add-count").value || 1, weight = +$("#add-weight").value || 1;
+  const btn = $("#add-node"); btn.disabled = true; btn.textContent = "creando…";
+  try {
+    const d = await jpost("/cluster/nodes", {count, weight});
+    toast(`Creado(s): ${d.created.map(c => c.node_id).join(", ")} · se unen por gossip`, "ok");
+    refresh();
+  } catch (e) { toast(`No se pudo crear: ${e.message}`, "bad"); }
+  finally { btn.disabled = false; btn.textContent = "＋ Añadir nodo"; }
+});
+
+$("#partition").addEventListener("click", () => {
+  const group = [...document.querySelectorAll("#part-boxes input:checked")].map(i => i.value);
+  if (!group.length) return toast("Marca los nodos de un lado de la partición", "bad");
+  act(`Red partida: ${group.join(",")} | resto`, () => jpost("/cluster/partition", {groups: [group]}));
+});
+$("#heal").addEventListener("click", () => act("Red curada en todos los nodos", () => jpost("/cluster/heal")));
+$("#fill").addEventListener("click", async () => {
+  const stamp = Date.now().toString(36);
+  for (let i = 0; i < 10; i++) {
+    const body = new Blob([`objeto de prueba ${i} · ${new Date().toISOString()}\n`.repeat(20 + i * 30)]);
+    try { await api(objPath("demo", `prueba-${stamp}/${i}.txt`), {method: "PUT", body, headers: {"Content-Type": "text/plain"}}); }
+    catch (e) { toast(e.message, "bad"); break; }
+  }
+  toast("10 objetos subidos al bucket demo", "ok"); refresh();
+});
+
+// ---------------------------------------------------------- tabla de objetos
+$("#objects").addEventListener("click", async ev => {
+  const b = ev.target.closest("button[data-o]"); if (!b) return;
+  const tr = b.closest("tr"), bucket = tr.dataset.b, key = tr.dataset.k;
+  setForm(bucket, key);
+  if (b.dataset.o === "get") { selectTab("GET"); runOp(); }
+  if (b.dataset.o === "where") { selectTab("WHERE"); runOp(); }
+  if (b.dataset.o === "delete" && confirm(`¿Borrar ${bucket}/${key}?`)) { selectTab("DELETE"); runOp(); }
+  if (b.dataset.o === "corrupt") act(`Copia de ${bucket}/${key} corrompida en disco (un GET seguirá dando los datos buenos)`, () => jpost("/cluster/chaos/corrupt", {bucket, key}));
+});
+$("#obj-filter").addEventListener("input", () => lastStatus && renderObjects(lastStatus));
+
+// ---------------------------------------------------------------- peticiones
+let op = "PUT";
+function selectTab(name) {
+  op = name;
+  document.querySelectorAll(".tab").forEach(t => t.classList.toggle("on", t.dataset.op === name));
+  $("#row-body").hidden = name !== "PUT"; $("#row-key").hidden = name === "LIST"; $("#row-prefix").hidden = name !== "LIST";
+  $("#op-go").textContent = `Enviar ${name === "WHERE" ? "¿dónde?" : name}`;
+}
+function setForm(bucket, key) { $("#f-bucket").value = bucket; $("#f-key").value = key; }
+$("#tabs").addEventListener("click", e => { const t = e.target.closest(".tab"); if (t) selectTab(t.dataset.op); });
+$("#op-form").addEventListener("submit", e => { e.preventDefault(); runOp(); });
+
+function show(text, ok) { const r = $("#op-result"); r.className = "result " + (ok ? "ok" : "bad"); r.innerHTML = text; }
+async function runOp() {
+  const bucket = $("#f-bucket").value.trim() || "default", key = $("#f-key").value.trim(), via = $("#via").value || null;
+  const viaTxt = via ? ` (vía ${via})` : "";
+  try {
+    if (op !== "LIST" && !key) return show("Escribe la clave del objeto.", false);
+    if (op === "PUT") {
+      const file = $("#f-file").files[0], text = $("#f-text").value;
+      if (!file && !text) return show("Elige un fichero o escribe un texto.", false);
+      const body = file || new Blob([text]);
+      const r = await api(objPath(bucket, key), {method: "PUT", body, timeout: 600000, headers: {"Content-Type": file ? (file.type || "application/octet-stream") : "text/plain; charset=utf-8"}}, via);
+      const d = await r.json();
+      if (!r.ok) return show(esc(`HTTP ${r.status}${viaTxt}\n${JSON.stringify(d, null, 2)}`), false);
+      show(esc(`HTTP ${r.status} ${r.status === 201 ? "creado" : "sustituido"}${viaTxt}\ncoordinó ${d.coordinator} · ${d.chunks} bloque(s) · copias en ${d.replicas.join(", ")}\nubicación HRW deseada: ${d.desired_placement.join(", ")}\nversión ${d.version}\nsha256 ${d.checksum_sha256}${d.write_failures ? "\nfallaron: " + JSON.stringify(d.write_failures) : ""}`), true);
+      $("#f-file").value = ""; $("#f-text").value = "";
+    } else if (op === "GET" || op === "HEAD") {
+      const r = await api(objPath(bucket, key), {method: op}, via);
+      const h = n => r.headers.get(n) || "-";
+      if (!r.ok) { const d = op === "GET" ? await r.json().catch(() => ({})) : {}; return show(esc(`HTTP ${r.status}${viaTxt}\n${JSON.stringify(d, null, 2)}`), false); }
+      let head = `HTTP ${r.status}${viaTxt} · coordinó ${h("x-coordinator")}${op === "GET" ? ` · datos de ${h("x-served-by")} · intentos ${h("x-read-attempts")}` : ""}\nversión ${h("x-object-version")} · ${h("x-chunks")} bloque(s) · ${h("content-type")} · ${h("content-length")} B\nETag ${h("etag")}`;
+      if (op === "HEAD") return show(esc(head), true);
+      const blob = await r.blob(), url = URL.createObjectURL(blob), name = key.split("/").pop();
+      let preview = "";
+      if (blob.size < 200000 && /^(text\/|application\/json)/.test(blob.type)) preview = "\n\n" + await blob.text();
+      else if (blob.type.startsWith("image/")) preview = "";
+      show(esc(head) + `\n<a href="${url}" download="${esc(name)}">⬇ guardar ${esc(name)} (${fmtBytes(blob.size)})</a>` +
+        (blob.type.startsWith("image/") ? `<br><img src="${url}" alt="${esc(key)}" style="max-width:100%;margin-top:6px;border-radius:6px">` : esc(preview)), true);
+    } else if (op === "DELETE") {
+      const r = await api(objPath(bucket, key), {method: "DELETE"}, via);
+      show(esc(`HTTP ${r.status}${viaTxt} · ${r.headers.get("x-deleted") === "true" ? "borrado (lápida en W nodos; los bloques se recogen después)" : "no existía (DELETE es idempotente)"}`), r.ok);
+    } else if (op === "LIST") {
+      const q = new URLSearchParams({prefix: $("#f-prefix").value, limit: 200});
+      const r = await api(`/buckets/${encodeURIComponent(bucket)}/objects?${q}`, {}, via), d = await r.json();
+      if (!r.ok) return show(esc(JSON.stringify(d, null, 2)), false);
+      show(esc(`${d.count} objeto(s)${d.truncated ? " (hay más)" : ""} · preguntados ${d.asked.join(",")}${d.unreachable.length ? " · sin respuesta " + d.unreachable.join(",") : ""}\n\n` +
+        d.objects.map(o => `${o.key}  ${fmtBytes(o.size)}  → ${o.desired.join(",")}`).join("\n")), true);
+    } else if (op === "WHERE") {
+      const d = await jget(`/cluster/locate?${new URLSearchParams({bucket, key})}`);
+      const lines = d.replicas.map(r => `${r.node_id.padEnd(8)} ${!r.reachable ? "✖ no responde" : r.complete ? "✔ copia completa" : r.version ? "… versión vieja/incompleta" : "· no la tiene"}${r.responsible ? "  (responsable)" : ""}`);
+      show(esc(`${bucket}/${key}  id ${d.object_id}\nversión ${d.latest_version || "-"}${d.deleted ? " (BORRADO)" : ""} · ${d.chunks.length} bloque(s)\nranking HRW: ${d.ranking.map(r => r.node_id).join(" > ")}\ndeseados: ${d.desired.join(", ")} · responsables ahora: ${d.responsible.join(", ")}\n\n${lines.join("\n")}`), true);
+    }
+    refresh();
+  } catch (e) { show(esc(e.message), false); }
+}
+
+// ---------------------------------------------------------------- arranque
+function applyPrefs() {
+  const theme = localStorage.getItem("boveda-theme") || "";
+  if (theme) document.documentElement.dataset.theme = theme; else delete document.documentElement.dataset.theme;
+  $("#theme").value = theme;
+  const big = params.get("big") === "1" || localStorage.getItem("boveda-big") === "1";
+  document.body.classList.toggle("big", big); $("#big").checked = big;
+}
+$("#theme").addEventListener("change", e => { localStorage.setItem("boveda-theme", e.target.value); applyPrefs(); });
+$("#big").addEventListener("change", e => { localStorage.setItem("boveda-big", e.target.checked ? "1" : "0"); applyPrefs(); });
+document.addEventListener("click", e => document.querySelectorAll("details.menu[open]").forEach(d => { if (!d.contains(e.target)) d.open = false; }));
+applyPrefs(); selectTab("PUT");
+(async () => {
+  try { config = await jget("/cluster/config"); } catch { config = null; }
+  await refresh(); await loadHistory(); await pollFeed();
+  setInterval(() => { if (!$("#paused").checked) refresh(); }, 2000);
+  setInterval(pollFeed, 1000);
+  setInterval(async () => { if (!config) try { config = await jget("/cluster/config"); } catch {} }, 5000);
+})();
+</script>
+</body>
+</html>

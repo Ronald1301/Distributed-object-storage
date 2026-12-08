@@ -1,0 +1,12 @@
+#!/usr/bin/env sh
+# Atajo: ./boveda COMANDO  ==  python3 scripts/boveda.py COMANDO
+# Usa BOVEDA_PYTHON si está definido; si no, el .venv del proyecto si existe; si no, python3.
+DIR="$(cd "$(dirname "$0")" && pwd)"
+if [ -n "$BOVEDA_PYTHON" ]; then
+  PY="$BOVEDA_PYTHON"
+elif [ -x "$DIR/.venv/bin/python" ]; then
+  PY="$DIR/.venv/bin/python"
+else
+  PY=python3
+fi
+exec "$PY" "$DIR/scripts/boveda.py" "$@"

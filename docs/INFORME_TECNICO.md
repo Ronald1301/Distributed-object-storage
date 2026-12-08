@@ -1,5 +1,9 @@
 ﻿# Informe tecnico: almacenamiento distribuido de objetos P16
 
+> **Versión anterior.** Este documento describe la versión `native-v1` (gateway + PostgreSQL), que ya no está
+> en esta rama. La versión final (Bóveda, sin puntos únicos de fallo) se documenta en
+> [`docs/fase2/diseno.md`](fase2/diseno.md) y se maneja con [`docs/fase2/GUIA_CLI.md`](fase2/GUIA_CLI.md).
+
 **Repositorio:** Distributed-object-storage  
 **Estado descrito:** rama principal `main`  
 **Stack:** Python 3.13 en contenedores, FastAPI, PostgreSQL 17 y Docker Compose v2.

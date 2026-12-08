@@ -1,5 +1,9 @@
 # P16 — Todos los comandos
 
+> **Versión anterior.** Este documento describe la versión `native-v1` (gateway + PostgreSQL), que ya no está
+> en esta rama. La versión final (Bóveda, sin puntos únicos de fallo) se documenta en
+> [`docs/fase2/diseno.md`](fase2/diseno.md) y se maneja con [`docs/fase2/GUIA_CLI.md`](fase2/GUIA_CLI.md).
+
 Chuleta de referencia: Docker Compose, la CLI `scripts/p16.py`, los guiones de acciones
 (`run`), la API HTTP con `curl` y los tests.
 

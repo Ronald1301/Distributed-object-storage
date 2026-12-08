@@ -1,0 +1,17 @@
+# Integridad: cada bloque lleva SHA-256. Una copia corrupta se detecta al leer (y con el
+# scrub periódico), no se sirve nunca, se retira y se repone desde otra copia.
+#
+# Uso:   ./boveda run escenarios/corrupcion.txt
+
+-b integridad put --text "contenido que no se puede estropear" doc.txt
+-b integridad where doc.txt
+-b integridad corrupt doc.txt
+-b integridad get doc.txt
+events 5
+scrub
+wait converged --timeout 60
+-b integridad where doc.txt
+
+echo Basura: un bloque huérfano (PUT interrumpido) se borra tras ORPHAN_GRACE
+orphan node1
+repair

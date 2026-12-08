@@ -4,15 +4,24 @@ Guía para agentes de código (Codex, Claude Code, etc.) que trabajen en este re
 
 ## Qué es este proyecto
 
-Almacén de objetos distribuido (proyecto de Sistemas Distribuidos, estilo S3 simplificado):
+Almacén de objetos distribuido (proyecto de Sistemas Distribuidos, estilo S3 simplificado).
+En la rama `native-v2` es **Bóveda**: nodos iguales, sin gateway, sin PostgreSQL y sin Ray.
 
-- `gateway/`: API HTTP, coordinación, metadatos, read-repair, re-replicación y UI en `/ui`.
-- `storage-node/`: nodos de almacenamiento (blobs + sidecar con checksum, módulo `blob_store`).
-- `scripts/`: CLI, demo (`demo.sh`), utilidades.
-- `tests/`: `e2e_test.py` (hoy) y `stress_test.py` (pendiente, tarea #7). Tests unitarios del gateway en `gateway/tests/`.
-- `docs/`: `ORIENTACION.md` (enunciado oficial), `DISENO.md`, `DEMO.md`, `COMANDOS.md`.
-- `escenarios/`: guiones de demo (por ejemplo `demo-completa.txt`).
-- `docker-compose.yml`: levanta el sistema; el perfil `scale` añade nodos extra.
+- `node/app/`: el código de cada nodo (todos ejecutan lo mismo). API pública, coordinador de
+  peticiones, HRW, membresía por gossip, detector de fallos, HLC, reparación, bloques
+  (`blob_store`), metadatos locales en SQLite, inyección de fallos e interfaz web en `/ui`.
+- `node/tests/`: tests unitarios y de escenarios con un clúster virtual en memoria
+  (`harness.py`).
+- `scripts/boveda.py`: la consola (sólo biblioteca estándar); atajos `./boveda` y `boveda.cmd`.
+- `tests/e2e_test.py`: prueba de extremo a extremo contra un clúster real.
+- `escenarios/`: guiones para `./boveda run`.
+- `docs/fase2/`: `GUIA_CLI.md` (manejo por consola) y `diseno.md` (diseño y justificación).
+  `docs/ORIENTACION.md` es el enunciado oficial. `docs/DISENO.md`, `COMANDOS.md`, `DEMO.md`,
+  `INFORME_TECNICO.md` y `MANUAL_USUARIO.md` describen la versión anterior (`native-v1`).
+- `docker-compose.yml`: 3 nodos iniciales; el resto se crea en caliente con `./boveda add`.
+
+En las ramas `native-v1` y `ray-prototype` la estructura es la anterior (`gateway/`,
+`storage-node/`, `ray_proto/`).
 
 ## Ramas y versiones (importante)
 
@@ -38,30 +47,39 @@ Cada PR va contra la rama de la versión que modifica (no todo contra `main`). L
 - Documenta qué hace cada cosa en la app y qué hace Ray (insumo del mapa de dependencias del middleware).
 - Si usas IA para generar código o documentos, mantén al día el bloque `ai_use` del repo.
 
-Antes de cambiar nada, lee `README.md` y `docs/DISENO.md`. Visión general del plan y fechas: `PIPELINE.md`. Si algo de esta guía no coincide con el repo, manda el repo y corrige este archivo.
+Antes de cambiar nada, lee `README.md` y `docs/fase2/diseno.md` (en `native-v1`,
+`docs/DISENO.md`). Visión general del plan y fechas: `PIPELINE.md`. Si algo de esta guía no
+coincide con el repo, manda el repo y corrige este archivo.
 
-## Comandos
+## Comandos (`native-v2`, Bóveda)
 
 ```bash
-# Tests unitarios del gateway
-cd gateway && python -m unittest discover -s tests -t .
+# Tests unitarios y de escenarios (≈1 min; requieren pip install -r node/requirements.txt)
+cd node && python3 -m unittest discover -s tests -t .
 
-# Tests unitarios del storage node (aún no existen: tarea #5)
-cd storage-node && python -m unittest discover -s tests -t .
+# Lint
+ruff check node scripts tests
 
-# Lint (no hay CI todavía: tarea #3)
-ruff check gateway storage-node scripts tests
+# Levantar con Docker (3 nodos de compose + los que falten) o con procesos locales
+REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 5
+REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda local up -n 5
 
-# Construir y levantar
-docker compose build
-REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --build --wait
-
-# E2E (requiere el sistema levantado)
+# E2E (requiere un clúster de ≥ 4 nodos levantado)
 python3 tests/e2e_test.py
 
-# ray-prototype: crea el entorno y ejecuta pruebas/experimentos según README.md
+# Apagar y limpiar (también los nodos creados en caliente)
+./boveda down            # o ./boveda local down
+```
 
-# Apagar y limpiar
+Todos los comandos de la consola están en `docs/fase2/GUIA_CLI.md`. Si añades una operación al
+nodo, añádela también a la consola, a la interfaz y a la guía.
+
+### Comandos de `native-v1`
+
+```bash
+cd gateway && python -m unittest discover -s tests -t .
+REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --build --wait
+python3 tests/e2e_test.py
 docker compose --profile scale down -v
 ```
 
@@ -105,8 +123,26 @@ fallo de máquina o de separación física entre réplicas.
 - **Escritura atómica:** se escribe en `tmp/` y se mueve; `init()` limpia restos de `tmp/`.
 - **blob_id seguro:** se rechaza cualquier id con rutas (`../etc/passwd`) lanzando `InvalidBlobId`.
 - **Lecturas:** un GET debe devolver siempre una versión confirmada y nunca 5xx por una réplica corrupta (read-repair).
-- **Reparación:** tras la caída de un nodo, el sistema re-replica según `REPAIR_DELAY_SECONDS` y `RECONCILE_INTERVAL_SECONDS`.
+- **Reparación:** tras la caída de un nodo, el sistema re-replica según `REPAIR_DELAY_SECONDS` y `REPAIR_INTERVAL_SECONDS` (`RECONCILE_INTERVAL_SECONDS` en `native-v1`).
 - Los endpoints de caos (`/chaos`) son sólo para pruebas; por defecto el modo es `none`.
+
+### Invariantes propios de `native-v2` (Bóveda)
+
+- **Sin puntos únicos de fallo:** todo nodo puede coordinar cualquier operación. No añadas
+  componentes centrales (catálogo, líder, reconciliador único) ni dependencias que decidan por
+  la aplicación (consenso, descubrimiento, colas, bases de datos replicadas).
+- **Durabilidad:** un PUT/DELETE sólo responde 2xx con W confirmaciones con `fsync`. Si no
+  llega a W, responde 503 y no publica ninguna versión nueva.
+- **Versiones:** se ordenan por sello HLC (texto comparable). Una sobrescritura observa antes
+  el sello de la versión que sustituye.
+- **Entrega segura:** un nodo sólo borra una copia que ya no le toca si los N responsables
+  confirman que la tienen completa. El número de copias nunca baja por una entrega.
+- **Lápidas caducadas:** nunca se vuelven a propagar ni a aceptar.
+- **Fallos simulados:** sólo en la capa de red de cada nodo (`faults.py`). Las rutas de
+  administración (`/cluster/heal`, `/cluster/faults`, `/internal/faults`) quedan exentas para
+  poder curar siempre.
+- **Tests:** el clúster virtual de `node/tests/harness.py` no arranca bucles de fondo; los
+  tests avanzan heartbeats, gossip y reparación a mano para ser deterministas.
 
 ## Notas para `ray-prototype`
 

@@ -1,314 +1,234 @@
 #!/usr/bin/env python3
-"""Prueba end-to-end de P16 contra el clúster real de Docker Compose.
+"""Prueba de extremo a extremo de Bóveda contra un clúster REAL (sólo librería estándar).
 
-Sólo usa la librería estándar. Ejecuta los escenarios de la demo y verifica
-automáticamente las garantías declaradas:
+Necesita un clúster levantado con al menos 4 nodos y tiempos de reparación cortos:
 
-    1. PUT/GET/HEAD/LIST/overwrite/precondiciones      (API + durabilidad)
-    2. distribución entre los 3 nodos                  (placement)
-    3. caída de un nodo: lecturas y escrituras siguen   (disponibilidad)
-    4. DELETE con un nodo caído                         (borrado diferido)
-    5. re-replicación tras REPAIR_DELAY                 (reparación)
-    6. vuelta del nodo: reconciliación                  (anti-entropía)
-    7. corrupción silenciosa: GET + scrub               (integridad)
-    8. alta de storage4 y drenado                       (membresía / reequilibrado)
-
-Uso (con el clúster levantado; tiempos cortos recomendados):
-    REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --build --wait
+    REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 4      # con Docker
+    REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda local up -n 4     # sin Docker
     python3 tests/e2e_test.py
+
+Las caídas se provocan con la propia CLI (./boveda kill/start), que sabe si el nodo es
+un contenedor o un proceso local. Escenarios: lectura/escritura desde todos los nodos,
+objeto grande troceado, caída de un nodo y re-replicación, vuelta del nodo, partición
+con escrituras en los dos lados, corrupción + scrub y (con Docker) crear y drenar un nodo.
 """
 from __future__ import annotations
 
 import hashlib
 import json
 import os
-import random
 import subprocess
 import sys
 import time
+import unittest
 import urllib.error
 import urllib.parse
 import urllib.request
+from pathlib import Path
 
-BASE = os.environ.get("P16_URL", "http://localhost:8080")
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-BUCKET = "e2e"
-N_OBJECTS = 30
-
-passed = 0
+ROOT = Path(__file__).resolve().parent.parent
+CLI = [os.environ.get("BOVEDA_PYTHON", sys.executable), str(ROOT / "scripts" / "boveda.py")]
+BUCKET = "e2e-" + hex(int(time.time()))[2:]
 
 
-# ------------------------------------------------------------------ utilidades
-def http(method: str, path: str, body: bytes | None = None, headers: dict | None = None, timeout: float = 20):
-    req = urllib.request.Request(BASE + path, data=body, method=method, headers=headers or {})
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
-            return resp.status, resp.headers, resp.read()
-    except urllib.error.HTTPError as err:
-        return err.code, err.headers, err.read()
+def find_base() -> str:
+    candidates = [u for u in os.environ.get("BOVEDA_NODES", "").split(",") if u] + \
+        [f"http://{h}:{p}" for p in range(9001, 9011) for h in ("localhost", "127.0.0.1")]
+    for url in candidates:
+        try:
+            with urllib.request.urlopen(url + "/health", timeout=1.5):
+                return url
+        except OSError:
+            continue
+    raise SystemExit("No responde ningún nodo de Bóveda. Levanta el clúster (ver la cabecera de este fichero).")
 
 
-def jget(path: str) -> dict:
-    status, _, body = http("GET", path)
-    assert status == 200, f"GET {path} -> {status} {body[:300]!r}"
-    return json.loads(body)
+BASE = find_base()
 
 
-def jpost(path: str) -> dict:
-    status, _, body = http("POST", path, b"")
-    assert status == 200, f"POST {path} -> {status} {body[:300]!r}"
-    return json.loads(body)
+def call(method: str, path: str, body: bytes | None = None, base: str | None = None,
+         headers: dict | None = None, timeout: float = 60) -> tuple[int, dict, bytes]:
+    global BASE
+    for attempt in range(2):
+        req = urllib.request.Request((base or BASE) + path, data=body, method=method, headers=headers or {})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as resp:
+                return resp.status, {k.lower(): v for k, v in resp.headers.items()}, resp.read()
+        except urllib.error.HTTPError as exc:
+            return exc.code, {k.lower(): v for k, v in exc.headers.items()}, exc.read()
+        except OSError:
+            if base is not None or attempt == 1:  # nodo pedido expresamente: no se cambia
+                raise
+            BASE = find_base()  # como la CLI: si el nodo no responde, se usa otro
+    raise AssertionError("inalcanzable")
 
 
-def obj_path(key: str) -> str:
+def jcall(method: str, path: str, body: dict | None = None, base: str | None = None) -> dict:
+    data = json.dumps(body).encode() if body is not None else None
+    status, _, raw = call(method, path, data, base, {"Content-Type": "application/json"} if data else None)
+    assert status in (200, 201), f"{method} {path} -> {status} {raw[:300]!r}"
+    return json.loads(raw)
+
+
+def cli(*args: str) -> None:
+    proc = subprocess.run([*CLI, *args], cwd=ROOT, capture_output=True, text=True, check=False,
+                          env={**os.environ, "NO_COLOR": "1", "BOVEDA_URL": BASE})
+    assert proc.returncode == 0, f"boveda {' '.join(args)} falló:\n{proc.stdout}\n{proc.stderr}"
+
+
+def opath(key: str) -> str:
     return f"/buckets/{BUCKET}/objects/{urllib.parse.quote(key)}"
 
 
-def compose(*args: str, check: bool = True) -> str:
-    result = subprocess.run(
-        ["docker", "compose", *args], cwd=ROOT, capture_output=True, text=True, check=False
-    )
-    if check and result.returncode != 0:
-        raise RuntimeError(f"docker compose {' '.join(args)}: {result.stderr.strip()}")
-    return result.stdout
-
-
-def wait_until(description: str, predicate, timeout: float, interval: float = 1.0):
+def wait(fn, timeout: float, what: str) -> None:
     deadline = time.time() + timeout
     last = None
     while time.time() < deadline:
         try:
-            last = predicate()
-            if last:
-                return last
-        except (AssertionError, OSError, KeyError, ValueError) as exc:
+            if fn():
+                return
+        except (AssertionError, OSError, KeyError) as exc:
             last = exc
-        time.sleep(interval)
-    raise AssertionError(f"Timeout esperando: {description} (último valor: {last!r})")
+        time.sleep(1)
+    raise AssertionError(f"tiempo agotado esperando a que {what} ({last})")
 
 
-def step(title: str) -> None:
-    print(f"\n\033[1m▶ {title}\033[0m")
+def nodes() -> list[dict]:
+    return [n for n in jcall("GET", "/cluster/nodes")["nodes"] if n["membership"] != "DECOMMISSIONED"]
 
 
-def ok(message: str) -> None:
-    global passed
-    passed += 1
-    print(f"  \033[32m✔\033[0m {message}")
-
-
-def node_health(node_id: str) -> str | None:
-    for node in jget("/cluster/nodes")["nodes"]:
-        if node["node_id"] == node_id:
-            return node["health"]
-    return None
-
-
-def node_state(node_id: str) -> dict | None:
-    return next((n for n in jget("/cluster/nodes")["nodes"] if n["node_id"] == node_id), None)
-
-
-def distribution() -> dict:
-    return jget("/cluster/distribution")
-
-
-def locate(key: str) -> dict:
-    return jget(f"/cluster/locate?bucket={BUCKET}&key={urllib.parse.quote(key)}")
+def public(node_id: str) -> str:
+    n = next(x for x in nodes() if x["node_id"] == node_id)
+    return n.get("public_url") or n["url"]
 
 
 def converged() -> bool:
-    d = distribution()["objects"]
-    return d["under_replicated"] == 0 and d["misplaced"] == 0 and d["unavailable"] == 0
+    return jcall("GET", "/cluster/check")["converged"]
 
 
-def corrupt(node_id: str, blob_id: str) -> None:
-    """Simula corrupción silenciosa: sobrescribe bytes del fichero SIN cambiar su tamaño."""
-    compose(
-        "exec", "-T", node_id, "sh", "-c",
-        f"printf 'CORRUPTED!' | dd of=/data/blobs/{blob_id} bs=1 seek=0 conv=notrunc 2>/dev/null",
-    )
+def health_of(node_id: str) -> str:
+    return next(n["health"] for n in jcall("GET", "/cluster/nodes")["nodes"] if n["node_id"] == node_id)
 
 
-# ------------------------------------------------------------------ escenarios
-def main() -> int:
-    cfg = jget("/cluster/config")["settings"]
-    repair_delay = cfg["repair_delay_s"]
-    cycle = cfg["reconcile_interval_s"]
-    detect = cfg["health_interval_s"] * (cfg["down_after"] + 2)
-    print(f"Gateway {BASE} · RF={cfg['replication_factor']} W={cfg['write_acks']} "
-          f"repair_delay={repair_delay}s reconcile={cycle}s")
+class E2ETest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        alive = [n for n in nodes() if n["health"] == "HEALTHY"]
+        if len(alive) < 4:
+            raise unittest.SkipTest(f"hacen falta 4 nodos HEALTHY y hay {len(alive)}")
+        cls.config = jcall("GET", "/cluster/config")
+        cls.settings = cls.config["settings"]
+        if cls.settings["repair_delay_s"] > 30:
+            raise unittest.SkipTest("arranca con REPAIR_DELAY_SECONDS<=30 para que la prueba no tarde demasiado")
 
-    step("0. Preparación")
-    wait_until("3 nodos HEALTHY", lambda: all(
-        node_health(n) == "HEALTHY" for n in ("storage1", "storage2", "storage3")), 60)
-    for storage4_state in [node_state("storage4")]:
-        if storage4_state and storage4_state["membership"] != "DECOMMISSIONED":
-            raise SystemExit("storage4 sigue en el clúster de una ejecución anterior; ejecute: "
-                             "docker compose --profile scale rm -sf storage4 y drénelo/retírelo")
-    listing = jget(f"/buckets/{BUCKET}/objects?limit=1000")
-    for obj in listing["objects"]:
-        http("DELETE", obj_path(obj["key"]))
-    ok(f"clúster listo; {listing['count']} objetos antiguos del bucket '{BUCKET}' eliminados")
+    def setUp(self) -> None:
+        global BASE
+        BASE = find_base()
 
-    step("1. PUT / GET / HEAD / LIST")
-    rnd = random.Random(16)
-    contents: dict[str, bytes] = {}
-    for i in range(N_OBJECTS):
-        key = f"docs/obj-{i:02d}.bin"
-        data = rnd.randbytes(rnd.randint(64, 20_000))
-        status, headers, body = http("PUT", obj_path(key), data, {"Content-Type": "application/octet-stream",
-                                                                   "X-Meta-Autor": "e2e"})
-        assert status == 201, (status, body)
-        info = json.loads(body)
-        assert info["checksum_sha256"] == hashlib.sha256(data).hexdigest()
-        assert len(set(info["replicas"])) == cfg["replication_factor"], info
-        contents[key] = data
-    ok(f"{N_OBJECTS} objetos creados (201), cada uno con {cfg['replication_factor']} réplicas distintas")
+    def put(self, key: str, data: bytes, base: str | None = None) -> dict:
+        status, _, raw = call("PUT", opath(key), data, base)
+        self.assertIn(status, (200, 201), raw[:300])
+        return json.loads(raw)
 
-    for key, data in contents.items():
-        status, headers, body = http("GET", obj_path(key))
-        assert status == 200 and body == data, (key, status)
-    ok("GET devuelve exactamente los bytes escritos")
+    def get(self, key: str, base: str | None = None) -> bytes:
+        status, _, raw = call("GET", opath(key), base=base)
+        self.assertEqual(status, 200, raw[:300])
+        return raw
 
-    key0 = "docs/obj-00.bin"
-    status, headers, _ = http("HEAD", obj_path(key0))
-    assert status == 200 and int(headers["Content-Length"]) == len(contents[key0])
-    assert headers["ETag"].strip('"') == hashlib.sha256(contents[key0]).hexdigest()
-    assert headers["X-Meta-Autor"] == "e2e"
-    ok(f"HEAD: tamaño, ETag (SHA-256), metadatos de usuario y réplicas ({headers['X-Replicas']})")
+    def holders(self, key: str) -> list[str]:
+        q = urllib.parse.urlencode({"bucket": BUCKET, "key": key})
+        located = jcall("GET", f"/cluster/locate?{q}")
+        return sorted(r["node_id"] for r in located["replicas"] if r.get("complete"))
 
-    listing = jget(f"/buckets/{BUCKET}/objects?prefix=docs/&limit=1000")
-    assert listing["count"] == N_OBJECTS
-    page = jget(f"/buckets/{BUCKET}/objects?prefix=docs/&limit=10")
-    assert page["truncated"] and page["next_after"]
-    ok("LIST por prefijo y paginación")
+    # ------------------------------------------------------------------ casos
+    def test_1_every_node_reads_what_any_node_writes(self) -> None:
+        all_nodes = nodes()
+        for i, n in enumerate(all_nodes):
+            self.put(f"todos/{i}.txt", f"escrito por {n['node_id']}".encode(), base=public(n["node_id"]))
+        for n in all_nodes:
+            for i, w in enumerate(all_nodes):
+                self.assertEqual(self.get(f"todos/{i}.txt", base=public(n["node_id"])),
+                                 f"escrito por {w['node_id']}".encode())
 
-    new_data = b"segunda version " * 10
-    status, _, body = http("PUT", obj_path(key0), new_data)
-    assert status == 200 and json.loads(body)["version"] == 2
-    assert http("GET", obj_path(key0))[2] == new_data
-    contents[key0] = new_data
-    assert http("PUT", obj_path(key0), b"x", {"If-None-Match": "*"})[0] == 412
-    assert http("PUT", obj_path(key0), b"x", {"If-Match": '"0000"'})[0] == 412
-    etag = f'"{hashlib.sha256(new_data).hexdigest()}"'
-    assert http("GET", obj_path(key0), headers={"If-None-Match": etag})[0] == 304
-    ok("sobrescritura -> versión 2; If-None-Match/If-Match -> 412; GET condicional -> 304")
+    def test_2_large_object_is_chunked(self) -> None:
+        data = os.urandom(self.settings["chunk_size"] * 2 + 12345)
+        body = self.put("grande.bin", data)
+        self.assertEqual(body["chunks"], 3)
+        self.assertEqual(hashlib.sha256(self.get("grande.bin")).hexdigest(), hashlib.sha256(data).hexdigest())
 
-    step("2. Distribución entre nodos")
-    d = distribution()
-    shares = {n["node_id"]: n["replicas"] for n in d["nodes"] if n["membership"] == "ACTIVE"}
-    assert all(v > 0 for v in shares.values()), shares
-    ok(f"réplicas por nodo: {shares}")
+    def test_3_node_crash_rereplication_and_return(self) -> None:
+        data = os.urandom(50_000)
+        body = self.put("caida.bin", data)
+        victim = body["replicas"][0]
+        cli("kill", victim)
+        try:
+            wait(lambda: health_of(victim) == "DOWN", 30, f"{victim} esté DOWN")
+            self.assertEqual(self.get("caida.bin"), data)  # se sigue leyendo
+            self.put("durante-caida.txt", b"escrito con un nodo caido")  # y escribiendo
+            wait(converged, self.settings["repair_delay_s"] + 60, "se re-replique lo que tenía")
+            self.assertEqual(len(self.holders("caida.bin")), 3)
+            self.assertNotIn(victim, self.holders("caida.bin"))
+        finally:
+            cli("start", victim)
+        wait(lambda: health_of(victim) == "HEALTHY", 60, f"{victim} vuelva")
+        wait(converged, 90, "el clúster converja tras la vuelta")
+        self.assertEqual(self.get("caida.bin", base=public(victim)), data)
 
-    step("3. Caída de storage2: disponibilidad")
-    on_s2 = [k for k in contents if "storage2" in [r["node_id"] for r in locate(k)["replicas"]]]
-    last_event = max((e["id"] for e in jget("/cluster/events?limit=1")["events"]), default=0)
-    compose("stop", "storage2")
-    for key, data in contents.items():
-        status, headers, body = http("GET", obj_path(key))
-        assert status == 200 and body == data, (key, status)
-    ok(f"los {N_OBJECTS} objetos siguen legibles ({len(on_s2)} tenían réplica en storage2)")
-    wait_until("storage2 DOWN", lambda: node_health("storage2") == "DOWN", detect + 10)
-    ok("el detector de fallos marca storage2 como DOWN")
+    def test_4_partition_both_sides_write_then_last_writer_wins(self) -> None:
+        all_ids = sorted(n["node_id"] for n in nodes())
+        left = all_ids[:2]
+        self.put("particion.txt", b"antes")
+        jcall("POST", "/cluster/partition", {"groups": [left]})
+        try:
+            right = [x for x in all_ids if x not in left]
+            left_url = public(left[0])
 
-    extra = {}
-    for i in range(5):
-        key = f"docs/durante-caida-{i}.txt"
-        data = f"escrito con storage2 caído #{i}".encode() * 5
-        status, _, body = http("PUT", obj_path(key), data)
-        info = json.loads(body)
-        assert status == 201 and "storage2" not in info["replicas"] and len(info["replicas"]) == 2, info
-        extra[key] = data
-    contents.update(extra)
-    ok("PUT sigue funcionando con 2 nodos: las réplicas van a los siguientes de la lista HRW")
+            def split() -> bool:
+                view = jcall("GET", "/cluster/nodes", base=left_url)["nodes"]
+                return all(n["health"] == "DOWN" for n in view if n["node_id"] in right)
+            wait(split, 30, "cada lado vea al otro caído")
+            self.put("particion.txt", b"izquierda", base=public(left[0]))
+            time.sleep(0.05)
+            winner = self.put("particion.txt", b"derecha", base=public(right[0]))
+        finally:
+            jcall("POST", "/cluster/heal")
+        wait(converged, 90, "el clúster converja tras curar la red")
+        for node_id in all_ids:
+            self.assertEqual(self.get("particion.txt", base=public(node_id)), b"derecha")
+        _status, headers, _ = call("HEAD", opath("particion.txt"))
+        self.assertEqual(headers["x-object-version"], winner["version"])
 
-    deleted_key = on_s2[0]
-    deleted_blobs = {r["node_id"]: r["blob_id"] for r in locate(deleted_key)["replicas"]}
-    assert http("DELETE", obj_path(deleted_key))[0] == 204
-    assert http("GET", obj_path(deleted_key))[0] == 404
-    contents.pop(deleted_key)
-    backlog = {b["node_id"]: b["pending"] for b in distribution()["deletion_backlog"]}
-    assert backlog.get("storage2", 0) >= 1, backlog
-    ok(f"DELETE con storage2 caído: 404 inmediato, borrado físico pendiente en storage2 ({backlog})")
+    def test_5_corruption_is_never_served_and_is_repaired(self) -> None:
+        data = os.urandom(30_000)
+        self.put("corrupto.bin", data)
+        jcall("POST", "/cluster/chaos/corrupt", {"bucket": BUCKET, "key": "corrupto.bin"})
+        for n in nodes():
+            self.assertEqual(self.get("corrupto.bin", base=public(n["node_id"])), data)
+        jcall("POST", "/cluster/scrub")
+        wait(converged, 60, "se reponga la copia corrupta")
+        reports = jcall("POST", "/cluster/scrub")["reports"]
+        self.assertEqual(sum(len(r["corrupt"]) for r in reports.values() if isinstance(r, dict)), 0)
 
-    step(f"4. Re-replicación tras REPAIR_DELAY ({repair_delay}s)")
-    d = distribution()["objects"]
-    assert d["degraded"] > 0, d
-    ok(f"{d['degraded']} objetos degradados (1 sola copia accesible); durante la gracia no se re-replica")
-    wait_until("re-replicación completa", lambda: distribution()["objects"]["degraded"] == 0,
-               repair_delay + 4 * cycle + 20, 2)
-    assert node_health("storage2") == "DOWN"
-    rerep = [e for e in jget("/cluster/events?type=replica.re-replication&limit=500")["events"]
-             if e["id"] > last_event]
-    assert rerep, "no hubo eventos de re-replicación"
-    ok(f"con storage2 aún caído, {len(rerep)} copias se re-crean en los nodos restantes (RF restaurado)")
+    def test_6_add_and_drain_a_node_with_docker(self) -> None:
+        if not self.config["docker_admin"]:
+            self.skipTest("sin Docker: crear nodos desde la API necesita DOCKER_ADMIN=1")
+        before = len(nodes())
+        created = jcall("POST", "/cluster/nodes", {"count": 1})["created"][0]["node_id"]
+        wait(lambda: len([n for n in nodes() if n["health"] == "HEALTHY"]) == before + 1, 90, "se una el nodo")
+        wait(converged, 120, "se reequilibren los datos")
+        jcall("POST", f"/cluster/nodes/{created}/drain")
+        wait(lambda: created not in {n["node_id"] for n in nodes()}, 120, "termine el drenado")
+        jcall("DELETE", f"/cluster/nodes/{created}?wipe=true")
+        wait(converged, 60, "el clúster converja")
 
-    step("5. Vuelta de storage2: reconciliación")
-    compose("start", "storage2")
-    wait_until("storage2 HEALTHY", lambda: node_health("storage2") == "HEALTHY", 60)
-    wait_until("estado convergido", converged, 4 * cycle + 30, 2)
-    wait_until("cola de borrados vacía", lambda: not distribution()["deletion_backlog"], 4 * cycle + 30, 2)
-    listing = compose("exec", "-T", "storage2", "ls", "/data/blobs")
-    assert deleted_blobs.get("storage2") not in listing
-    ok("storage2 vuelve, recibe sus réplicas deseadas y borra el objeto eliminado mientras estaba caído")
-    for key, data in contents.items():
-        assert http("GET", obj_path(key))[2] == data
-    ok("todos los objetos íntegros tras la reconciliación")
-
-    step("6. Corrupción silenciosa detectada en GET (read-repair)")
-    key = "docs/obj-05.bin"
-    served_by = http("GET", obj_path(key))[1]["X-Served-By"]
-    blob_id = locate(key)["object"]["blob_id"]
-    corrupt(served_by, blob_id)
-    status, headers, body = http("GET", obj_path(key))
-    assert status == 200 and body == contents[key]
-    assert f"{served_by}=corrupt" in headers["X-Read-Attempts"], headers["X-Read-Attempts"]
-    ok(f"copia de {served_by} corrupta -> detectada y descartada; servida por {headers['X-Served-By']}")
-    wait_until("réplica reparada", lambda: all(r["status"] == "OK" for r in locate(key)["replicas"]), 15)
-    scrub = jpost("/cluster/scrub")
-    assert not scrub["corrupt"], scrub
-    ok("read-repair: la copia corrupta fue reemplazada; el scrub confirma 0 corruptas")
-
-    step("7. Corrupción detectada por el scrub (sin lecturas)")
-    key = "docs/obj-07.bin"
-    rep = locate(key)["replicas"][0]
-    corrupt(rep["node_id"], rep["blob_id"])
-    scrub = jpost("/cluster/scrub")
-    assert len(scrub["corrupt"]) == 1 and scrub["repaired"] >= 1, scrub
-    assert not jpost("/cluster/scrub")["corrupt"]
-    assert http("GET", obj_path(key))[2] == contents[key]
-    ok(f"scrub detecta la réplica corrupta en {rep['node_id']} y la repara desde otra copia")
-
-    step("8. Membresía: alta de storage4 y reequilibrado")
-    compose("--profile", "scale", "up", "-d", "--wait", "storage4")
-    wait_until("storage4 HEALTHY", lambda: node_health("storage4") == "HEALTHY", 60)
-    wait_until("reequilibrado completo", converged, 6 * cycle + 30, 2)
-    d = distribution()
-    s4 = next(n for n in d["nodes"] if n["node_id"] == "storage4")
-    assert s4["replicas"] > 0
-    ok(f"storage4 recibe {s4['replicas']} réplicas ({s4['share']} del total; deseado {s4['desired_share']})")
-
-    jpost("/cluster/nodes/storage4/drain")
-    wait_until("storage4 DECOMMISSIONED",
-               lambda: node_state("storage4")["membership"] == "DECOMMISSIONED", 6 * cycle + 30, 2)
-    assert converged()
-    compose("--profile", "scale", "rm", "-sf", "storage4")
-    for key, data in contents.items():
-        assert http("GET", obj_path(key))[2] == data
-    ok("drenado: sus datos se mueven al resto y el nodo se retira sin pérdida")
-
-    step("Limpieza")
-    for key in contents:
-        http("DELETE", obj_path(key))
-    ok(f"bucket '{BUCKET}' vaciado")
-
-    print(f"\n\033[32m{passed} comprobaciones superadas\033[0m")
-    return 0
+    def test_7_cleanup(self) -> None:
+        listing = jcall("GET", f"/buckets/{BUCKET}/objects?limit=1000")
+        for o in listing["objects"]:
+            status, _, _ = call("DELETE", opath(o["key"]))
+            self.assertEqual(status, 204)
+        self.assertEqual(jcall("GET", f"/buckets/{BUCKET}/objects")["count"], 0)
 
 
 if __name__ == "__main__":
-    try:
-        sys.exit(main())
-    except AssertionError as exc:
-        print(f"\n\033[31m✘ FALLO: {exc}\033[0m")
-        sys.exit(1)
+    print(f"Bóveda e2e contra {BASE} (bucket {BUCKET})")
+    unittest.main(verbosity=2)

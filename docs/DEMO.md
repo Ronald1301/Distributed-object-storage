@@ -1,5 +1,9 @@
 # P16 — Guion de la demostración (defensa)
 
+> **Versión anterior.** Este documento describe la versión `native-v1` (gateway + PostgreSQL), que ya no está
+> en esta rama. La versión final (Bóveda, sin puntos únicos de fallo) se documenta en
+> [`docs/fase2/diseno.md`](fase2/diseno.md) y se maneja con [`docs/fase2/GUIA_CLI.md`](fase2/GUIA_CLI.md).
+
 Duración aproximada: 15–20 minutos. Todo se puede lanzar paso a paso con
 `./scripts/demo.sh` (ENTER para avanzar) o a mano con los comandos de abajo.
 
