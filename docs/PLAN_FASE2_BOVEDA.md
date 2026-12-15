@@ -1,0 +1,110 @@
+# Plan de Fase 2 — Bóveda
+
+**Corte del estado de GitHub:** 15 de diciembre de 2026
+
+**Objetivo:** revisar, validar y preparar Bóveda como versión nativa final, conservando las versiones anteriores como referencias comparativas.
+
+## Ramas que se conservan
+
+| Rama | Función | Estado / acción |
+|---|---|---|
+| `main` | Rama estable | Protegida; contiene Ray y el adaptador opcional de UI, PR #66. |
+| `native-v1` | Línea base FastAPI/PostgreSQL | Protegida; mantener congelada para comparación. |
+| `ray-prototype` | Referencia de la Fase 1 con Ray | Hoy no está protegida; solicitar protección para preservarla como referencia. |
+| `feat/native-v2-boveda` | Desarrollo de Bóveda | Un commit de Agustín, sin PR; conservar como trabajo de Fase 2. |
+
+El resto de las ramas remotas listadas en este documento son ramas históricas de PRs ya fusionados o reemplazados. Se borrarán después de comprobar que las cuatro ramas anteriores permanecen intactas. La rama temporal `docs/plan-fase2-boveda` se elimina al integrar este plan.
+
+## Paso 1 completado: criterios de aceptación propuestos
+
+Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo documentadas. Son revisables por Ronald y Agustín antes del PR de Bóveda.
+
+1. **Versión objetivo:** Bóveda será la implementación de Fase 2. `native-v1` y `ray-prototype` quedan como referencias; no se reemplazan ni se borran.
+2. **Integración:** crear `native-v2` desde `main` y dirigir allí el PR de `feat/native-v2-boveda`. La creación de ramas de versión corresponde a una persona, según `AGENTS.md`.
+3. **Dos fallos:** la demostración de disponibilidad de lectura y escritura usará `REPLICATION_FACTOR=5`, `WRITE_QUORUM=3`, `READ_QUORUM=3` y siete nodos. Durante dos fallos simultáneos se deben poder hacer GET y PUT, verificar checksums y comprobar la recuperación/convergencia posterior. La matriz incluirá dos nodos detenidos y un nodo más un proceso, si son fallos distintos en el entorno de defensa.
+4. **Prueba de dos fallos:** el test de clúster virtual existente es cobertura automatizada, pero no sustituye una ejecución e2e con procesos/nodos reales y evidencia guardada. `escenarios/sin-spof.txt` debe ampliarse o acompañarse con un guion de dos caídas simultáneas.
+5. **Lenguaje:** mantener Python en esta iteración porque Bóveda ya está implementada en Python; documentar la justificación técnica y contrastarla con el criterio del curso antes de presentar el diseño como final. No iniciar una reescritura a Go sin decisión del equipo.
+6. **Rama Ray protegida:** proponer una regla que impida borrar o forzar `ray-prototype` y exija PR con una aprobación. Un agente no puede aplicar reglas de protección; el propietario debe configurarlas en GitHub.
+
+## Plan de ejecución y dependencias
+
+| Orden | Trabajo | Depende de | Criterio de salida |
+|---:|---|---|---|
+| 1 | Crear `native-v2` desde `main` (acción humana) y confirmar base del PR | Paso 1 | `native-v2` existe y el cambio Bóveda se propondrá hacia esa rama. |
+| 2 | Instalar `node/requirements.txt`; ejecutar unittest, lint aplicable y e2e; corregir fallos | 1 | Comandos y resultados reproducibles; los errores de dependencias se resuelven instalando el entorno documentado. |
+| 3 | Ejecutar campaña de dos fallos con N=5/W=3/R=3 en siete nodos; guardar resultados y checksums | 2 | Lecturas/escrituras durante los fallos y convergencia posterior comprobadas en clúster real. |
+| 4 | Añadir guion repetible para fallos simultáneos y aclarar el escenario de caída secuencial existente | 3 | Una persona puede repetir la demo desde cero con comandos exactos. |
+| 5 | Escribir informe técnico específico de Bóveda: garantías, responsabilidades antes cubiertas por Ray, ficha de componentes, flujo extremo a extremo y recuperación ante dos fallos | 2–4 | El informe describe Bóveda; no presenta `docs/INFORME_TECNICO.md` de `native-v1` como informe actual. |
+| 6 | Actualizar README, guía de demo, `AGENTS.md` y estado de ramas; corregir el texto obsoleto del PR #66 | 1–5 | Los documentos indican que el PR #66 ya está integrado y distinguen las cuatro ramas conservadas. |
+| 7 | Auditar y reescribir/cerrar los issues abiertos que ya no correspondan | 2–6 | Cada issue tiene alcance vigente para Bóveda o una razón registrada para cerrarlo. |
+| 8 | Abrir PR de Bóveda hacia `native-v2`, pedir revisión cruzada y no fusionar hasta aprobación | 1–7 | PR con plantilla completa, pruebas/evidencia y una aprobación del otro integrante. |
+| 9 | Ensayar defensa, vídeo de respaldo y revisión cruzada de módulos | 3–8 | Ambos integrantes pueden explicar decisiones, límites, fallos y resultados medidos. |
+
+## Issues abiertos en GitHub
+
+Estos 22 issues aparecen abiertos al corte de este plan. Su estado abierto no demuestra por sí solo que falte código: hay que contrastarlos con Bóveda y actualizar el alcance.
+
+| Issue | Título | Acción propuesta para Bóveda |
+|---:|---|---|
+| #3 | CI con GitHub Actions: lint, tests unitarios y build de imágenes | Adaptar rutas y comandos a `node/`, CLI y Compose de Bóveda. |
+| #4 | Tests e2e en la CI con docker compose | Adaptar al clúster Bóveda y a la nueva prueba de dos fallos. |
+| #5 | Tests unitarios del Storage Node (`blob_store`) | Revisar cobertura existente en `node/tests/`; cerrar o ampliar según resultados. |
+| #7 | Versionar el test de estrés concurrente | Reescribir para el API y nodos de Bóveda si sigue siendo necesario. |
+| #8 | Instalación desde cero en el equipo de cada uno | Verificar la guía contra Windows/Linux y dependencias reales. |
+| #9 | Capacidad real de los nodos y peso automático | Comparar con soporte actual de pesos; aclarar si el cálculo de capacidad sigue pendiente. |
+| #10 | Recuperar los metadatos desde los sidecars | Revisar pertinencia: Bóveda replica SQLite/metadatos con mecanismos propios. |
+| #11 | Inyección de fallos desde la interfaz | Adaptar al panel de Bóveda o cerrar si la cobertura actual satisface el objetivo. |
+| #12 | Interfaz apta para proyector y daltónicos | Verificar la UI nueva en resoluciones, temas y `?big=1`. |
+| #13 | Benchmarks y experimentos para la memoria | Replantear benchmarks comparativos `native-v1`/Ray/Bóveda. |
+| #14 | Objetos grandes en streaming por bloques con SHA-256 por bloque | Comprobar contra el troceado y los límites ya implementados. |
+| #15 | Alta disponibilidad de PostgreSQL | Cerrar: Bóveda no utiliza PostgreSQL; dejar claro que era de la versión anterior. |
+| #16 | Varios gateways sin estado detrás de nginx | Cerrar o archivar: Bóveda elimina el gateway único y la arquitectura del issue ya no aplica. |
+| #17 | Versionado de objetos estilo S3 | Aclarar alcance: Bóveda usa LWW/HLC y no conserva necesariamente historial de versiones. |
+| #18 | Autenticación por API key en el gateway | Replantear para nodos iguales o cerrar; ya no existe ese gateway. |
+| #19 | Métricas y gráficas en la UI | Decidir alcance y adaptar endpoints/componentes a Bóveda. |
+| #20 | Vista de detalle por nodo y buscador de objetos en la UI | Comparar con la interfaz nueva; mantener o reescribir criterios. |
+| #21 | Diagramas de secuencia de los flujos principales | Crear/actualizar diagramas para PUT, GET, reparación y fallos de Bóveda. |
+| #22 | Memoria final del proyecto (PDF) | Mantener como entregable; debe comparar las versiones. |
+| #23 | Presentación de la defensa y reparto de la exposición | Mantener; preparar explicación dividida por componentes y decisiones. |
+| #24 | Ensayo de la demo, vídeo de respaldo y checklist | Mantener; incluir la campaña con dos fallos simultáneos. |
+| #25 | Revisión cruzada: cada uno explica los módulos del otro | Mantener como revisión final de Agustín y Ronald. |
+
+## Ramas remotas históricas a borrar
+
+Borrar solamente después de confirmar sus PRs y que no haya trabajo local sin subir. Los PR están cerrados; #53 fue cerrado sin merge y reemplazado por #60.
+
+- `docs/1-restaura-orientacion` (#50)
+- `docs/34-r9-ai-use` (#62)
+- `docs/34-ray-status-ui` (#64)
+- `docs/36-contrato` (#53, reemplazado)
+- `docs/36-contrato-driver` (#60)
+- `docs/37-38-arquitectura-mapa` (#63)
+- `docs/37-diagrama-arquitectura` (#56)
+- `docs/48-mapa-dependencias-ray` (#55)
+- `feat/32-ray-driver` (#58)
+- `feat/33-ray-experiments` (#57)
+- `feat/45-storage-actor-restart` (#49)
+- `feat/46-ray-quorum` (#61; #59 se integró en `feat/32-ray-driver`)
+- `feat/47-metadata-detached` (#52)
+- `feat/65-ray-ui-adapter` (#66)
+- `feature/p16-metadata-actor-wal-recovery` (#43 y #51)
+
+Al finalizar deben quedar `main`, `native-v1`, `ray-prototype` y `feat/native-v2-boveda` como las cuatro ramas remotas de trabajo/referencia acordadas. Las ramas temporales de PR se borran tras integrar sus cambios.
+
+## Protección de `ray-prototype` — pendiente de acción humana
+
+En GitHub, proteger `ray-prototype` con estas reglas:
+
+- exigir pull request antes de integrar cambios;
+- exigir una aprobación;
+- impedir force-push y borrado de la rama;
+- mantener la rama como referencia de Fase 1 para las comparaciones con Bóveda.
+
+La configuración de protección no se aplica desde este plan porque `AGENTS.md` reserva esa acción a una persona con acceso de propietario.
+
+## Estado de PR y issues relacionados
+
+- No había PRs abiertos al corte del plan.
+- PR #66 está fusionado en `main`; README y documentos de estado aún conservan frases que dicen que está pendiente.
+- Los issues #30–#38 y #45–#48 están cerrados; issue #65 también está cerrado por el PR #66.
+- Issues #3–#25 (excepto #6) siguen abiertos según GitHub y están enumerados arriba.
