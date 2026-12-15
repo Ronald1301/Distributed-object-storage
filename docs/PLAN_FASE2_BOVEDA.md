@@ -13,7 +13,7 @@
 | `ray-prototype` | Referencia de la Fase 1 con Ray | Hoy no está protegida; solicitar protección para preservarla como referencia. |
 | `feat/native-v2-boveda` | Desarrollo de Bóveda | Un commit de Agustín, sin PR; conservar como trabajo de Fase 2. |
 
-El resto de las ramas remotas listadas en este documento son ramas históricas de PRs ya fusionados o reemplazados. Se borrarán después de comprobar que las cuatro ramas anteriores permanecen intactas. La rama temporal `docs/plan-fase2-boveda` se elimina al integrar este plan.
+Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. Durante la revisión de este plan también existe la rama temporal `docs/plan-fase2-boveda`; se elimina al integrar el PR #67.
 
 ## Paso 1 completado: criterios de aceptación propuestos
 
@@ -24,7 +24,7 @@ Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo doc
 3. **Dos fallos:** la demostración de disponibilidad de lectura y escritura usará `REPLICATION_FACTOR=5`, `WRITE_QUORUM=3`, `READ_QUORUM=3` y siete nodos. Durante dos fallos simultáneos se deben poder hacer GET y PUT, verificar checksums y comprobar la recuperación/convergencia posterior. La matriz incluirá dos nodos detenidos y un nodo más un proceso, si son fallos distintos en el entorno de defensa.
 4. **Prueba de dos fallos:** el test de clúster virtual existente es cobertura automatizada, pero no sustituye una ejecución e2e con procesos/nodos reales y evidencia guardada. `escenarios/sin-spof.txt` debe ampliarse o acompañarse con un guion de dos caídas simultáneas.
 5. **Lenguaje:** mantener Python en esta iteración porque Bóveda ya está implementada en Python; documentar la justificación técnica y contrastarla con el criterio del curso antes de presentar el diseño como final. No iniciar una reescritura a Go sin decisión del equipo.
-6. **Rama Ray protegida:** proponer una regla que impida borrar o forzar `ray-prototype` y exija PR con una aprobación. Un agente no puede aplicar reglas de protección; el propietario debe configurarlas en GitHub.
+6. **Rama Ray protegida:** protección aplicada en GitHub el 15 de diciembre de 2026 con la cuenta propietaria `Ronald1301`: PR obligatorio, una aprobación, descartar aprobaciones obsoletas, aplicar reglas a administradores y bloquear force-push y borrado.
 
 ## Plan de ejecución y dependencias
 
@@ -69,9 +69,9 @@ Estos 22 issues aparecen abiertos al corte de este plan. Su estado abierto no de
 | #24 | Ensayo de la demo, vídeo de respaldo y checklist | Mantener; incluir la campaña con dos fallos simultáneos. |
 | #25 | Revisión cruzada: cada uno explica los módulos del otro | Mantener como revisión final de Agustín y Ronald. |
 
-## Ramas remotas históricas a borrar
+## Ramas remotas históricas borradas
 
-Borrar solamente después de confirmar sus PRs y que no haya trabajo local sin subir. Los PR están cerrados; #53 fue cerrado sin merge y reemplazado por #60.
+Se borraron de GitHub el 15 de diciembre de 2026 después de confirmar sus PRs cerrados; #53 fue cerrado sin merge y reemplazado por #60. Las ramas locales que aún existan en clones de integrantes no se borran con esta acción.
 
 - `docs/1-restaura-orientacion` (#50)
 - `docs/34-r9-ai-use` (#62)
@@ -89,22 +89,21 @@ Borrar solamente después de confirmar sus PRs y que no haya trabajo local sin s
 - `feat/65-ray-ui-adapter` (#66)
 - `feature/p16-metadata-actor-wal-recovery` (#43 y #51)
 
-Al finalizar deben quedar `main`, `native-v1`, `ray-prototype` y `feat/native-v2-boveda` como las cuatro ramas remotas de trabajo/referencia acordadas. Las ramas temporales de PR se borran tras integrar sus cambios.
+Al terminar este plan y fusionar el PR #67 deben quedar `main`, `native-v1`, `ray-prototype` y `feat/native-v2-boveda` como las cuatro ramas remotas acordadas. Mientras el PR #67 esté abierto, su rama temporal permanece.
 
-## Protección de `ray-prototype` — pendiente de acción humana
+## Protección de `ray-prototype` — aplicada
 
-En GitHub, proteger `ray-prototype` con estas reglas:
+GitHub confirmó estas reglas:
 
 - exigir pull request antes de integrar cambios;
 - exigir una aprobación;
 - impedir force-push y borrado de la rama;
 - mantener la rama como referencia de Fase 1 para las comparaciones con Bóveda.
-
-La configuración de protección no se aplica desde este plan porque `AGENTS.md` reserva esa acción a una persona con acceso de propietario.
+- aplicar las reglas también a administradores; las aprobaciones obsoletas se descartan al actualizar el PR.
 
 ## Estado de PR y issues relacionados
 
-- No había PRs abiertos al corte del plan.
+- PR #67 contiene este plan y está abierto para revisión.
 - PR #66 está fusionado en `main`; README y documentos de estado aún conservan frases que dicen que está pendiente.
 - Los issues #30–#38 y #45–#48 están cerrados; issue #65 también está cerrado por el PR #66.
 - Issues #3–#25 (excepto #6) siguen abiertos según GitHub y están enumerados arriba.
