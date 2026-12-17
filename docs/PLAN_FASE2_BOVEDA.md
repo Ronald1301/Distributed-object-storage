@@ -40,6 +40,28 @@ Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo doc
 | 8 | Abrir PR de Bóveda hacia `native-v2`, pedir revisión cruzada y no fusionar hasta aprobación | 1–7 | PR con plantilla completa, pruebas/evidencia y una aprobación del otro integrante. |
 | 9 | Ensayar defensa, vídeo de respaldo y revisión cruzada de módulos | 3–8 | Ambos integrantes pueden explicar decisiones, límites, fallos y resultados medidos. |
 
+## Avance de validación — 17 de diciembre de 2026
+
+La rama `feat/native-v2-boveda` se revisó sin modificar su código. Se instaló `node/requirements.txt` en un entorno virtual local ignorado por Git y se ejecutó la suite indicada para Bóveda:
+
+```powershell
+Push-Location node
+..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
+Pop-Location
+```
+
+Resultado: **91 pruebas, 87 correctas y 4 fallidas** (527 segundos). Los fallos observados fueron:
+
+- `tests.test_cli.ScenarioTest.test_echo_sleep_and_shell` y `test_optional_and_expected_failures`: los guiones de escenario interpretan `!true` usando una expectativa/comando que no coincide con el comportamiento observado en Windows.
+- `tests.test_cluster_membership.MembershipTest.test_scale_out_rebalances_to_new_nodes`: la convergencia tras ampliar de tres a siete nodos no se alcanzó; el informe mostró 32 objetos subreplicados y los nodos nuevos inalcanzables desde `n1`.
+- `tests.test_cluster_membership.TenNodesTest.test_ten_nodes_many_objects_two_crashes_and_recovery`: una lectura tras dos caídas devolvió “Sin quórum de lectura” en vez del contenido esperado.
+
+Lint con `ruff check node`: **3 errores UP017** por uso de `datetime.timezone.utc` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se corrigieron porque esta validación se hizo sobre la rama de trabajo de Agustín; deben arreglarse mediante una rama y PR acordados.
+
+La prueba e2e de `tests/e2e_test.py` no se ejecutó: necesita un clúster Bóveda vivo, y Docker Desktop no estaba iniciado (no se pudo conectar al motor Linux). El README y el script describen también un modo local, que queda pendiente de preparar y ejecutar una vez corregidos/entendidos los fallos unitarios. El paso 2 sigue **bloqueado**, no aprobado.
+
+La creación de la rama de versión `native-v2` desde `main` sigue siendo una acción humana indicada por `AGENTS.md`; no se creó ni se cambió ninguna rama de versión.
+
 ## Issues abiertos en GitHub
 
 Estos 22 issues aparecen abiertos al corte de este plan. Su estado abierto no demuestra por sí solo que falte código: hay que contrastarlos con Bóveda y actualizar el alcance.
