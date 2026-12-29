@@ -1,6 +1,6 @@
 # Plan de Fase 2 — Bóveda
 
-**Corte del estado de GitHub:** 15 de diciembre de 2026
+**Corte del estado de GitHub:** 29 de diciembre de 2026
 
 **Objetivo:** revisar, validar y preparar Bóveda como versión nativa final, conservando las versiones anteriores como referencias comparativas.
 
@@ -8,29 +8,37 @@
 
 | Rama | Función | Estado / acción |
 |---|---|---|
-| `main` | Rama estable | Protegida; contiene Ray y el adaptador opcional de UI, PR #66. |
+| `main` | Rama estable y destino del enlace público ya entregado | Protegida; PR #67 fusionado el 29-dic. El enlace enviado para la Fase 1 apunta a `main` y debe conservarse. |
 | `native-v1` | Línea base FastAPI/PostgreSQL | Protegida; mantener congelada para comparación. |
-| `ray-prototype` | Referencia de la Fase 1 con Ray | Hoy no está protegida; solicitar protección para preservarla como referencia. |
+| `ray-prototype` | Referencia de la Fase 1 | Protegida; mantenerla como referencia. |
+| `native-v2` | Integración de Bóveda antes de la entrega | Creada desde el `main` actualizado por el PR #67 y protegida el 29-dic. Tras validar Bóveda, su entrega se integrará en `main` mediante PR. |
 | `feat/native-v2-boveda` | Desarrollo de Bóveda | Un commit de Agustín, sin PR; conservar como trabajo de Fase 2. |
 
-Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. Durante la revisión de este plan también existe la rama temporal `docs/plan-fase2-boveda`; se elimina al integrar el PR #67.
+Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. La rama temporal `docs/plan-fase2-boveda` quedó integrada por el PR #67 y no se elimina automáticamente.
 
 ## Paso 1 completado: criterios de aceptación propuestos
 
 Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo documentadas. Son revisables por Ronald y Agustín antes del PR de Bóveda.
 
 1. **Versión objetivo:** Bóveda será la implementación de Fase 2. `native-v1` y `ray-prototype` quedan como referencias; no se reemplazan ni se borran.
-2. **Integración:** crear `native-v2` desde `main` y dirigir allí el PR de `feat/native-v2-boveda`. La creación de ramas de versión corresponde a una persona, según `AGENTS.md`.
+2. **Integración:** `native-v2` se creó desde el `main` actualizado tras fusionar el PR #67. El PR de `feat/native-v2-boveda` debe dirigirse a `native-v2`; después de validarlo, la entrega final se integrará en `main` mediante PR.
 3. **Dos fallos:** la demostración de disponibilidad de lectura y escritura usará `REPLICATION_FACTOR=5`, `WRITE_QUORUM=3`, `READ_QUORUM=3` y siete nodos. Durante dos fallos simultáneos se deben poder hacer GET y PUT, verificar checksums y comprobar la recuperación/convergencia posterior. La matriz incluirá dos nodos detenidos y un nodo más un proceso, si son fallos distintos en el entorno de defensa.
 4. **Prueba de dos fallos:** el test de clúster virtual existente es cobertura automatizada, pero no sustituye una ejecución e2e con procesos/nodos reales y evidencia guardada. `escenarios/sin-spof.txt` debe ampliarse o acompañarse con un guion de dos caídas simultáneas.
 5. **Lenguaje:** mantener Python en esta iteración porque Bóveda ya está implementada en Python; documentar la justificación técnica y contrastarla con el criterio del curso antes de presentar el diseño como final. No iniciar una reescritura a Go sin decisión del equipo.
 6. **Rama Ray protegida:** protección aplicada en GitHub el 15 de diciembre de 2026 con la cuenta propietaria `Ronald1301`: PR obligatorio, una aprobación, descartar aprobaciones obsoletas, aplicar reglas a administradores y bloquear force-push y borrado.
 
+## B0 completado — ramas y enlace de entrega (29 de diciembre de 2026)
+
+- El enlace público enviado para la Fase 1 apunta a la rama por defecto `main`. Se conserva ese enlace; no se cambia la rama por defecto como parte de B0.
+- El trabajo de Bóveda se mantiene en `feat/native-v2-boveda`, se integra primero en `native-v2` por PR y, una vez validado para entrega, se integra en `main` por PR. Así el enlace público existente sigue siendo el destino de entrega del equipo.
+- El PR #67 se fusionó como merge commit en `main` (`266533f`). No tenía aprobaciones registradas; se hizo el merge con autorización de Ronald y se restauró inmediatamente la aplicación de reglas a administradores.
+- `native-v2` se creó y publicó desde ese commit. Tiene PR obligatorio, una aprobación de CODEOWNER, reglas aplicadas a administradores y force-push/borrado bloqueados.
+
 ## Plan de ejecución y dependencias
 
 | Orden | Trabajo | Depende de | Criterio de salida |
 |---:|---|---|---|
-| 1 | Crear `native-v2` desde `main` (acción humana) y confirmar base del PR | Paso 1 | `native-v2` existe y el cambio Bóveda se propondrá hacia esa rama. |
+| 1 | Crear `native-v2` desde `main` y confirmar base del PR | Paso 1 | **Completado el 29-dic**; `native-v2` apunta al merge del PR #67. |
 | 2 | Instalar `node/requirements.txt`; ejecutar unittest, lint aplicable y e2e; corregir fallos | 1 | Comandos y resultados reproducibles; los errores de dependencias se resuelven instalando el entorno documentado. |
 | 3 | Ejecutar campaña de dos fallos con N=5/W=3/R=3 en siete nodos; guardar resultados y checksums | 2 | Lecturas/escrituras durante los fallos y convergencia posterior comprobadas en clúster real. |
 | 4 | Añadir guion repetible para fallos simultáneos y aclarar el escenario de caída secuencial existente | 3 | Una persona puede repetir la demo desde cero con comandos exactos. |
@@ -125,7 +133,7 @@ GitHub confirmó estas reglas:
 
 ## Estado de PR y issues relacionados
 
-- PR #67 contiene este plan y está abierto para revisión.
+- PR #67, que contiene este plan, está fusionado en `main`.
 - PR #66 está fusionado en `main`; README y documentos de estado aún conservan frases que dicen que está pendiente.
 - Los issues #30–#38 y #45–#48 están cerrados; issue #65 también está cerrado por el PR #66.
 - Issues #3–#25 (excepto #6) siguen abiertos según GitHub y están enumerados arriba.
