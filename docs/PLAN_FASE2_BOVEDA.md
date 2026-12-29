@@ -43,32 +43,20 @@ Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo doc
 | 3 | Ejecutar campaña de dos fallos con N=5/W=3/R=3 en siete nodos; guardar resultados y checksums | 2 | Lecturas/escrituras durante los fallos y convergencia posterior comprobadas en clúster real. |
 | 4 | Añadir guion repetible para fallos simultáneos y aclarar el escenario de caída secuencial existente | 3 | Una persona puede repetir la demo desde cero con comandos exactos. |
 | 5 | Escribir informe técnico específico de Bóveda: garantías, responsabilidades antes cubiertas por Ray, ficha de componentes, flujo extremo a extremo y recuperación ante dos fallos | 2–4 | El informe describe Bóveda; no presenta `docs/INFORME_TECNICO.md` de `native-v1` como informe actual. |
-| 6 | Actualizar README, guía de demo, `AGENTS.md` y estado de ramas; corregir el texto obsoleto del PR #66 | 1–5 | Los documentos indican que el PR #66 ya está integrado y distinguen las cuatro ramas conservadas. |
+| 6 | Actualizar README, guía de demo, `AGENTS.md` y estado de ramas | 1–5 | Los documentos indican el flujo de `native-v2` hacia `main` y el enlace público conservado. |
 | 7 | Auditar y reescribir/cerrar los issues abiertos que ya no correspondan | 2–6 | Cada issue tiene alcance vigente para Bóveda o una razón registrada para cerrarlo. |
 | 8 | Abrir PR de Bóveda hacia `native-v2`, pedir revisión cruzada y no fusionar hasta aprobación | 1–7 | PR con plantilla completa, pruebas/evidencia y una aprobación del otro integrante. |
 | 9 | Ensayar defensa, vídeo de respaldo y revisión cruzada de módulos | 3–8 | Ambos integrantes pueden explicar decisiones, límites, fallos y resultados medidos. |
 
-## Avance de validación — 17 de diciembre de 2026
+## Validación y evidencia de B0 — 29 de diciembre de 2026
 
-La rama `feat/native-v2-boveda` se revisó sin modificar su código. Se instaló `node/requirements.txt` en un entorno virtual local ignorado por Git y se ejecutó la suite indicada para Bóveda:
+La evidencia cruda de B0 está en [`docs/evidencia/b0/`](evidencia/b0/): respuestas de GitHub para el PR y la protección, salida de unittest, salida completa de Ruff y códigos de salida.
 
-```powershell
-Push-Location node
-..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
-Pop-Location
-```
-
-Resultado: **91 pruebas, 87 correctas y 4 fallidas** (527 segundos). Los fallos observados fueron:
-
-- `tests.test_cli.ScenarioTest.test_echo_sleep_and_shell` y `test_optional_and_expected_failures`: los guiones de escenario interpretan `!true` usando una expectativa/comando que no coincide con el comportamiento observado en Windows.
-- `tests.test_cluster_membership.MembershipTest.test_scale_out_rebalances_to_new_nodes`: la convergencia tras ampliar de tres a siete nodos no se alcanzó; el informe mostró 32 objetos subreplicados y los nodos nuevos inalcanzables desde `n1`.
-- `tests.test_cluster_membership.TenNodesTest.test_ten_nodes_many_objects_two_crashes_and_recovery`: una lectura tras dos caídas devolvió “Sin quórum de lectura” en vez del contenido esperado.
-
-Lint con `ruff check node`: **3 errores UP017** por uso de `datetime.timezone.utc` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se corrigieron porque esta validación se hizo sobre la rama de trabajo de Agustín; deben arreglarse mediante una rama y PR acordados.
-
-La prueba e2e de `tests/e2e_test.py` no se ejecutó: necesita un clúster Bóveda vivo, y Docker Desktop no estaba iniciado (no se pudo conectar al motor Linux). El README y el script describen también un modo local, que queda pendiente de preparar y ejecutar una vez corregidos/entendidos los fallos unitarios. El paso 2 sigue **bloqueado**, no aprobado.
-
-La creación de la rama de versión `native-v2` desde `main` sigue siendo una acción humana indicada por `AGENTS.md`; no se creó ni se cambió ninguna rama de versión.
+- Los tests de ubicación y reconciliación disponibles en el `main` usado como base de `native-v2` se ejecutaron con `python -m unittest tests.test_placement tests.test_reconciler` desde `gateway/`; la salida está en `unittest-gateway.stderr.txt` y `unittest-gateway.exit-code.txt`.
+- Ruff se ejecutó sobre `gateway storage-node scripts tests`; el resultado completo está en `ruff-main.stdout.txt` y su código de salida en `ruff-main.exit-code.txt`. Esta base reporta hallazgos preexistentes y B0 no modifica código para corregirlos.
+- La carpeta `node/` visible localmente no está versionada en `native-v2`; no se ejecutó allí la suite de Bóveda. La campaña de Bóveda en Linux y su e2e quedan **NO EJECUTADO** hasta que se prepare la rama con el código correspondiente y un entorno Linux/Docker disponible.
+- El resumen de una ejecución anterior en Windows, del 17-dic, no tiene salida cruda archivada. Por esa razón se retira como evidencia de aceptación y se debe repetir en Linux; sus cifras y diagnósticos anteriores no se usan como resultados verificados en este plan.
+- `native-v2`, creada desde `main`, aún contiene artefactos versionados de la etapa Ray: `ray_proto/`, `requirements-ray-ui.txt`, `gateway/app/ray_main.py` y referencias en `gateway/app/ray_backend.py`. No se instaló ni ejecutó ese software en B0. Hay que retirar/desacoplar esos restos durante B1–B6 antes de considerar nativa la rama.
 
 ## Issues abiertos en GitHub
 
