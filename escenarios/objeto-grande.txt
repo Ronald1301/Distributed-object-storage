@@ -1,0 +1,10 @@
+# Objetos grandes: se trocean en bloques de CHUNK_SIZE (4 MB por defecto) que se envían y
+# verifican uno a uno (memoria acotada) y se leen en streaming.
+#
+# Uso:   ./boveda run escenarios/objeto-grande.txt FICHERO_GRANDE
+#        (cualquier fichero de unos MB: un vídeo, un .zip...)
+
+-b grandes put $1 $NAME
+-b grandes where $NAME
+-b grandes head $NAME
+-b grandes verify $1 $NAME

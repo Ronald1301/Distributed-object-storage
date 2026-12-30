@@ -1,141 +1,97 @@
-# P16 — Servicio distribuido de almacenamiento de objetos
+# Bóveda — almacén de objetos distribuido (versión nativa, nodos iguales)
 #
-#   docker compose up -d --build        # gateway + 3 storage nodes + PostgreSQL
-#   docker compose --profile scale up -d storage4   # añadir un 4º nodo
-#   docker compose down                 # parar (conserva datos)
-#   docker compose down -v              # parar y borrar todos los volúmenes
+#   ./boveda up --nodes 5              # recomendado: 3 nodos de este fichero + 2 creados en caliente
+#   docker compose up -d --build --wait   # sólo los 3 nodos de este fichero
+#   ./boveda down                      # apagar TODO (también los nodos creados en caliente) y borrar datos
 #
-# Cada Storage Node es un contenedor independiente con su PROPIO volumen:
-# simula "una máquina por nodo". Los nodos sólo están en la red interna;
-# el cliente únicamente ve el gateway (puerto 8080).
+# Todos los nodos son iguales: cada uno atiende la API (puertos 9001, 9002, 9003...),
+# guarda bloques y una réplica de los metadatos que le tocan, y repara sus copias.
+# No hay gateway, ni base de datos central, ni coordinador: no hay punto único de fallo.
+#
+# Cada nodo tiene su PROPIO volumen (simula una máquina por nodo). Los nodos montan el
+# socket de Docker sólo para poder crear/parar otros nodos desde la CLI o la interfaz;
+# eso es gestión de infraestructura y no interviene en la replicación.
 
-name: p16
+name: boveda
 
-x-storage-env: &storage-env
-  GATEWAY_URL: http://gateway:8080
+x-node-env: &node-env
+  SEEDS: http://node1:9000,http://node2:9000,http://node3:9000
   DATA_DIR: /data
-  PUSH_TIMEOUT_SECONDS: "10"
+  # --- contrato de redundancia (igual en todos los nodos) ---
+  REPLICATION_FACTOR: ${REPLICATION_FACTOR:-3}
+  WRITE_QUORUM: ${WRITE_QUORUM:-2}
+  READ_QUORUM: ${READ_QUORUM:-2}
+  CHUNK_SIZE_KB: ${CHUNK_SIZE_KB:-4096}
+  MAX_OBJECT_SIZE_MB: ${MAX_OBJECT_SIZE_MB:-1024}
+  PEER_TIMEOUT_SECONDS: ${PEER_TIMEOUT_SECONDS:-5}
+  # --- detector de fallos y gossip ---
+  HEARTBEAT_INTERVAL_SECONDS: ${HEARTBEAT_INTERVAL_SECONDS:-1}
+  SUSPECT_AFTER: ${SUSPECT_AFTER:-2}
+  DOWN_AFTER: ${DOWN_AFTER:-4}
+  RECOVER_AFTER: ${RECOVER_AFTER:-3}
+  GOSSIP_INTERVAL_SECONDS: ${GOSSIP_INTERVAL_SECONDS:-1}
+  GOSSIP_FANOUT: ${GOSSIP_FANOUT:-3}
+  # --- reparación ---
+  REPAIR_DELAY_SECONDS: ${REPAIR_DELAY_SECONDS:-30}
+  REPAIR_INTERVAL_SECONDS: ${REPAIR_INTERVAL_SECONDS:-5}
+  SCRUB_INTERVAL_SECONDS: ${SCRUB_INTERVAL_SECONDS:-300}
+  ORPHAN_GRACE_SECONDS: ${ORPHAN_GRACE_SECONDS:-60}
+  DELETE_GRACE_SECONDS: ${DELETE_GRACE_SECONDS:-5}
+  TOMBSTONE_TTL_SECONDS: ${TOMBSTONE_TTL_SECONDS:-86400}
+  MAX_COPIES_PER_CYCLE: ${MAX_COPIES_PER_CYCLE:-200}
+  # --- crear nodos desde la CLI / interfaz ---
+  DOCKER_ADMIN: ${DOCKER_ADMIN:-1}
+  DOCKER_IMAGE: boveda-node
+  DOCKER_NETWORK: boveda-net
+  PUBLIC_HOST: ${PUBLIC_HOST:-localhost}
+  HOST_PORT_BASE: "9000"
 
-x-storage-node: &storage-node
-  build: ./storage-node
-  image: p16-storage-node
+x-node: &node
+  build: ./node
+  image: boveda-node
   init: true
-  networks: [internal]
+  networks: [boveda-net]
+  restart: "no"  # un nodo "matado" se queda muerto hasta que lo arranques
   healthcheck:
     test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:9000/health', timeout=2)"]
-    interval: 5s
+    interval: 3s
     timeout: 3s
-    retries: 3
+    retries: 5
     start_period: 5s
 
 services:
-  metadata-db:
-    image: postgres:17-alpine
-    environment:
-      POSTGRES_USER: p16
-      POSTGRES_PASSWORD: p16
-      POSTGRES_DB: p16
-    volumes:
-      - metadata-data:/var/lib/postgresql/data
-    networks: [internal]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U p16 -d p16"]
-      interval: 3s
-      timeout: 3s
-      retries: 20
+  node1:
+    <<: *node
+    container_name: boveda-node1
+    hostname: node1
+    ports: ["9001:9000"]
+    labels: {boveda.node: "1", boveda.node_id: node1, boveda.port: "9001"}
+    environment: {<<: *node-env, NODE_ID: node1, NODE_URL: "http://node1:9000", PUBLIC_URL: "http://${PUBLIC_HOST:-localhost}:9001"}
+    volumes: [boveda-node1:/data, /var/run/docker.sock:/var/run/docker.sock]
 
-  gateway:
-    build: ./gateway
-    image: p16-gateway
-    init: true
-    ports:
-      - "8080:8080"
-    environment:
-      DATABASE_URL: postgresql://p16:p16@metadata-db:5432/p16
-      # --- contrato de redundancia / durabilidad ---
-      REPLICATION_FACTOR: ${REPLICATION_FACTOR:-2}
-      WRITE_ACKS: ${WRITE_ACKS:-2}
-      MAX_OBJECT_SIZE_MB: ${MAX_OBJECT_SIZE_MB:-64}
-      STORAGE_TIMEOUT_SECONDS: ${STORAGE_TIMEOUT_SECONDS:-5}
-      # --- detector de fallos ---
-      HEALTH_INTERVAL_SECONDS: ${HEALTH_INTERVAL_SECONDS:-2}
-      HEALTH_TIMEOUT_SECONDS: ${HEALTH_TIMEOUT_SECONDS:-1}
-      SUSPECT_AFTER: ${SUSPECT_AFTER:-1}
-      DOWN_AFTER: ${DOWN_AFTER:-3}
-      REPAIR_DELAY_SECONDS: ${REPAIR_DELAY_SECONDS:-30}
-      # --- reconciliación / reparación ---
-      RECONCILE_INTERVAL_SECONDS: ${RECONCILE_INTERVAL_SECONDS:-10}
-      SCRUB_INTERVAL_SECONDS: ${SCRUB_INTERVAL_SECONDS:-300}
-      ORPHAN_GRACE_SECONDS: ${ORPHAN_GRACE_SECONDS:-60}
-      DELETE_GRACE_SECONDS: ${DELETE_GRACE_SECONDS:-5}
-      MAX_COPIES_PER_CYCLE: ${MAX_COPIES_PER_CYCLE:-200}
-    depends_on:
-      metadata-db:
-        condition: service_healthy
-    networks: [public, internal]
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/health', timeout=2)"]
-      interval: 5s
-      timeout: 3s
-      retries: 5
-      start_period: 5s
+  node2:
+    <<: *node
+    container_name: boveda-node2
+    hostname: node2
+    ports: ["9002:9000"]
+    labels: {boveda.node: "1", boveda.node_id: node2, boveda.port: "9002"}
+    environment: {<<: *node-env, NODE_ID: node2, NODE_URL: "http://node2:9000", PUBLIC_URL: "http://${PUBLIC_HOST:-localhost}:9002"}
+    volumes: [boveda-node2:/data, /var/run/docker.sock:/var/run/docker.sock]
 
-  storage1:
-    <<: *storage-node
-    hostname: storage1
-    environment:
-      <<: *storage-env
-      NODE_ID: storage1
-      NODE_URL: http://storage1:9000
-      NODE_WEIGHT: "1"
-    volumes:
-      - storage1-data:/data
-
-  storage2:
-    <<: *storage-node
-    hostname: storage2
-    environment:
-      <<: *storage-env
-      NODE_ID: storage2
-      NODE_URL: http://storage2:9000
-      NODE_WEIGHT: "1"
-    volumes:
-      - storage2-data:/data
-
-  storage3:
-    <<: *storage-node
-    hostname: storage3
-    environment:
-      <<: *storage-env
-      NODE_ID: storage3
-      NODE_URL: http://storage3:9000
-      NODE_WEIGHT: "1"
-    volumes:
-      - storage3-data:/data
-
-  # Nodo adicional para demostrar cambios de membresía/capacidad.
-  # Se arranca explícitamente: docker compose --profile scale up -d storage4
-  storage4:
-    <<: *storage-node
-    profiles: [scale]
-    hostname: storage4
-    environment:
-      <<: *storage-env
-      NODE_ID: storage4
-      NODE_URL: http://storage4:9000
-      NODE_WEIGHT: "1"
-    volumes:
-      - storage4-data:/data
+  node3:
+    <<: *node
+    container_name: boveda-node3
+    hostname: node3
+    ports: ["9003:9000"]
+    labels: {boveda.node: "1", boveda.node_id: node3, boveda.port: "9003"}
+    environment: {<<: *node-env, NODE_ID: node3, NODE_URL: "http://node3:9000", PUBLIC_URL: "http://${PUBLIC_HOST:-localhost}:9003"}
+    volumes: [boveda-node3:/data, /var/run/docker.sock:/var/run/docker.sock]
 
 networks:
-  public: {}
-  internal: {}
+  boveda-net:
+    name: boveda-net
 
 volumes:
-  metadata-data:
-  storage1-data:
-  storage2-data:
-  storage3-data:
-  storage4-data:
+  boveda-node1: {name: boveda-node1, labels: {boveda.node: "1", boveda.node_id: node1}}
+  boveda-node2: {name: boveda-node2, labels: {boveda.node: "1", boveda.node_id: node2}}
+  boveda-node3: {name: boveda-node3, labels: {boveda.node: "1", boveda.node_id: node3}}

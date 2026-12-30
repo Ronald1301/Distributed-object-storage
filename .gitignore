@@ -24,3 +24,6 @@ Thumbs.db
 hola.txt
 *.tmp
 tmp/
+
+# Clúster local de la CLI (./boveda local ...)
+.boveda-local/
