@@ -82,10 +82,11 @@ En Windows se usa `.\boveda.cmd` en lugar de `./boveda`. La referencia completa 
 
 | Rama | Qué contiene |
 |---|---|
-| `native-v2` | **Bóveda**: versión final de la Fase 2, sin Ray y sin puntos únicos de fallo (este código) |
+| `main` | **Bóveda**: destino público de entrega tras aprobarse la integración de esta rama |
+| `native-v2` | Rama temporal de integración; se retirará después de integrar Bóveda en `main` |
+| `feat/native-v2-boveda` | Desarrollo de Agustín; fuente de la integración de Bóveda |
 | `native-v1` | Línea base anterior: gateway FastAPI + PostgreSQL + HRW. Congelada (tag `baseline-postgres-2026-11`) |
 | `ray-prototype` | Prototipo de la Fase 1 con Ray (`ray_proto/`), para la comparación |
-| `main` | Rama estable; recibe las versiones por pull request |
 
 ## Contrato que ofrece el sistema
 

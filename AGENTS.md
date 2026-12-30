@@ -4,8 +4,9 @@ Guía para agentes de código (Codex, Claude Code, etc.) que trabajen en este re
 
 ## Qué es este proyecto
 
-Almacén de objetos distribuido (proyecto de Sistemas Distribuidos, estilo S3 simplificado).
-En la rama `native-v2` es **Bóveda**: nodos iguales, sin gateway, sin PostgreSQL y sin Ray.
+Almacén de objetos distribuido (proyecto de Sistemas Distribuidos).
+La integración de Bóveda se prepara para `main`: nodos iguales, sin gateway central,
+sin PostgreSQL y sin dependencias de ejecución ajenas para las decisiones distribuidas.
 
 - `node/app/`: el código de cada nodo (todos ejecutan lo mismo). API pública, coordinador de
   peticiones, HRW, membresía por gossip, detector de fallos, HLC, reparación, bloques
@@ -25,33 +26,36 @@ En las ramas `native-v1` y `ray-prototype` la estructura es la anterior (`gatewa
 
 ## Ramas y versiones (importante)
 
-El repo contiene tres versiones del sistema, cada una en su rama. Comprueba en qué rama estás antes de editar:
+El repositorio conserva ramas de referencia y una rama temporal de integración. Comprueba
+en qué rama estás antes de editar:
 
 | Rama | Qué es | Reglas |
 |---|---|---|
-| `main` | Rama estable. Recibe merges graduales por PR. | Sólo docs y cambios ya aceptados. |
+| `main` | Rama estable y destino público de la entrega de Bóveda. | Recibe cambios por PR con revisión. |
 | `native-v1` | Versión actual (gateway FastAPI + PostgreSQL + HRW). **Línea base de la Fase 2 y comparativa frente a Ray.** Tag `baseline-postgres-2026-11`. | Congelada: sólo correcciones de bugs, tests y docs. No añadas funcionalidades que acoplen más el sistema a PostgreSQL o FastAPI. |
 | `ray-prototype` | Rama de trabajo y referencia de la versión Ray para la entrega del 1 de diciembre (Fase 1); su estado entregado también está integrado en `main`. | Todo cambio específico de Ray se desarrolla aquí y entra por PR. Código en `ray_proto/`, documentos en `docs/fase1/`. |
-| `native-v2` | Fase 2: rediseño nativo sin Ray (se crea después del 1 dic). | Sin Ray. Decisiones de diseño documentadas en `docs/fase2/`. |
+| `native-v2` | Rama temporal de integración de Bóveda; se retirará tras su integración en `main`. | No es destino del PR actual de Bóveda. |
+| `feat/native-v2-boveda` | Rama fuente de Bóveda, desarrollada por Agustín. | El PR de integración se dirige a `main`. |
 
-Cada PR va contra la rama de la versión que modifica (no todo contra `main`). Las ramas de trabajo salen de la rama de su versión.
+Los cambios de Bóveda se proponen desde `feat/native-v2-boveda` hacia `main` mediante PR.
+Las ramas históricas `native-v1` y `ray-prototype` se mantienen separadas como referencias.
 
 ## Restricciones del curso (no negociables)
 
-- **Ray se desarrolla sólo en `ray-prototype`.** Su entrega quedó integrada en `main` para la Fase 1. Después de la Fase 1 Ray no puede ser dependencia de ejecución de la versión final; en `native-v2` no se usa y en la memoria puede aparecer como comparación.
+- La versión Bóveda de `main` no usa componentes externos para tomar decisiones distribuidas. `ray-prototype` es una rama histórica independiente de Fase 1.
 - **No introduzcas tecnologías que automaticen o simplifiquen decisiones de diseño distribuido** (coordinación, elección de líder, consenso, descubrimiento, orden de versiones, exclusión mutua) sin que el profesor lo haya confirmado por escrito. Ante la duda: no lo añadas, descríbelo en el PR y pregunta a Ronald, que consulta al profesor. Sin respuesta, se asume que no está permitido.
-- **PostgreSQL:** sólo instancia única, nunca su variante distribuida o replicada (réplicas, Patroni…). FastAPI sólo como capa HTTP. El profesor (25-nov) confirmó que la versión Ray **puede** usar ambos, pero espera que saque partido de Ray; por defecto `ray-prototype` guarda metadatos en un actor propio y no usa PostgreSQL salvo indicación expresa de Ronald. En `native-v2` no se usan.
-- **Sin puntos únicos de fallo en la entrega final (regla del profesor, 25-nov):** si por diseño hay un componente cuya caída detiene el servicio (una instancia de PostgreSQL, un único gateway, un coordinador único), el intento no se supera. En `native-v2` no diseñes ni introduzcas ninguno; en `ray-prototype` y `native-v1` se permiten pero deben quedar declarados en la documentación.
-- **Saca partido de Ray en `ray-prototype`:** usa sus mecanismos (actores con reinicio, actores con nombre, tareas con reintentos, `ray.wait` para quórum, estrategias de scheduling, object store) donde aporten y documenta qué hizo Ray y qué la aplicación. Verifica la API contra la documentación de la versión instalada.
+- **PostgreSQL:** Bóveda no lo usa. No lo añadas como estado central ni como mecanismo de replicación.
+- **Sin puntos únicos de fallo en la entrega final:** no introduzcas un gateway, líder o coordinador único en Bóveda.
+- La rama histórica `ray-prototype` conserva sus propios procedimientos y dependencias; no los traslades al código de Bóveda.
 - No abras issues ni PRs en `matcom/distributed-systems-2026`, ni envíes mensajes al profesor: lo hace Ronald.
-- Documenta qué hace cada cosa en la app y qué hace Ray (insumo del mapa de dependencias del middleware).
+- Documenta qué hace cada componente y qué responsabilidades implementa la aplicación.
 - Si usas IA para generar código o documentos, mantén al día el bloque `ai_use` del repo.
 
 Antes de cambiar nada, lee `README.md` y `docs/fase2/diseno.md` (en `native-v1`,
 `docs/DISENO.md`). Visión general del plan y fechas: `PIPELINE.md`. Si algo de esta guía no
 coincide con el repo, manda el repo y corrige este archivo.
 
-## Comandos (`native-v2`, Bóveda)
+## Comandos (Bóveda en `main`)
 
 ```bash
 # Tests unitarios y de escenarios (≈1 min; requieren pip install -r node/requirements.txt)
@@ -126,7 +130,7 @@ fallo de máquina o de separación física entre réplicas.
 - **Reparación:** tras la caída de un nodo, el sistema re-replica según `REPAIR_DELAY_SECONDS` y `REPAIR_INTERVAL_SECONDS` (`RECONCILE_INTERVAL_SECONDS` en `native-v1`).
 - Los endpoints de caos (`/chaos`) son sólo para pruebas; por defecto el modo es `none`.
 
-### Invariantes propios de `native-v2` (Bóveda)
+### Invariantes de Bóveda
 
 - **Sin puntos únicos de fallo:** todo nodo puede coordinar cualquier operación. No añadas
   componentes centrales (catálogo, líder, reconciliador único) ni dependencias que decidan por
@@ -144,24 +148,10 @@ fallo de máquina o de separación física entre réplicas.
 - **Tests:** el clúster virtual de `node/tests/harness.py` no arranca bucles de fondo; los
   tests avanzan heartbeats, gossip y reparación a mano para ser deterministas.
 
-## Notas para `ray-prototype`
+## Rama histórica de Fase 1
 
-- Código Ray actual: `ray_proto/storage_actor.py`, `ray_proto/metadata_actor.py`, `ray_proto/driver.py`, `ray_proto/experiments/` y `ray_proto/tests/`. No existe `ray_proto/README.md`; el paso a paso está en la sección Ray del README raíz.
-- Reutiliza de la versión nativa: ids ULID, checksum SHA-256, escritura atómica (temp + fsync + rename), `placement.py` (HRW) y la semántica del contrato de objetos. El core Ray sigue siendo un driver; el adaptador HTTP opcional del issue #65 reutiliza la UI, sin cambiar el backend nativo predeterminado.
-- Un `ObjectRef` es transporte, nunca almacenamiento duradero. Los reintentos de Ray no son exactly-once: cada intento usa un `blob_id` nuevo y el commit de metadatos es atómico; los huérfanos se recolectan.
-- Un actor reiniciado pierde su memoria: el reinicio vuelve a ejecutar el constructor. `max_restarts` vale 0 por defecto (el actor no se reinicia): fíjalo de forma explícita. Todo lo que deba sobrevivir se persiste en disco y se recupera en el constructor.
-- Las tareas de actor son "a lo sumo una vez" por defecto (`max_task_retries=0`): un `RayActorError` puede ocurrir aunque la tarea se ejecutó. Los reintentos usan el mismo `request_id`. Las tareas normales reintentan 3 veces por defecto (`max_retries`) y no reintentan excepciones de la aplicación (`retry_exceptions=False`).
-- `ray.wait` devuelve listas (listas y no listas); la documentación no dice que cancele las no listas. "Lista" no equivale a éxito: haz `ray.get` de cada referencia y cuenta solo los éxitos.
-- `SPREAD` solo "intenta" repartir; no garantiza réplicas en nodos distintos. Un actor con nombre vive mientras viva el driver que lo creó, salvo `lifetime="detached"` (y entonces hay que matarlo con `ray.kill`). Los nombres se acotan por namespace.
-- Si muere el dueño de un `ObjectRef`, el objeto se pierde (`OwnerDiedError`); lo creado con `ray.put` no es recuperable.
-- Los experimentos (caída, nodo lento, concurrencia) se registran en `docs/fase1/experimentos.md` con hipótesis, resultado y evidencia.
-
-El adaptador opcional del issue #65 se ejecuta con `uvicorn gateway.app.ray_main:app` y conecta
-la UI compartida a un clúster Ray existente. `gateway.app.main:app` y Docker siguen usando el
-backend nativo. El adaptador mantiene las rutas de estado de la UI, pero salud, reparación y
-scrub se marcan como no disponibles cuando el modelo Ray no ofrece esos datos. El comando
-`ray_proto.init_ui_actors` prepara los actores nombrados con directorios persistentes; sus
-detalles de ubicación y ejecución están en la sección Ray del README.
+El código y las instrucciones del prototipo se consultan en `ray-prototype` y `docs/fase1/`.
+No importes ni copies sus módulos al código de Bóveda.
 
 ## Seguridad
 
