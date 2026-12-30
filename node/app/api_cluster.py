@@ -12,8 +12,10 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request
 
+from .docker_admin import DockerAdmin
 from .errors import ApiError
 from .ids import object_id_for
+from .local_admin import LocalAdmin
 from .membership import ACTIVE, DECOMMISSIONED, DOWN, DRAINING
 from .node import BovedaNode
 from .placement import rank_nodes
@@ -44,17 +46,21 @@ def _require_member(n: BovedaNode, node_id: str) -> None:
         raise ApiError(404, f"Nodo desconocido: {node_id}", known=_known(n, True))
 
 
-def _docker(n: BovedaNode):
-    if n.docker is None:
-        raise ApiError(501, "Este nodo no tiene acceso a Docker (DOCKER_ADMIN=0). Arranca el clúster con"
-                            " `boveda up` / docker compose, o crea el nodo a mano (ver docs/fase2/GUIA_CLI.md)")
-    return n.docker
+def _admin(n: BovedaNode) -> DockerAdmin | LocalAdmin:
+    """Quién crea y para nodos aquí: Docker o, en el modo local, procesos de esta máquina."""
+    admin = n.docker or n.processes
+    if admin is None:
+        raise ApiError(501, "Este nodo no puede crear ni parar nodos (DOCKER_ADMIN=0 y fuera del modo local)."
+                            " Arranca el clúster con `boveda up` o `boveda local up`, o crea el nodo a mano"
+                            " (ver docs/fase2/GUIA_CLI.md)")
+    return admin
 
 
 # ============================================================ configuración
 @router.get("/config")
 async def config(n: Node) -> dict:
-    return {"node_id": n.id, "settings": n.s.public(), "docker_admin": n.docker is not None}
+    return {"node_id": n.id, "settings": n.s.public(), "docker_admin": n.docker is not None,
+            "node_admin": "docker" if n.docker else "local" if n.processes else None}
 
 
 @router.get("/nodes")
@@ -146,9 +152,9 @@ async def status(n: Node, limit: int = 2000) -> dict:
             "views": {x["node_id"]: x["health"] for x in st["membership"]} if st else None,
         })
     docker = None
-    if n.docker is not None:
+    if n.docker or n.processes:
         try:
-            docker = await n.docker.containers()
+            docker = await _admin(n).containers()
         except ApiError as exc:
             docker = {"error": exc.message}
     agg = _objects(n, statuses)
@@ -247,17 +253,17 @@ async def feed(n: Node, cursors: str = "{}") -> dict:
     return {"seen_from": n.id, "cursors": out_cursors, "items": items}
 
 
-# ============================================================ nodos (Docker)
+# ================================================= nodos (Docker o procesos)
 @router.get("/docker")
 async def docker_list(n: Node) -> dict:
-    d = _docker(n)
+    d = _admin(n)
     return {"available": await d.available(), "containers": await d.containers()}
 
 
 @router.post("/nodes", status_code=201)
 async def add_nodes(n: Node, body: dict | None = None) -> dict:
     body = body or {}
-    d = _docker(n)
+    d = _admin(n)
     count = int(body.get("count") or 1)
     if not 1 <= count <= 20:
         raise ApiError(400, "count debe estar entre 1 y 20")
@@ -288,12 +294,12 @@ async def node_action(n: Node, node_id: str, action: str, body: dict | None = No
         return {"node_id": node_id, "action": action, "member": member, "accepted_by": n.id}
     if action in ("join",):
         raise ApiError(400, "Usa POST /cluster/join")
-    return await _docker(n).action(node_id, action)
+    return await _admin(n).action(node_id, action)
 
 
 @router.delete("/nodes/{node_id}")
 async def remove_node(n: Node, node_id: str, wipe: bool = False, forget: bool = False) -> dict:
-    result = await _docker(n).remove(node_id, wipe=wipe)
+    result = await _admin(n).remove(node_id, wipe=wipe)
     if forget and n.membership.get(node_id):
         await n.membership.update(node_id, membership=DECOMMISSIONED)
         await n.gossip_round()

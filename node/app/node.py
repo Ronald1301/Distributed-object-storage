@@ -29,6 +29,7 @@ from .docker_admin import DockerAdmin
 from .faults import Faults
 from .hlc import HLC
 from .live import Events, LiveFeed
+from .local_admin import LocalAdmin
 from .local_ops import LocalOps
 from .membership import DOWN, Membership
 from .meta_store import MetaStore
@@ -57,6 +58,9 @@ class BovedaNode:
         self.repairer = Repairer(self)
         self.docker: DockerAdmin | None = (
             DockerAdmin(self, docker_transport) if settings.docker_admin or docker_transport else None)
+        # sin Docker, los nodos son procesos de esta máquina (./boveda local)
+        self.processes: LocalAdmin | None = (
+            LocalAdmin(self, settings.local_state_dir) if settings.local_state_dir and not self.docker else None)
         self.started_at = time.time()
         self._tasks: set[asyncio.Task] = set()
         self._loops: list[asyncio.Task] = []

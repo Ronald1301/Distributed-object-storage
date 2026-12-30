@@ -77,6 +77,7 @@ class Settings:
     docker_socket: str = "/var/run/docker.sock"
     docker_image: str = "boveda-node"
     docker_network: str = "boveda-net"
+    local_state_dir: str = ""  # modo local: carpeta de `./boveda local` (nodos como procesos, sin Docker)
     public_host: str = "localhost"
     host_port_base: int = 9000
     extra: dict[str, Any] = field(default_factory=dict)
@@ -141,6 +142,7 @@ def load_settings() -> Settings:
         docker_socket=os.environ.get("DOCKER_SOCKET", "/var/run/docker.sock"),
         docker_image=os.environ.get("DOCKER_IMAGE", "boveda-node"),
         docker_network=os.environ.get("DOCKER_NETWORK", "boveda-net"),
+        local_state_dir=os.environ.get("LOCAL_STATE_DIR", "").strip(),
         public_host=os.environ.get("PUBLIC_HOST", "localhost"),
         host_port_base=_int("HOST_PORT_BASE", 9000),
     )

@@ -41,8 +41,8 @@ Todo con algoritmos programados en la aplicación.
 | `meta_store.py` | Réplica local de metadatos en SQLite (WAL, `synchronous=FULL`) |
 | `rpc.py` / `local_ops.py` / `api_internal.py` | Protocolo entre nodos sobre HTTP |
 | `faults.py` | Inyección de fallos de red (particiones, retraso, pérdida) para las pruebas |
-| `docker_admin.py` | Crear y parar nodos con la API de Docker (sólo infraestructura) |
-| `api_objects.py`, `api_cluster.py`, `static/ui.html` | API pública, administración e interfaz web |
+| `docker_admin.py`, `local_admin.py` | Crear y parar nodos con la API de Docker o, sin Docker, como procesos de esta máquina (sólo infraestructura) |
+| `api_objects.py`, `api_cluster.py`, `static/` | API pública, administración e interfaz web |
 
 ## 2. Identidad y metadatos
 

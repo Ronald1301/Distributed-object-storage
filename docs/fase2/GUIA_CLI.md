@@ -9,8 +9,9 @@ cómo manejarlo **entero desde la consola**:
 - provocar fallos de cualquier tipo;
 - observar cómo el sistema se repara.
 
-Todo lo que hace la consola también se puede hacer desde la interfaz web (`/ui`), que tiene
-un botón **＋ Añadir nodo**, y con `curl` contra la API HTTP.
+Con el clúster ya levantado, los objetos, los nodos y los fallos también se manejan desde la
+interfaz web (`/ui`), que además trae **ejemplos ejecutables** (sección 10), y con `curl` contra
+la API HTTP.
 
 > **En una frase:** todos los nodos son iguales. Cada uno atiende peticiones, guarda bloques,
 > guarda una réplica de los metadatos que le tocan y repara sus copias. No hay gateway, ni
@@ -172,6 +173,7 @@ sólo gestión de infraestructura, igual que `docker run`, y no interviene en la
 |---|---|
 | `./boveda local up -n 5` | 5 nodos como procesos (`.boveda-local/nodeK/` es el disco de cada uno) |
 | `./boveda local add -c 3` (o `./boveda add --count 3`) | 3 nodos más |
+| Botón **＋ Añadir nodo** en `/ui` | Lo mismo desde la interfaz; el menú «acciones» de cada nodo lo para, mata, congela, arranca o elimina |
 | `./boveda local ps` | Procesos y su PID |
 | `./boveda local down` | Para todos y borra `.boveda-local/` (`--keep-data` para conservarlos) |
 
@@ -376,6 +378,19 @@ REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 5
 ./boveda run escenarios/caida-nodo.txt ~/Descargas/video.mp4 node2 --yes
 ```
 
+### Ejemplos desde la interfaz
+
+El panel **Ejemplos** de `/ui` tiene once casos: operaciones básicas, cualquier nodo atiende,
+objeto grande, se cae un nodo, dos caídas a la vez, partición, nodo aislado, copia corrupta, nodo
+lento, mensajes perdidos y crecer/decrecer. Cada uno explica qué demuestra, qué hace y qué
+debería pasar. Al pulsar **Ejecutar** se ve cada paso con su comprobación.
+
+- Trabajan en el bucket `ejemplos` y usan la misma API que la consola.
+- Al terminar, fallar o pulsar **Detener**, curan la red y arrancan los nodos que mataron. Si se
+  cierra la página a mitad, hay que hacerlo a mano: `./boveda heal` y `./boveda start NODO`.
+- Si faltan nodos, el botón queda desactivado y se indica cuántos hacen falta. Con N=5, W=3, R=3
+  bastan 6 nodos para todos.
+
 ---
 
 ## 11. Recetas: «quiero ver qué pasa si…»
@@ -485,8 +500,8 @@ en caliente heredan los mismos valores.
 | `GET /cluster/status` · `/cluster/nodes` · `/cluster/config` | Estado global, membresía, parámetros |
 | `GET /cluster/check` · `/cluster/locate?bucket=&key=` | Convergencia de réplicas · dónde está un objeto |
 | `GET /cluster/events` · `/cluster/feed?cursors=` | Eventos · actividad en vivo |
-| `POST /cluster/nodes` `{"count":2,"weight":1}` | Crear nodos (Docker) |
-| `POST /cluster/nodes/{id}/{stop,start,kill,pause,unpause,restart}` | Proceso del nodo (Docker) |
+| `POST /cluster/nodes` `{"count":2,"weight":1}` | Crear nodos (contenedores, o procesos en modo local) |
+| `POST /cluster/nodes/{id}/{stop,start,kill,pause,unpause,restart}` | Proceso o contenedor del nodo |
 | `POST /cluster/nodes/{id}/{drain,activate,forget}` · `/weight {"weight":2}` | Membresía |
 | `DELETE /cluster/nodes/{id}?wipe=true&forget=true` | Eliminar un nodo |
 | `POST /cluster/join {"url":…}` | Presentar un nodo |
@@ -541,7 +556,7 @@ python3 tests/e2e_test.py
 | Síntoma | Causa y solución |
 |---|---|
 | `Ningún nodo de Bóveda responde` | El clúster no está levantado (`./boveda up` o `./boveda local up`), o está en otra máquina (`--node URL`) |
-| `add` responde 501 | El nodo no tiene acceso a Docker. En modo local usa `./boveda local add`; con Docker, arranca con `./boveda up` (activa `DOCKER_ADMIN=1`) |
+| `add` responde 501 | El nodo se arrancó a mano, sin acceso a Docker ni al modo local. Levanta el clúster con `./boveda up` (activa `DOCKER_ADMIN=1`) o `./boveda local up` |
 | `Docker: No such image boveda-node` | Falta construir la imagen: `docker compose build` |
 | `wait converged` tarda | Con un nodo caído se espera `REPAIR_DELAY_SECONDS` (30 s por defecto) antes de re-replicar. Usa `forget NODO` o arranca con un valor menor |
 | Un nodo no se puede drenar | Quedarían menos de N nodos activos: el sistema conserva su copia hasta que haya sitio (`add`) |

@@ -68,6 +68,11 @@ def create_app(node: BovedaNode, manage_lifecycle: bool = False) -> FastAPI:
         return FileResponse(STATIC / "ui.html", media_type="text/html; charset=utf-8",
                             headers={"Cache-Control": "no-store"})
 
+    @app.get("/ui/ejemplos.js", include_in_schema=False)
+    async def ui_examples() -> FileResponse:
+        return FileResponse(STATIC / "ejemplos.js", media_type="text/javascript; charset=utf-8",
+                            headers={"Cache-Control": "no-store"})
+
     app.include_router(api_objects.router)
     app.include_router(api_cluster.router)
     app.include_router(api_internal.router)

@@ -91,6 +91,21 @@ label.inline { display: inline-flex; align-items: center; gap: 5px; font-size: .
   background: repeating-linear-gradient(135deg, color-mix(in srgb, var(--bad) 8%, transparent) 0 10px, color-mix(in srgb, var(--bad) 16%, transparent) 10px 20px); }
 .node.unreach .overlay { display: grid; }
 
+/* ejemplos */
+.ej { display: grid; grid-template-columns: 215px minmax(0, 1fr); gap: 14px; }
+@media (max-width: 700px) { .ej { grid-template-columns: 1fr; } }
+.ej-lista { display: grid; gap: 3px; align-content: start; }
+.ej-item { display: grid; grid-template-columns: 22px 1fr auto; gap: 6px; padding: 5px 8px; border: 1px solid transparent; border-radius: 7px;
+  background: transparent; text-align: left; font-size: .9em; cursor: pointer; }
+.ej-item:hover { background: var(--soft); } .ej-item[aria-pressed=true] { background: var(--soft); border-color: var(--info); font-weight: 700; }
+.ej-det h3 { margin: 0 0 4px; font-size: 1.05em; } .ej-det h4 { margin: 10px 0 2px; font-size: .88em; }
+.ej-det p { margin: 0; } .ej-det ol { margin: 0; padding-left: 20px; } .ej-det pre { white-space: pre-wrap; margin: 6px 0 0; padding: 8px; border-radius: 8px; background: var(--soft); font-size: .84em; }
+.ej-det details { margin-top: 10px; font-size: .92em; } .ej-det summary { cursor: pointer; }
+.ej-run { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; } .ej-run span { flex: 1 1 200px; color: var(--warn); font-size: .88em; }
+.ej-log { list-style: none; margin: 6px 0 0; padding: 8px 10px; max-height: 320px; overflow: auto; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--soft); font-size: .86em; display: grid; gap: 3px; overflow-wrap: anywhere; }
+.ej-paso { margin-top: 5px; font-weight: 700; } .ej-ok { color: var(--ok); } .ej-bad { color: var(--bad); } .ej-info, .ej-wait { color: var(--muted); }
+
 /* red */
 .net { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: .88em; }
 
@@ -166,12 +181,25 @@ body.big .node-meta, body.big .stat span, body.big th { font-size: .85em; }
         <h2>Nodos</h2><span class="muted" id="nodes-note"></span><span class="grow"></span>
         <label class="inline">cuántos <input type="number" id="add-count" value="1" min="1" max="20" style="width:56px"></label>
         <label class="inline">peso <input type="number" id="add-weight" value="1" min="0.1" step="0.5" style="width:60px"></label>
-        <button class="btn primary" id="add-node" title="Crea contenedores nuevos que se unen solos por gossip">＋ Añadir nodo</button>
+        <button class="btn primary" id="add-node" title="Crea nodos nuevos que se unen solos por gossip">＋ Añadir nodo</button>
         <button class="btn" data-cluster="repair" title="Cada nodo ejecuta ya un ciclo de anti-entropía y reparación">↻ Reparar ahora</button>
         <button class="btn" data-cluster="scrub" title="Cada nodo recalcula el SHA-256 de todo su disco">🔍 Scrub</button>
         <button class="btn" data-cluster="check" title="¿Tiene cada objeto sus N copias en su sitio?">✔ Comprobar réplicas</button>
       </div>
       <div class="nodes" id="nodes"></div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>Ejemplos</h2><span class="muted">elige uno, mira qué hace y ejecútalo; al terminar deshace los fallos que provoca</span></div>
+      <div class="ej">
+        <div class="ej-lista" id="ej-lista"></div>
+        <div class="ej-det">
+          <div id="ej-info"></div>
+          <div class="ej-run"><button class="btn primary" id="ej-run" disabled>▶ Ejecutar</button>
+            <button class="btn danger" id="ej-stop" hidden>■ Detener</button><span id="ej-falta"></span></div>
+          <div id="ej-salida" hidden><h4 id="ej-log-title"></h4><ol class="ej-log" id="ej-log" role="log"></ol></div>
+        </div>
+      </div>
     </section>
 
     <section class="panel">
@@ -265,7 +293,7 @@ async function failover(bad) {
   return false;
 }
 async function api(path, opts = {}, target = null) {
-  const url0 = target || base;
+  const url0 = target || base;  // base puede cambiar mientras esperamos (otra petición ya hizo el cambio)
   for (let attempt = 0; attempt < 2; attempt++) {
     const url = (attempt === 0 ? url0 : base) + path;
     try {
@@ -273,16 +301,28 @@ async function api(path, opts = {}, target = null) {
       setConn(true);
       return r;
     } catch (e) {
-      if (target || attempt === 1 || !(await failover(base))) { setConn(false); throw new Error(`${url0}: sin respuesta`); }
+      if (target || attempt === 1 || (base === url0 && !(await failover(url0)))) { setConn(false); throw new Error(`${url0}: sin respuesta`); }
     }
   }
 }
-async function jget(path) { const r = await api(path); if (!r.ok) throw new Error((await r.json()).error); return r.json(); }
-async function jpost(path, body, method = "POST") {
-  const r = await api(path, {method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined, timeout: 600000});
+async function jget(path, timeout) { const r = await api(path, {timeout}); if (!r.ok) throw new Error((await r.json()).error); return r.json(); }
+async function jpost(path, body, method = "POST", target = null) {
+  const r = await api(path, {method, headers: {"Content-Type": "application/json"}, body: body ? JSON.stringify(body) : undefined, timeout: 600000}, target);
   const data = r.status === 204 ? {} : await r.json().catch(() => ({}));
   if (!r.ok) throw new Error(data.error || `HTTP ${r.status}`);
   return data;
+}
+/** Dirección de un nodo que responde y no está en `ids` (null si no hay otro). */
+function otherUrl(ids) {
+  const n = lastStatus && lastStatus.nodes.find(m => m.reachable && m.health === "HEALTHY" && !ids.includes(m.node_id));
+  return n ? n.public_url || n.url : null;
+}
+/** Acción sobre el proceso de un nodo, pedida a OTRO nodo: uno que se para a sí mismo no puede contestar. */
+async function nodeProc(node, action, avoid = [node]) {
+  const via = otherUrl(avoid);
+  const r = await jpost(`/cluster/nodes/${node}/${action}`, null, "POST", via);
+  if (via && ["stop", "kill", "pause", "restart"].includes(action) && lastStatus.seen_from === node) base = via;
+  return r;
 }
 function setConn(ok) {
   const el = $("#conn"); const who = lastStatus ? lastStatus.seen_from : base;
@@ -311,8 +351,7 @@ function nodeCard(n, objs) {
   if (f.delay_ms) faults.push(`🐢 +${f.delay_ms} ms`);
   const boxes = objs.filter(o => o.holders.includes(n.node_id) || o.stale.includes(n.node_id)).slice(0, 120)
     .map(o => `<span class="box ${o.stale.includes(n.node_id) ? "stale" : ""}" style="background:hsl(${hueOf(o.key)} 65% 52%)" title="${esc(o.bucket + "/" + o.key)}${o.stale.includes(n.node_id) ? " (versión vieja)" : ""}"></span>`).join("");
-  const hasDocker = config && config.docker_admin;
-  const dis = hasDocker ? "" : "disabled title='Necesita Docker (DOCKER_ADMIN=1)'";
+  const dis = config && config.node_admin ? "" : "disabled title='Arranca el clúster con ./boveda up o ./boveda local up'";
   const repTxt = !rep ? "sin ciclos aún" : rep.converged ? `✔ al día (${rep.at})` : `… reparando (${rep.at})`;
   return `<div class="node h-${n.health} m-${n.membership} ${unreachable ? "unreach" : ""}" data-node="${esc(n.node_id)}">
     <div class="node-head"><span class="node-name">${esc(n.node_id)}</span>
@@ -321,11 +360,11 @@ function nodeCard(n, objs) {
       <span style="flex:1"></span>
       <details class="menu"><summary class="btn small" aria-label="acciones de ${esc(n.node_id)}">acciones ▾</summary>
         <div class="menu-items">
-          <h4>Proceso (Docker)</h4>
+          <h4>Proceso</h4>
           <button data-a="stop" ${dis}>■ Parar (SIGTERM)</button><button data-a="kill" ${dis}>☠ Matar (corte de luz)</button>
           <button data-a="start" ${dis}>▶ Arrancar</button><button data-a="restart" ${dis}>↻ Reiniciar</button>
           <button data-a="pause" ${dis}>❄ Congelar (pause)</button><button data-a="unpause" ${dis}>☀ Descongelar</button>
-          <button data-a="remove" ${dis}>🗑 Eliminar contenedor…</button>
+          <button data-a="remove" ${dis}>🗑 Eliminar nodo…</button>
           <h4>Membresía</h4>
           <button data-a="drain">⇢ Drenar (vaciar y retirar)</button><button data-a="activate">✔ Activar</button>
           <button data-a="forget">⊘ Dar por perdido (re-replicar ya)</button><button data-a="weight">⚖ Cambiar peso…</button>
@@ -335,7 +374,7 @@ function nodeCard(n, objs) {
           <button data-a="repair">↻ Reparar este nodo</button><button data-a="scrub">🔍 Scrub de este nodo</button>
         </div></details>
     </div>
-    <div class="node-meta mono">${esc(n.public_url || n.url)} · peso ${n.weight}${dockerState ? ` · docker: ${esc(dockerState)}` : ""}</div>
+    <div class="node-meta mono">${esc(n.public_url || n.url)} · peso ${n.weight}${dockerState ? ` · ${config && config.node_admin === "local" ? "proceso" : "docker"}: ${esc(dockerState)}` : ""}</div>
     ${faults.length ? `<div>${faults.map(x => `<span class="badge b-fault">${esc(x)}</span>`).join(" ")}</div>` : ""}
     <div class="stats"><div class="stat"><b>${c.records ?? "-"}</b><span>objetos</span></div>
       <div class="stat"><b>${c.blobs ?? "-"}</b><span>bloques</span></div><div class="stat"><b>${fmtBytes(c.used_bytes)}</b><span>en disco</span></div></div>
@@ -399,8 +438,8 @@ let refreshing = false;
 async function refresh() {
   if (refreshing) return; refreshing = true;
   try {
-    const st = await jget("/cluster/status?limit=1500");
-    lastStatus = st;
+    const st = await jget("/cluster/status?limit=1500", 15000);
+    lastStatus = st; document.dispatchEvent(new Event("boveda:estado"));
     bases = [...new Set([base, ...st.nodes.filter(n => n.membership !== "DECOMMISSIONED").map(n => n.public_url || n.url)])];
     if (!document.querySelector("details.menu[open]")) renderNodes(st);
     renderChips(st); renderObjects(st); setConn(true);
@@ -409,7 +448,7 @@ async function refresh() {
 }
 
 // ---------------------------------------------------------------- actividad
-let cursors = {};
+let cursors = {}, polling = false;
 const EVKIND = t => /down|corrupt|unavailable|rejected|removed|kill/.test(t) ? "bad" : /suspect|fault|drain|stop|pause/.test(t) ? "warn"
   : /healthy|copied|handoff|put|joined|done|created|start|recover/.test(t) ? "ok" : "info";
 function flash(node, cls) {
@@ -437,9 +476,10 @@ async function loadHistory() {
   } catch {}
 }
 async function pollFeed() {
-  if ($("#paused").checked) return;
+  if ($("#paused").checked || polling) return;
+  polling = true;
   try {
-    const d = await jget("/cluster/feed?cursors=" + encodeURIComponent(JSON.stringify(cursors)));
+    const d = await jget("/cluster/feed?cursors=" + encodeURIComponent(JSON.stringify(cursors)), 15000);
     cursors = d.cursors;
     const feed = $("#feed");
     for (const it of d.items) {
@@ -454,6 +494,7 @@ async function pollFeed() {
     while (feed.children.length > 250) feed.lastChild.remove();
     if (d.items.some(i => i.kind === "event")) refresh();
   } catch (e) { /* el refresco general ya muestra la desconexión */ }
+  finally { polling = false; }
 }
 
 // ------------------------------------------------------------ acciones de nodo
@@ -463,11 +504,12 @@ $("#nodes").addEventListener("click", async ev => {
   b.closest("details").open = false;
   if (["stop", "kill", "start", "restart", "pause", "unpause", "drain", "activate", "forget"].includes(a)) {
     if ((a === "kill" || a === "forget") && !confirm(a === "kill" ? `¿Matar ${node} de golpe?` : `¿Dar ${node} por perdido? Sus datos se re-replican ya en otros nodos.`)) return;
-    return act(`${node}: ${b.textContent.trim()}`, () => jpost(`/cluster/nodes/${node}/${a}`));
+    const proc = ["stop", "kill", "start", "restart", "pause", "unpause"].includes(a);
+    return act(`${node}: ${b.textContent.trim()}`, () => proc ? nodeProc(node, a) : jpost(`/cluster/nodes/${node}/${a}`));
   }
   if (a === "remove") {
     const wipe = confirm(`¿Borrar también el disco de ${node}? (Aceptar = borrar datos, Cancelar = conservarlos)`);
-    return act(`${node}: contenedor eliminado`, () => jpost(`/cluster/nodes/${node}?wipe=${wipe}&forget=false`, null, "DELETE"));
+    return act(`${node}: eliminado`, () => jpost(`/cluster/nodes/${node}?wipe=${wipe}&forget=false`, null, "DELETE", otherUrl([node])));
   }
   if (a === "weight") { const w = prompt(`Peso nuevo de ${node} (capacidad relativa):`, "2"); if (w) act(`${node}: peso ${w}`, () => jpost(`/cluster/nodes/${node}/weight`, {weight: +w})); return; }
   if (a === "slow") { const ms = prompt(`Retraso en ms para ${node} (0 = normal):`, "2000"); if (ms !== null) act(`${node}: +${ms} ms`, () => jpost("/cluster/faults", {node, delay_ms: +ms})); return; }
@@ -496,9 +538,9 @@ async function clusterOp(kind, node = null) {
 document.querySelectorAll("[data-cluster]").forEach(b => b.addEventListener("click", () => clusterOp(b.dataset.cluster)));
 
 $("#add-node").addEventListener("click", async () => {
-  if (config && !config.docker_admin) {
-    return dialog("Añadir nodos sin Docker", `<p>Este nodo no tiene acceso a Docker, así que no puede crear contenedores. Desde la consola:</p>
-      <pre>./boveda local add --count 2      # nodos como procesos locales\n./boveda up --nodes 5             # o levanta el clúster con Docker</pre>
+  if (config && !config.node_admin) {
+    return dialog("Este nodo no puede crear nodos", `<p>Se arrancó a mano, sin Docker ni el modo local. Levanta el clúster desde la consola:</p>
+      <pre>./boveda local up -n 5            # nodos como procesos locales\n./boveda up --nodes 5             # o con Docker</pre>
       <p class="muted">Guía: docs/fase2/GUIA_CLI.md</p>`);
   }
   const count = +$("#add-count").value || 1, weight = +$("#add-weight").value || 1;
@@ -616,5 +658,6 @@ applyPrefs(); selectTab("PUT");
   setInterval(async () => { if (!config) try { config = await jget("/cluster/config"); } catch {} }, 5000);
 })();
 </script>
+<script src="/ui/ejemplos.js"></script>
 </body>
 </html>

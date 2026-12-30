@@ -273,7 +273,7 @@ def print_nodes(status: dict) -> None:
             docker_state.get(n["node_id"], "-"), repair,
         ])
     print(table(rows, ["NODO", "URL", "MEMBRESÍA", f"SALUD (vista de {status['seen_from']})", "OBJ", "BLOQUES",
-                       "USADO", "PESO", "FALLOS SIMULADOS", "DOCKER", "REPARACIÓN"]))
+                       "USADO", "PESO", "FALLOS SIMULADOS", "PROCESO", "REPARACIÓN"]))
 
 
 def print_status(status: dict, events: bool = True) -> None:
@@ -776,7 +776,8 @@ def _local_spawn(node_id: str, port: int, seeds: list[str], weight: float = 1.0)
     LOCAL.mkdir(exist_ok=True)
     url = f"http://127.0.0.1:{port}"
     env = {**os.environ, "NODE_ID": node_id, "NODE_URL": url, "PUBLIC_URL": url, "SEEDS": ",".join(seeds),
-           "NODE_WEIGHT": f"{weight:g}", "DATA_DIR": str(LOCAL / node_id), "DOCKER_ADMIN": "0"}
+           "NODE_WEIGHT": f"{weight:g}", "DATA_DIR": str(LOCAL / node_id), "DOCKER_ADMIN": "0",
+           "LOCAL_STATE_DIR": str(LOCAL)}  # la interfaz también puede crear y parar nodos
     env.setdefault("REPAIR_DELAY_SECONDS", "10")
     env.setdefault("REPAIR_INTERVAL_SECONDS", "3")
     log = open(LOCAL / f"{node_id}.log", "ab")  # noqa: SIM115 - lo hereda el proceso hijo
@@ -829,6 +830,8 @@ def cmd_local(a: argparse.Namespace) -> None:
         import signal
         for n in running:
             os.kill(n["pid"], signal.SIGTERM)
+            if hasattr(signal, "SIGCONT"):  # un proceso congelado no atiende el SIGTERM hasta despertar
+                os.kill(n["pid"], signal.SIGCONT)
         time.sleep(0.5)
         if not a.keep_data and LOCAL.is_dir():
             shutil.rmtree(LOCAL)

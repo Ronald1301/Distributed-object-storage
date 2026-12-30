@@ -23,8 +23,8 @@ Funciones principales:
   read-repair, anti-entropía y re-replicación tras una caída.
 - **Versiones** con reloj lógico híbrido (HLC). Gana la última escritura, de forma
   determinista en todos los nodos.
-- **Manejo completo desde la consola** (`./boveda`) y una interfaz web en vivo (`/ui`) con
-  botón para **añadir nodos**.
+- **Manejo completo desde la consola** (`./boveda`) y una interfaz web en vivo (`/ui`) para
+  **crear y parar nodos**, operar con objetos y lanzar **ejemplos explicados**.
 
 | Documento | Para qué |
 |---|---|
@@ -114,7 +114,9 @@ node/app/                  código del nodo (todos los nodos ejecutan lo mismo)
   api_internal.py          API entre nodos (/internal)
   faults.py                inyección de fallos de red para pruebas
   docker_admin.py          crear y parar nodos con la API de Docker (sólo infraestructura)
+  local_admin.py           lo mismo con procesos de esta máquina, sin Docker
   static/ui.html           interfaz web en vivo (/ui)
+  static/ejemplos.js       ejemplos ejecutables de la interfaz
 node/tests/                tests unitarios y de escenarios (clúster virtual de 3 a 10 nodos)
 node/tools/                simulación comparativa de estrategias de ubicación
 scripts/boveda.py          consola (sólo biblioteca estándar); atajos ./boveda y boveda.cmd
