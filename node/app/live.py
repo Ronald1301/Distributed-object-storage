@@ -10,7 +10,7 @@ from __future__ import annotations
 import logging
 import uuid
 from collections import deque
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from typing import Any
 
 log = logging.getLogger("boveda.events")
@@ -30,7 +30,7 @@ class LiveFeed:
     def push(self, kind: str, **data: Any) -> dict:
         self._seq += 1
         item = {"seq": self._seq, "node": self.node_id,
-                "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+                "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
                 "kind": kind, **data}
         self._items.append(item)
         return item

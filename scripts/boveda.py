@@ -355,6 +355,26 @@ def node_action(action: str):
     def run(a: argparse.Namespace) -> None:
         if action in PROCESS_ACTIONS and a.node in _local_nodes():  # nodo del modo local: señales al proceso
             return _local_proc(a.node, action)
+        if action in ("stop", "kill", "restart"):
+            current = (CONN.current or CONN.pick()).rstrip("/")
+            cluster = CONN.json("GET", "/cluster/nodes")
+            members = cluster["nodes"]
+            target = next((n for n in members if n["node_id"] == a.node), None)
+            target_url = (target or {}).get("public_url") or (target or {}).get("url", "")
+            if target_url.rstrip("/") == current:
+                if CONN.fixed:
+                    raise CliError(f"{action} {a.node}: el coordinador --via es el nodo que se va a detener; "
+                                   "elige otro coordinador")
+                alternatives = [
+                    (n.get("public_url") or n["url"]).rstrip("/")
+                    for n in members
+                    if n["node_id"] != a.node and n["health"] == "HEALTHY"
+                    and n["membership"] != "DECOMMISSIONED"
+                ]
+                coordinator = next((url for url in alternatives if CONN._alive(url)), None)
+                if coordinator is None:
+                    raise CliError(f"{action} {a.node}: no hay otro nodo HEALTHY que pueda coordinar la acción")
+                CONN.current = coordinator
         data = CONN.json("POST", f"/cluster/nodes/{a.node}/{action}")
         if ARGS.json:
             return out_json(data)

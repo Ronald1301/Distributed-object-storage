@@ -20,7 +20,7 @@ import re
 import time
 import uuid
 from collections.abc import AsyncIterator, Iterator
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 BLOB_ID_RE = re.compile(r"^[0-9A-HJKMNP-TV-Z]{26}$")  # ULID (evita path traversal)
@@ -102,7 +102,7 @@ class BlobStore:
                         "object_id": object_id,
                         "sha256": actual,
                         "size": size,
-                        "stored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                        "stored_at": datetime.now(UTC).isoformat(timespec="seconds"),
                     },
                     fh,
                 )
