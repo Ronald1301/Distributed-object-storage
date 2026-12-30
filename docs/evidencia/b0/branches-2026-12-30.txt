@@ -1,0 +1,15 @@
+﻿  docs/1-restaura-orientacion   df57927 [origin/docs/1-restaura-orientacion: gone] add agreements
+  docs/34-r9-ai-use             9f17908 [origin/docs/34-r9-ai-use: gone] Merge ray-prototype into R9 branch and resolve docs conflict
+  docs/34-ray-status-ui         777d985 [origin/docs/34-ray-status-ui: gone] docs: sincroniza estado de Ray y UI
+* docs/b0-link-main             e3b35fd [origin/docs/b0-link-main] docs: archiva evidencia y estado B0
+  docs/plan-fase2-boveda        57693ed [origin/docs/plan-fase2-boveda] docs: registra resultados de pruebas de Bóveda
+  feat/32-ray-driver            37c44c4 [origin/feat/32-ray-driver: gone] Merge pull request #59 from Ronald1301/feat/46-ray-quorum
+  feat/33-ray-experiments       9b1b7b9 [origin/feat/33-ray-experiments: gone] feat(r4): add visual reports and English experiment package
+  feat/45-storage-actor-restart 12833d2 [origin/feat/45-storage-actor-restart: gone] Completa reinicio descubrible de StorageNode (#45)
+  feat/46-ray-quorum            c7da35e [origin/feat/46-ray-quorum: gone] docs(p16): clean experiment report whitespace
+  feat/65-ray-ui-adapter        63ad818 [origin/feat/65-ray-ui-adapter: gone] Integra main y resuelve conflictos (#65)
+  feat/native-v2-boveda         bd7a01d [origin/feat/native-v2-boveda] refactor ui.
+  main                          266533f [origin/main] Merge pull request #67 from Ronald1301/docs/plan-fase2-boveda
+  native-v1                     affc1e6 [origin/native-v1] Merge pull request #40 from Ronald1301/docs/r1-baseline-scenario
+  native-v2                     266533f [origin/native-v2] Merge pull request #67 from Ronald1301/docs/plan-fase2-boveda
+  ray-prototype                 9829c1c [origin/ray-prototype] Merge pull request #63 from Ronald1301/docs/37-38-arquitectura-mapa

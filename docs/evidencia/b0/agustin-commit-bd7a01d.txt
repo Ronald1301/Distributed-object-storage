@@ -1,0 +1,21 @@
+﻿commit bd7a01d57daa48d702f37585ac1d8037c22fcca4
+Author:     Agustin A. Carbajal Romero <agustin030902@gmail.com>
+AuthorDate: Wed Dec 30 09:23:30 2026 -0400
+Commit:     Agustin A. Carbajal Romero <agustin030902@gmail.com>
+CommitDate: Wed Dec 30 09:23:30 2026 -0400
+
+    refactor ui.
+
+ README.md                      |   6 +-
+ docs/fase2/GUIA_CLI.md         |  25 ++-
+ docs/fase2/diseno.md           |   4 +-
+ node/app/api_cluster.py        |  32 +--
+ node/app/config.py             |   2 +
+ node/app/local_admin.py        | 249 +++++++++++++++++++++++
+ node/app/node.py               |   4 +
+ node/app/server.py             |   5 +
+ node/app/static/ejemplos.js    | 443 +++++++++++++++++++++++++++++++++++++++++
+ node/app/static/ui.html        |  85 ++++++--
+ node/tests/test_local_admin.py |  88 ++++++++
+ scripts/boveda.py              |   7 +-
+ 12 files changed, 905 insertions(+), 45 deletions(-)
