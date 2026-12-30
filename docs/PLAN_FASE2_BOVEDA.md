@@ -12,7 +12,7 @@
 | `native-v1` | Línea base FastAPI/PostgreSQL | Protegida; mantener congelada para comparación. |
 | `ray-prototype` | Referencia de la Fase 1 | Protegida; mantenerla como referencia. |
 | `native-v2` | Integración de Bóveda antes de la entrega | Creada desde el `main` actualizado por el PR #67 y protegida el 29-dic. Tras validar Bóveda, su entrega se integrará en `main` mediante PR. |
-| `feat/native-v2-boveda` | Desarrollo de Bóveda | Un commit de Agustín, sin PR; conservar como trabajo de Fase 2. |
+| `feat/native-v2-boveda` | Desarrollo de Bóveda | Actualizada al commit `bd7a01d` de Agustín; todavía no tiene PR hacia `native-v2`. |
 
 Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. La rama temporal `docs/plan-fase2-boveda` quedó integrada por el PR #67 y no se elimina automáticamente.
 
@@ -33,6 +33,8 @@ Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo doc
 - El trabajo de Bóveda se mantiene en `feat/native-v2-boveda`, se integra primero en `native-v2` por PR y, una vez validado para entrega, se integra en `main` por PR. Así el enlace público existente sigue siendo el destino de entrega del equipo.
 - El PR #67 se fusionó como merge commit en `main` (`266533f`). No tenía aprobaciones registradas; se hizo el merge con autorización de Ronald y se restauró inmediatamente la aplicación de reglas a administradores.
 - `native-v2` se creó y publicó desde ese commit. Tiene PR obligatorio, una aprobación de CODEOWNER, reglas aplicadas a administradores y force-push/borrado bloqueados.
+- Agustín actualizó después `feat/native-v2-boveda` con `bd7a01d`: añadió administración de nodos como procesos locales, integró esa administración con la API y la UI, añadió ejemplos ejecutables a la interfaz, documentó el modo local y añadió tests para el ciclo de vida de esos procesos. El commit anterior (`d58ea0f`) es el reemplazo amplio por Bóveda.
+- El `native-v2` creado desde `main` aún conserva los artefactos de la versión Ray porque es la base limpia del PR. La rama de Agustín elimina esos archivos; la integración todavía no ha ocurrido.
 
 ## Plan de ejecución y dependencias
 
@@ -57,6 +59,19 @@ La evidencia cruda de B0 está en [`docs/evidencia/b0/`](evidencia/b0/): respues
 - La carpeta `node/` visible localmente no está versionada en `native-v2`; no se ejecutó allí la suite de Bóveda. La campaña de Bóveda en Linux y su e2e quedan **NO EJECUTADO** hasta que se prepare la rama con el código correspondiente y un entorno Linux/Docker disponible.
 - El resumen de una ejecución anterior en Windows, del 17-dic, no tiene salida cruda archivada. Por esa razón se retira como evidencia de aceptación y se debe repetir en Linux; sus cifras y diagnósticos anteriores no se usan como resultados verificados en este plan.
 - `native-v2`, creada desde `main`, aún contiene artefactos versionados de la etapa Ray: `ray_proto/`, `requirements-ray-ui.txt`, `gateway/app/ray_main.py` y referencias en `gateway/app/ray_backend.py`. No se instaló ni ejecutó ese software en B0. Hay que retirar/desacoplar esos restos durante B1–B6 antes de considerar nativa la rama.
+
+## Estado de la rama de Agustín — 30 de diciembre de 2026
+
+- `git fetch --all` encontró `bd7a01d` y la referencia local `feat/native-v2-boveda` se adelantó de forma fast-forward a ese commit. Las ramas remotas activas quedan descargadas; las ramas locales que ya no tienen rama remota se conservaron.
+- La rama contiene el sistema Bóveda bajo `node/` y elimina `gateway/`, `storage-node/`, `ray_proto/` y `requirements-ray-ui.txt`. No añadió dependencias a `node/requirements.txt` en el último commit.
+- No hay PR abierto para Bóveda. `native-v2` y `feat/native-v2-boveda` divergen desde el `main` anterior al merge #67; el PR de Bóveda debe apuntar a `native-v2` y todavía necesita revisión.
+- En Windows, la suite completa del commit `bd7a01d` ejecutó 95 tests y terminó con 3 fallos. La salida cruda está en `agustin-unittest.stderr.txt` y `agustin-unittest.exit-code.txt`:
+  - Dos fallos de CLI (`test_echo_sleep_and_shell`, `test_optional_and_expected_failures`) dependen de `true`/`false` como comandos del shell Unix; en esta ejecución de Windows `!true` falló. Queda decidir si se corrige portabilidad o se documenta tras ejecutar en Linux.
+  - `test_ten_nodes_many_objects_two_crashes_and_recovery` falló en la convergencia después de reiniciar las dos víctimas. El informe de `n1` marcó los demás nodos como `DOWN` y dejó 31 objetos subreplicados. La causa raíz no está aislada; este escenario no se da por aprobado.
+- La salida también contiene avisos de `PermissionError` durante limpieza final de algunos temporales de Windows. No aparecen como errores de unittest en el resumen, pero deben revisarse en una ejecución Linux antes de clasificar el resultado como limpio.
+- `ruff check node` encontró 3 `UP017` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se cambiaron tests ni código para ocultar esos resultados.
+- E2E: **NO EJECUTADO**; Docker no pudo conectar con `dockerDesktopLinuxEngine`. La comprobación y su salida están en `docker-server-check.txt`.
+- GitHub no muestra PRs abiertos. Los issues abiertos siguen pendientes de auditoría; su listado y la salida de consulta están en `github-open-issues.json`.
 
 ## Issues abiertos en GitHub
 

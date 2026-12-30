@@ -1,0 +1,121 @@
+﻿ .gitignore                                    |    3 +
+ AGENTS.md                                     |   86 +-
+ README.md                                     |  584 +++---------
+ boveda                                        |   12 +
+ boveda.cmd                                    |   10 +
+ docker-compose.yml                            |  200 ++---
+ docs/COMANDOS.md                              |    4 +
+ docs/DEMO.md                                  |    4 +
+ docs/DISENO.md                                |    4 +
+ docs/INFORME_TECNICO.md                       |    4 +
+ docs/MANUAL_USUARIO.md                        |    4 +
+ docs/fase2/GUIA_CLI.md                        |  564 ++++++++++++
+ docs/fase2/diseno.md                          |  320 +++++++
+ escenarios/archivo.txt                        |   36 +-
+ escenarios/caida-nodo.txt                     |   45 +-
+ escenarios/corrupcion.txt                     |   17 +
+ escenarios/demo-completa.txt                  |   94 +-
+ escenarios/escalar.txt                        |   27 +
+ escenarios/membresia.txt                      |   39 +-
+ escenarios/objeto-grande.txt                  |   10 +
+ escenarios/particion.txt                      |   30 +
+ escenarios/ray/README.md                      |   45 -
+ escenarios/red-lenta.txt                      |   13 +
+ escenarios/sin-spof.txt                       |   39 +
+ gateway/.dockerignore                         |    4 -
+ gateway/Dockerfile                            |   18 -
+ gateway/app/api_cluster.py                    |  164 ----
+ gateway/app/api_objects.py                    |  192 ----
+ gateway/app/config.py                         |   74 --
+ gateway/app/db.py                             |  168 ----
+ gateway/app/events.py                         |   44 -
+ gateway/app/health_monitor.py                 |   54 --
+ gateway/app/ids.py                            |   48 -
+ gateway/app/live.py                           |   38 -
+ gateway/app/main.py                           |  183 ----
+ gateway/app/membership.py                     |  248 -----
+ gateway/app/metadata.py                       |  380 --------
+ gateway/app/objects_service.py                |  312 -------
+ gateway/app/ray_backend.py                    |  239 -----
+ gateway/app/ray_main.py                       |  323 -------
+ gateway/app/reconciler.py                     |  679 --------------
+ gateway/app/services.py                       |   35 -
+ gateway/app/static/ui.html                    |  908 -------------------
+ gateway/app/storage_client.py                 |  115 ---
+ gateway/requirements.txt                      |    4 -
+ gateway/tests/fakes.py                        |  374 --------
+ gateway/tests/test_ray_ui_adapter.py          |  207 -----
+ gateway/tests/test_reconciler.py              |  281 ------
+ node/.dockerignore                            |    5 +
+ {storage-node => node}/Dockerfile             |    7 +-
+ {gateway => node}/app/__init__.py             |    0
+ node/app/api_cluster.py                       |  414 +++++++++
+ node/app/api_internal.py                      |  149 ++++
+ node/app/api_objects.py                       |  188 ++++
+ {storage-node => node}/app/blob_store.py      |   98 +-
+ node/app/config.py                            |  152 ++++
+ node/app/coordinator.py                       |  412 +++++++++
+ node/app/docker_admin.py                      |  184 ++++
+ {gateway => node}/app/errors.py               |    0
+ node/app/faults.py                            |   45 +
+ node/app/hlc.py                               |   82 ++
+ node/app/ids.py                               |   59 ++
+ node/app/live.py                              |   57 ++
+ node/app/local_admin.py                       |  249 ++++++
+ node/app/local_ops.py                         |  190 ++++
+ node/app/main.py                              |   14 +
+ node/app/membership.py                        |  254 ++++++
+ node/app/meta_store.py                        |  270 ++++++
+ node/app/node.py                              |  210 +++++
+ {gateway => node}/app/placement.py            |    2 +-
+ node/app/repair.py                            |  316 +++++++
+ {gateway => node}/app/responses.py            |    0
+ node/app/rpc.py                               |  233 +++++
+ node/app/server.py                            |   79 ++
+ node/app/static/ejemplos.js                   |  443 +++++++++
+ node/app/static/ui.html                       |  663 ++++++++++++++
+ {storage-node => node}/requirements.txt       |    0
+ {gateway => node}/tests/__init__.py           |    0
+ node/tests/harness.py                         |  166 ++++
+ node/tests/test_building_blocks.py            |  200 +++++
+ node/tests/test_cli.py                        |  108 +++
+ node/tests/test_cluster_basic.py              |  164 ++++
+ node/tests/test_cluster_failures.py           |  278 ++++++
+ node/tests/test_cluster_membership.py         |  177 ++++
+ node/tests/test_cluster_partition.py          |  123 +++
+ node/tests/test_docker_admin.py               |  126 +++
+ node/tests/test_local_admin.py                |   88 ++
+ {gateway => node}/tests/test_placement.py     |    8 +-
+ {gateway => node}/tools/__init__.py           |    0
+ {gateway => node}/tools/simulate_placement.py |   22 +-
+ ray_proto/__init__.py                         |    1 -
+ ray_proto/driver.py                           |  588 ------------
+ ray_proto/experiments/__init__.py             |    1 -
+ ray_proto/experiments/actor_failure.py        |  125 ---
+ ray_proto/experiments/actor_retry.py          |   82 --
+ ray_proto/experiments/common.py               |  175 ----
+ ray_proto/experiments/concurrent_put.py       |  161 ----
+ ray_proto/experiments/course_gap_scenarios.py |  466 ----------
+ ray_proto/experiments/driver_operations.py    |  608 -------------
+ ray_proto/experiments/latency.py              |   73 --
+ ray_proto/experiments/ray_wait.py             |   66 --
+ ray_proto/experiments/render_reports.py       |   32 -
+ ray_proto/init_ui_actors.py                   |   89 --
+ ray_proto/metadata_actor.py                   |  709 ---------------
+ ray_proto/metadata_log.py                     |  219 -----
+ ray_proto/storage_actor.py                    |  190 ----
+ ray_proto/tests/__init__.py                   |    1 -
+ ray_proto/tests/e2e_test.py                   |  380 --------
+ ray_proto/tests/test_experiment_reports.py    |   41 -
+ ray_proto/tests/test_metadata_actor.py        |  424 ---------
+ ray_proto/tests/test_metadata_ray.py          |  270 ------
+ ray_proto/tests/test_storage_actor.py         |  196 ----
+ requirements-ray-ui.txt                       |    3 -
+ scripts/boveda.py                             | 1192 +++++++++++++++++++++++++
+ scripts/demo.sh                               |  110 ---
+ scripts/p16.py                                |  508 -----------
+ storage-node/.dockerignore                    |    4 -
+ storage-node/app/__init__.py                  |    0
+ storage-node/app/main.py                      |  198 ----
+ tests/e2e_test.py                             |  462 ++++------
+ 120 files changed, 8984 insertions(+), 11911 deletions(-)
