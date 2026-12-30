@@ -13,7 +13,7 @@
 | `ray-prototype` | Referencia de la Fase 1 | Protegida; mantenerla como referencia. |
 | `native-v2` | Rama temporal anterior | Creada desde `main` y protegida el 29-dic. Se retirará después de integrar Bóveda en `main`; no se borrará antes. |
 | `feat/native-v2-boveda` | Fuente de Bóveda | Actualizada al commit `bd7a01d` de Agustín. Su contenido ya está integrado localmente en `merge/boveda-to-main`, rama preparada para proponer el PR a `main`. |
-| `merge/boveda-to-main` | Integración propuesta | Combina `main`, el árbol completo de Bóveda y la evidencia B0. El PR aún no está abierto; `main` remoto no ha cambiado. |
+| `merge/boveda-to-main` | Integración propuesta | Publicada en GitHub; combina `main`, el árbol completo de Bóveda y la evidencia B0. El PR aún no está abierto; `main` remoto no ha cambiado. |
 
 Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. La rama temporal `docs/plan-fase2-boveda` quedó integrada por el PR #67 y no se elimina automáticamente.
 
@@ -65,7 +65,7 @@ La evidencia cruda de B0 está en [`docs/evidencia/b0/`](evidencia/b0/): respues
 
 - `git fetch --all` encontró `bd7a01d` y la referencia local `feat/native-v2-boveda` se adelantó de forma fast-forward a ese commit. Las ramas remotas activas quedan descargadas; las ramas locales que ya no tienen rama remota se conservaron.
 - La rama contiene el sistema Bóveda bajo `node/` y elimina `gateway/`, `storage-node/`, `ray_proto/` y `requirements-ray-ui.txt`. No añadió dependencias a `node/requirements.txt` en el último commit.
-- No había PR abierto para Bóveda. La integración local `merge/boveda-to-main` parte de `main`, conserva el árbol de `feat/native-v2-boveda` y añade la evidencia B0. El PR preparado debe apuntar a `main` y requiere revisión antes del merge.
+- No había PR abierto para Bóveda. La rama publicada `merge/boveda-to-main` parte de `main`, conserva el árbol de `feat/native-v2-boveda` y añade la evidencia B0. El PR preparado debe apuntar a `main` y requiere revisión antes del merge.
 - En Windows, la suite completa del commit `bd7a01d` ejecutó 95 tests y terminó con 3 fallos. La salida cruda está en `agustin-unittest.stderr.txt` y `agustin-unittest.exit-code.txt`:
   - Dos fallos de CLI (`test_echo_sleep_and_shell`, `test_optional_and_expected_failures`) dependen de `true`/`false` como comandos del shell Unix; en esta ejecución de Windows `!true` falló. Queda decidir si se corrige portabilidad o se documenta tras ejecutar en Linux.
   - `test_ten_nodes_many_objects_two_crashes_and_recovery` falló en la convergencia después de reiniciar las dos víctimas. El informe de `n1` marcó los demás nodos como `DOWN` y dejó 31 objetos subreplicados. La causa raíz no está aislada; este escenario no se da por aprobado.
