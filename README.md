@@ -147,8 +147,9 @@ python3 tests/e2e_test.py        # con un clúster de ≥ 4 nodos levantado
 ## ai_use — Declaración de uso de inteligencia artificial
 
 - **Herramientas registradas:** OpenAI Codex y Claude Code (Anthropic).
-- **Uso de Codex:** explorar el repositorio, preparar y revisar cambios de código, redactar y
-  mantener documentación, y preparar guiones de experimentación (versiones anteriores y Fase 1).
+- **Uso de Codex:** explorar el repositorio, preparar y revisar cambios de código, diagnosticar
+  fallos de pruebas, ejecutar y registrar validaciones, redactar y mantener documentación, y
+  preparar guiones de experimentación (versiones anteriores y Fase 1).
 - **Uso de Claude Code:** en la versión final (Bóveda), redactar y probar código del nodo, la
   consola, la interfaz web, los tests y los guiones de escenarios, y la documentación de
   `docs/fase2/`.

@@ -65,17 +65,17 @@ class LocalAdmin:
         self._children = [c for c in self._children if c.poll() is None]
         if os.name == "nt":
             return {k: "running" if _port_open(i["port"]) else "exited" for k, i in infos.items()}
-        pids = [str(i["pid"]) for i in infos.values() if i.get("pid")]
-        seen: dict[int, tuple[str, str]] = {}
-        if pids:
-            out = subprocess.run(["ps", "-ww", "-o", "pid=,stat=,command=", "-p", ",".join(pids)],
-                                 capture_output=True, text=True, check=False).stdout
-            for line in out.splitlines():
-                pid, stat, command = (line.split(None, 2) + ["", ""])[:3]
-                seen[int(pid)] = (stat, command)
         states = {}
         for node_id, info in infos.items():
-            stat, command = seen.get(info.get("pid") or 0, ("", ""))
+            pid = info.get("pid")
+            try:
+                command = " ".join(
+                    os.fsdecode(arg) for arg in Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0") if arg
+                )
+                statline = Path(f"/proc/{pid}/stat").read_text()
+                stat = statline[statline.rfind(")") + 2:statline.rfind(")") + 3]
+            except (OSError, ValueError, TypeError):
+                command, stat = "", ""
             mine = "app.main:app" in command and f"--port {info['port']}" in command
             states[node_id] = "exited" if not mine else "paused" if stat.startswith("T") else "running"
         return states
