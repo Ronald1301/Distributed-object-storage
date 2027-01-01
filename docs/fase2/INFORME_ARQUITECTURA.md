@@ -49,7 +49,7 @@ perder escrituras confirmadas; por qué se necesita W=3 para dos fallos se razon
 
 | Operación | Resultado observable |
 |---|---|
-| `PUT` | **2xx** (201 si crea, 200 si sustituye): el objeto completo, con los bloques verificados, y su registro de metadatos están en almacenamiento estable (`fsync`) en **al menos W nodos distintos**. **503**: no se publicó nada y la versión anterior sigue intacta. **422**: un bloque llegó con un SHA-256 distinto y no se guardó |
+| `PUT` | **2xx** (201 si crea, 200 si sustituye): el objeto completo, con los bloques verificados, y su registro de metadatos están en almacenamiento estable (`fsync`) en **al menos W nodos distintos**. **503 antes de publicar metadatos**: no se inicia una versión nueva y la versión anterior se conserva. **503 durante la publicación de metadatos**: resultado incierto; puede haber registros nuevos en algunos nodos, aunque no se alcanzó W. **422**: un bloque llegó con un SHA-256 distinto y no se guardó |
 | `GET` | Los bytes del objeto con el **sello mayor** entre los nodos consultados, con cada bloque verificado por SHA-256 **antes** de enviarse. **404** si el registro ganador es una lápida o no existe. **503** si no se puede confirmar (responden menos de R nodos) |
 | `DELETE` | **204**, exista o no el objeto (idempotente). Escribe una lápida con quórum W |
 | `HEAD` | Metadatos (tamaño, ETag SHA-256, tipo, metadatos de usuario, versión) |
@@ -61,12 +61,16 @@ perder escrituras confirmadas; por qué se necesita W=3 para dos fallos se razon
 
 1. *Integridad:* nunca se sirve un bloque cuyo SHA-256 no coincide; una copia corrupta se descarta
    y se repone (`diseno.md` §10).
-2. *Atomicidad de publicación:* un objeto nuevo escribe bloques nuevos y **después** publica el
-   registro que los referencia; un PUT que no alcanza W no publica nada.
+2. *Orden de publicación:* un objeto nuevo escribe bloques antes de publicar el registro que los
+   referencia. Si no se alcanza W al guardar bloques, no se intenta publicar metadatos. Si la fase
+   de metadatos queda por debajo de W, el resultado es incierto: pueden quedar algunos registros
+   nuevos y el cliente recibe 503. El sistema no ofrece atomicidad global frente a ese caso.
 3. *Durabilidad del ACK:* un 2xx implica W copias completas y con `fsync`.
 4. *Determinismo de versiones:* dos nodos que comparan las mismas versiones eligen siempre la misma
    ganadora (orden total por sello `"<ms>.<contador>.<nodo>"`).
-5. *Las lápidas no se «resucitan»:* una lápida lleva un sello mayor que la versión que borra.
+5. *Lápidas mientras se conservan:* una lápida lleva un sello posterior a la versión que borra y
+   evita que esa versión gane mientras la lápida siga replicada. Tras `TOMBSTONE_TTL`, la GC puede
+   eliminarla; un nodo que vuelva más tarde con una versión antigua puede hacerla reaparecer.
 
 **Disponibilidad y rendimiento (se declaran como objetivos, no como garantías absolutas):**
 
@@ -114,7 +118,7 @@ La tabla parte de `docs/fase1/mapa-dependencias.md` (Ray 2.60.1 en la Fase 1).
 | 2 | Encontrar los servicios (actores con nombre, registro de nombres) | **Membresía por gossip.** Un nodo nuevo arranca con `SEEDS` (cualquier nodo vivo sirve), se anuncia y el gossip push-pull propaga la tabla de miembros (`membership.py`). No hay registro central |
 | 3 | Serializar las mutaciones de metadatos (un actor síncrono `MetadataService`, SPOF declarado) | **Ningún componente serializa.** Cada réplica fusiona registros por sello HLC con merge idempotente y conmutativo en SQLite (`meta_store.py`); el orden lo da el sello, no un actor único |
 | 4 | Reintentar tareas que fallan (`max_retries`) | **El coordinador.** Si un destino falla, usa el siguiente de la lista de preferencia (*sloppy quorum*); las lecturas prueban otra copia. Los reintentos del cliente se tratan en 3.1 |
-| 5 | Resultado ambiguo de una llamada a actor (¿se ejecutó?) | **Quórum y publicación en dos fases.** Los bloques se escriben antes que el registro; si no se alcanza W, no se publica nada (503) y los bloques sueltos los recoge la GC como huérfanos tras `ORPHAN_GRACE`. El merge LWW es idempotente |
+| 5 | Resultado ambiguo de una llamada a actor (¿se ejecutó?) | **Orden por fases, sin garantía exactly-once.** Los bloques se escriben antes que el registro. Si falla el quórum de bloques no se inicia la publicación; si fallan ACK durante la publicación, puede haber metadatos nuevos en algunos nodos y el cliente recibe 503 con resultado incierto. Los bloques sin registro se recogen tras `ORPHAN_GRACE`; el merge LWW es idempotente |
 | 6 | Esperar W confirmaciones (`ray.wait`) | **El coordinador**, con `rpc.gather` y conteo explícito de respuestas correctas frente a `write_quorum` (`coordinator.py`) |
 | 7 | Réplicas en nodos distintos (`SPREAD`, afinidad de nodo) | **HRW:** las N réplicas se toman de un ranking de nodos, por construcción en nodos distintos (`placement.py`) |
 | 8 | Mover los bytes (`ObjectRef`, object store) | **HTTP entre nodos**, troceado en bloques de 4 MB con SHA-256 por bloque, con memoria acotada a un bloque cada vez |
@@ -143,19 +147,24 @@ defecto de `docker-compose.yml`.
   diagnóstico; hacia los pares, `put_blob`, `put_records`, `get_record`, `get_blob`.
 - **Estado:** ninguno propio duradero; usa el disco y los metadatos locales y la tabla de miembros.
 - **Dependencias:** `membership` (candidatos vivos), `placement`, `rpc`, `blob_store`, `meta_store`, `hlc`.
-- **Protocolo:** PUT (apartado 4.1): calcular `object_id` y destinos → leer metadatos actuales con
-  quórum R → enviar cada bloque a todos los destinos en paralelo → si hay menos de W destinos
-  completos, 503 sin publicar → enviar el registro → responder con W confirmaciones. GET (4.2).
-- **Cómo decide:** los destinos son los N primeros nodos **vivos** en la lista HRW del objeto; el
-  sello de la nueva versión es mayor que el de la que sustituye porque el HLC observa el sello leído.
+- **Protocolo:** PUT (apartado 4.1): calcula `object_id` y destinos, inicia una lectura previa de
+  metadatos, escribe bloques y, si consigue W destinos completos, publica el registro. Un fallo de
+  quórum de bloques devuelve 503 antes de publicar. Un fallo de ACK de metadatos también devuelve
+  503, pero con resultado incierto porque algunos destinos podrían haber aplicado el registro. GET (4.2).
+- **Cómo decide:** los destinos son los N primeros nodos **vivos** en la lista HRW del objeto. El
+  coordinador intenta observar el sello previo para emitir uno posterior; si la lectura previa falla,
+  el helper actual la convierte en `None` y el PUT puede continuar sin haber observado esa versión.
 - **Por qué:** sin líder, cualquier nodo puede coordinar; el quórum fija la garantía de durabilidad.
-- **Fallos:** si un destino falla un bloque, queda fuera; si quedan menos de W, aborta (503). En
-  lectura, si una copia está corrupta o no responde, prueba la siguiente. Si cae el coordinador a mitad
-  de un PUT, el cliente ve un error de conexión; la versión anterior sigue intacta y los bloques
-  sueltos los recoge la GC. Si el nodo que el cliente usa cae, la consola cambia a otro nodo.
+- **Fallos:** si un destino falla un bloque, queda fuera; si quedan menos de W destinos completos,
+  aborta antes de publicar metadatos (503). En lectura, si una copia está corrupta o no responde,
+  prueba la siguiente. Si cae el coordinador antes de publicar metadatos, los bloques escritos pueden
+  quedar huérfanos y la GC los recoge. Si la caída ocurre durante la publicación del registro, el
+  cliente puede desconocer si algunos nodos aplicaron la versión. Si cae el nodo que usa el cliente,
+  la consola intenta cambiar a otro nodo.
 - **Reintentos del cliente:** **no hay clave de idempotencia en el PUT** (no se encontró en
-  `node/app`): reintentar un PUT crea otra versión con el mismo contenido y gana la de mayor sello;
-  el estado final es el mismo. `DELETE` sí es idempotente (204 exista o no).
+  `node/app`): reintentar un PUT puede crear otra versión. Si el contenido es el mismo, los
+  bytes coinciden, pero no hay deduplicación; una escritura concurrente o una lectura previa
+  fallida puede cambiar el resultado. `DELETE` sí es idempotente (204 exista o no).
 
 ### 3.2 Ubicación (`placement.py`)
 
@@ -223,12 +232,14 @@ defecto de `docker-compose.yml`.
 - **Entradas/salidas:** `now()` devuelve `"<ms>.<contador>.<nodo>"`; `observe(sello)` lo adelanta.
 - **Estado:** último sello emitido, en memoria.
 - **Dependencias:** reloj del sistema.
-- **Protocolo:** el coordinador observa el sello leído antes de crear el suyo.
+- **Protocolo:** el coordinador intenta observar el sello leído antes de crear el suyo; actualmente,
+  si la lectura previa falla, `_safe_previous` devuelve `None` y la escritura puede continuar.
 - **Cómo decide:** compara sellos como texto; el mayor gana.
-- **Por qué:** una escritura que *conoce* a la anterior siempre gana aunque los relojes difieran;
-  el desempate entre concurrentes es determinista.
+- **Por qué:** una escritura que *conoce* a la anterior emite un sello posterior; el desempate entre
+  sellos concurrentes es determinista. Esto no asegura que una escritura posterior gane si el
+  coordinador no pudo leer la versión previa o si un reloj físico está muy adelantado.
 - **Fallos:** el estado del HLC está en memoria y se reinicia junto con el proceso. Al sobrescribir
-  una clave, el coordinador lee la versión anterior y observa su sello antes de emitir el nuevo;
+  una clave, el coordinador intenta leer la versión anterior y observar su sello; si esa lectura falla, puede continuar sin observarlo;
   no se afirma que el HLC reconstruya al arrancar el máximo sello de todos los registros locales.
   Un reloj muy adelantado gana los empates entre escrituras *concurrentes* (limitación declarada).
 
@@ -304,10 +315,10 @@ N=5, W=3, R=3 en un clúster de 7 nodos sanos, y después `GET bucket/foto` envi
 | 1 | cliente → `node2` | `PUT /buckets/bucket/objects/foto` (cuerpo de 6 MB). `node2` pasa a ser **coordinador** de esta petición | — |
 | 2 | `node2` | Valida nombres; calcula `object_id = SHA-256(bucket\0clave)` (base32 Crockford) | — |
 | 3 | `node2` | Calcula la lista HRW y toma los 5 primeros nodos **vivos** como destinos | — |
-| 4 | `node2` → destinos | Lee en paralelo el registro actual con quórum R; el HLC observa el sello leído para que el nuevo sea mayor | reloj de `node2` |
+| 4 | `node2` → destinos | Inicia una lectura previa del registro actual mientras recibe el cuerpo; si obtiene uno, el HLC observa su sello. Si la lectura no alcanza R, `_safe_previous` devuelve `None` y el PUT puede continuar sin observar la versión anterior | reloj de `node2` |
 | 5 | `node2` | Trocea el cuerpo: dos bloques (4 MB + 2 MB), con SHA-256 cada uno | — |
 | 6 | `node2` → 5 destinos | `put_blob` de cada bloque, en paralelo. Cada destino recalcula el SHA-256; si no coincide, 422 y nada queda en disco; si coincide, escribe en `tmp/`, `fsync` y `rename` | bloques nuevos en disco de cada destino |
-| 7 | `node2` | Si menos de W=3 destinos tienen **todos** los bloques: 503, **no se publica nada**, la versión anterior sigue intacta | — |
+| 7 | `node2` | Si menos de W=3 destinos tienen **todos** los bloques: 503 antes de iniciar la publicación de metadatos; la versión anterior no se sustituye en esa fase | — |
 | 8 | `node2` | Crea el registro: nuevo `version_id` (ULID), sello HLC, ETag (SHA-256 del objeto), lista de bloques | — |
 | 9 | `node2` → destinos | `put_records`: cada destino fusiona por sello en su SQLite con `fsync` | fila de metadatos en cada destino |
 | 10 | `node2` | Con W=3 confirmaciones, responde **201** (o 200 si sustituía) | — |
@@ -335,39 +346,40 @@ N=5, W=3, R=3 en un clúster de 7 nodos sanos, y después `GET bucket/foto` envi
   **temporal** (`kill`/`stop`, el disco sobrevive y el nodo vuelve con `start`) o **permanente**
   (`remove --wipe --forget`, el disco se pierde).
 - **Proceso:** cada nodo ejecuta un único proceso del sistema operativo. Los procesos lógicos que
-  aloja (API, coordinador, heartbeat, gossip, reparación, scrub) son tareas del mismo proceso, de
-  modo que **en Bóveda el fallo de un proceso es el de su nodo**, con una diferencia relevante:
-  un proceso que muere con disco intacto se recupera **sin re-replicar**, mientras que un nodo
-  perdido con su disco obliga a re-replicar. Por eso la matriz de pares distingue ambos casos.
+  aloja (API, coordinador, heartbeat, gossip, reparación, scrub) son tareas del mismo proceso.
+  Por tanto, no son dos componentes independientes: la caída del proceso equivale a que ese nodo
+  deje de responder. Para la recuperación importa si se conserva su disco: una parada temporal
+  permite que vuelva y sincronice; si se pierde el disco, hay que re-replicar.
 
-### 5.2 Por qué el diseño cubre cualquier par
+### 5.2 Argumento de diseño para pares de fallos
 
-**Argumento estructural.** Todos los nodos son iguales y ninguno tiene un rol único: cualquier
-nodo coordina, guarda datos, tiene metadatos, detecta fallos y repara. No existe un componente cuyo
-par de fallos sea distinto por ser «el componente central». Los pares solo se diferencian por
-**su relación con las réplicas de cada objeto**, y eso da tres clases (con N=5, W=3, R=3):
+**Argumento bajo el modelo declarado, no matriz exhaustiva de pruebas.** Todos los nodos son iguales
+ y ninguno tiene un rol único: cualquier nodo puede coordinar, guardar datos, detectar fallos y
+reparar. Para un objeto con siete nodos disponibles y N=5/W=3/R=3, el análisis de dos nodos que
+dejen de responder se agrupa según cuántos de ellos estaban entre sus réplicas deseadas:
 
-| Clase del par | Efecto sobre un objeto | Comportamiento |
+| Clase del par | Efecto sobre un objeto | Comportamiento esperado |
 |---|---|---|
-| Ninguno de los dos es réplica del objeto | Ninguno | Sin cambios |
-| Uno es réplica | Quedan 4 copias | Lectura y escritura con quórum completo; el PUT usa el siguiente de la lista (*sloppy quorum*) |
-| Ambos son réplica | Quedan 3 copias = R | La lectura aún alcanza R (los nodos vivos responden, también los que no guardan el objeto y contestan «no lo tengo»); la escritura usa los siguientes candidatos vivos y se entrega después (*hinted handoff*) |
+| Ninguno de los dos es réplica del objeto | No se pierde copia deseada | Los cinco responsables permanecen disponibles |
+| Uno es réplica | Quedan cuatro copias deseadas | Hay nodos suficientes para intentar leer y escribir con los quórums; un PUT puede usar el siguiente candidato vivo |
+| Ambos son réplica | Quedan tres copias deseadas, igual a R | La lectura puede reunir R respuestas; el PUT puede usar candidatos vivos sustitutos y la reparación/handoff debe completar la colocación |
 
-**Durabilidad de lo ya confirmado.** Un 2xx significa W copias completas. Con **W=3**, dos
-fallos destruyen como máximo 2 de ellas, así que **queda al menos una copia de cada
-escritura confirmada** y la reparación vuelve a N copias. Con los valores por defecto (W=2), un par
-de fallos puede destruir justo las dos copias confirmadas de una escritura reciente si la tercera
-aún no existe; por eso la tolerancia a dos fallos **se declara con N=5, W=3, R=3 (R+W>N)** y no
-con N=3/W=2/R=2.
+**Durabilidad de escrituras ya confirmadas.** Un 2xx implica W copias completas. Con W=3, dos
+fallos de nodo no pueden borrar las tres copias confirmadas a la vez, siempre que los fallos
+correspondan a nodos distintos y no haya daño adicional de disco. Con W=2, dos fallos sí podrían
+eliminar las dos copias confirmadas si la tercera todavía no existe. Por eso el razonamiento de
+tolerancia a dos fallos usa N=5/W=3/R=3, no la configuración por defecto N=3/W=2/R=2.
 
-**Disponibilidad.** Con 7 nodos y 2 caídos quedan 5 vivos ≥ W=3 y ≥ R=3, de modo que tanto PUT
-como GET siguen aceptando tráfico. El razonamiento vale igual para un par nodo + proceso, porque ambos
-fallos se manifiestan para los demás como un nodo no alcanzable.
+**Disponibilidad esperada.** Si dos procesos de nodo dejan de responder y los otros cinco siguen
+alcanzables entre sí, quedan cinco nodos, cantidad suficiente para intentar reunir W=3 y R=3. Es
+un argumento para ese modelo de fallo; no demuestra pérdida de un host físico, particiones que
+separen los quórums ni continuidad de una petición cuyo coordinador cae durante su ejecución.
 
-**Agrupación de pares con el mismo comportamiento:**
-(a) dos nodos temporales (disco intacto) — vuelven por anti-entropía, sin re-replicación de datos;
-(b) dos nodos permanentes (disco perdido) — re-replicación a N copias con los nodos que quedan;
-(c) uno temporal y otro permanente — ambos efectos a la vez.
+**Variantes de recuperación según persistencia:**
+(a) dos procesos detenidos temporalmente con discos intactos: al volver pueden sincronizarse;
+(b) dos discos perdidos: los nodos que permanecen deben reconstruir las copias;
+(c) uno temporal y uno con disco perdido: se combinan ambos caminos. Estas variantes no convierten
+los procesos lógicos dentro de un nodo en componentes independientes.
 
 ### 5.3 Recorrido de diseño para un par representativo
 
@@ -463,8 +475,9 @@ REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR
 | Dos nodos caídos y restaurados con disco intacto (Docker Desktop, N=5/W=3/R=3, 7 nodos) | **31/31 acciones correctas**; durante la caída hubo GET y PUT; tras volver, 7 objetos convergidos con 5 copias | `docs/evidencia/dos-fallos-2027-01-01.txt` |
 | Un nodo caído temporalmente y otro retirado con disco borrado (Docker Desktop, N=5/W=3/R=3, 7 nodos) | **21/21 acciones correctas**; GET y PUT durante el fallo; tras recuperar el temporal, 11 objetos convergidos con 5 copias | `docs/evidencia/dos-fallos-permanente-2027-01-01.txt` |
 
-Los escenarios se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
-`kill` se ejecutan secuencialmente, no en paralelo. En ambos, `check` mostró menos copias mientras
+La tabla conserva las ejecuciones registradas en las rutas de evidencia indicadas; no
+incorpora resultados de PRs posteriores que no están en este commit. Los escenarios de dos
+fallos se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
 los nodos estaban fuera; después de recuperar el nodo temporal y esperar la convergencia, todos los
 objetos comprobados tenían las cinco copias requeridas. La salida completa se conserva en las rutas
 de evidencia indicadas.
@@ -481,7 +494,7 @@ de evidencia indicadas.
   exige pasar `REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3` y al menos 7 nodos.
 - **LWW:** pierde una de dos escrituras concurrentes a la misma clave; no hay versiones hermanas.
 - **Relojes:** un reloj muy adelantado gana los empates entre escrituras concurrentes.
-- **Lápidas:** un nodo caído más de `TOMBSTONE_TTL` (24 h) puede resucitar una versión ya borrada.
+- **Lápidas:** tras `TOMBSTONE_TTL` (24 h por defecto), la GC puede eliminarlas. Si un nodo vuelve luego con una versión antigua, esa versión puede reaparecer; la lápida no protege después de caducar.
 - **Idempotencia del PUT:** no hay clave de idempotencia; un reintento crea otra versión.
 - **Anti-entropía:** compara listas `(id, versión)` sin árboles de Merkle; LIST es O(nodos).
 - **Seguridad:** sin autenticación; los nodos montan el socket de Docker solo para la demostración.
@@ -491,8 +504,8 @@ de evidencia indicadas.
 ## 7. Elección de lenguaje
 
 El curso considera Go la opción habitual y admite otro lenguaje si se justifica por el dominio. Se
-usa **Python** (FastAPI, uvicorn, httpx, asyncio) porque el sistema está limitado por **E/S de red
-y de disco, no por CPU**: el trabajo de cada nodo es mover bloques por HTTP, escribir ficheros con
+usa **Python** (FastAPI, uvicorn, httpx, asyncio) bajo la hipótesis de que el sistema está dominado por
+**E/S de red y de disco**: el trabajo de cada nodo es mover bloques por HTTP, escribir ficheros con
 `fsync`, consultar SQLite y calcular SHA-256 (que `hashlib` ejecuta en código nativo). La
 concurrencia es de E/S y `asyncio` la cubre. A cambio se pierde rendimiento de CPU, tipado estático
 y facilidad de despliegue frente a Go; el efecto sobre este proyecto no se ha medido [pendiente de
@@ -511,4 +524,4 @@ del proyecto (tabla del apartado 0 y `diseno.md` §13).
 | 5 | ¿Qué pasa con el fallo de un nodo? | §3.3, §3.4 y §5.3 |
 | 6 | ¿Qué pasa en una partición y tras repararla? | §1.3 y `diseno.md` §7: cada lado con ≥W nodos escribe; LWW al curar |
 | 7 | ¿Qué es garantía de corrección y qué es objetivo de disponibilidad? | §1.3 |
-| 8 | ¿Qué evidencia usará la Fase 3? | §5.4–5.5 y la matriz de escenarios F0–F21 (pendiente) |
+| 8 | Evidencia prevista para la Fase 3 | La sección 5.5 resume las ejecuciones de esta entrega. La matriz F0-F21 en `docs/fase1/cobertura_orientacion_p16.md` es histórica y no está actualizada para Bóveda. |
