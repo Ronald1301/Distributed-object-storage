@@ -13,8 +13,6 @@ participar en la reparación. La versión nativa no usa Ray, PostgreSQL ni un ga
 | [Diseño de Bóveda](docs/fase2/diseno.md) | Arquitectura, algoritmos, garantías y límites. |
 | [Informe de arquitectura](docs/fase2/INFORME_ARQUITECTURA.md) | Componentes, flujos y evidencia de fallos. |
 | [Comparación Ray/Bóveda](docs/fase2/COMPARACION_RAY_BOVEDA.md) | Diferencias de responsabilidades y límites de las pruebas. |
-| [Borrador de entrega](docs/ENTREGA_FASE2_BORRADOR.md) | Texto para el issue del curso; completar integrantes y grupos antes de publicar. |
-| [Estado de issues](docs/ESTADO_ISSUES.md) | Resumen de issues abiertos y alcance respecto a Bóveda. |
 | [Orientación oficial](docs/ORIENTACION.md) | Enunciado del proyecto. |
 | [Documentos de Fase 1](docs/fase1/) | Implementación Ray, experimentos y análisis históricos. |
 
@@ -126,10 +124,7 @@ python3 tests/e2e_test.py
 - **Uso de Codex:** exploración del repositorio, preparación y revisión de código, diagnóstico
   de pruebas, registro de validaciones, documentación y guiones de experimentación.
 - **Uso de Claude Code:** código del nodo, consola, UI, pruebas, escenarios y documentación
-  de Bóveda, según el historial de trabajo del repositorio.
+  de Bóveda.
 - **Responsabilidad:** las decisiones de diseño y la aceptación corresponden a Ronald y
   Agustín; el equipo revisa y responde por lo integrado.
-- **Evidencia:** los resultados documentados deben corresponder a ejecuciones observadas.
-
-Cada integrante debe confirmar que esta lista incluye todas las herramientas de IA que usó
-antes de la entrega.
+- **Evidencia:** los resultados documentados corresponden a ejecuciones observadas.
