@@ -200,7 +200,7 @@ Los parámetros del contrato (N, W, R…) deben ser los mismos en todos los nodo
 | `./boveda put --text "hola" saludos/1.txt` | Sube un texto |
 | `./boveda get CLAVE [SALIDA]` | Descarga. Si es texto corto lo muestra; si no, lo guarda en SALIDA |
 | `./boveda head CLAVE` | Metadatos: tamaño, versión, ETag, bloques, metadatos de usuario… |
-| `./boveda rm CLAVE` | Borra (idempotente, como S3) |
+| `./boveda rm CLAVE` | Borra de forma idempotente; responde 204 aunque la clave no exista |
 | `./boveda ls [PREFIJO]` | Lista un bucket (fusiona lo que saben todos los nodos) |
 | `./boveda buckets` | Buckets con número de objetos y tamaño |
 | `./boveda verify FICHERO [CLAVE]` | Comprueba que lo guardado es idéntico al fichero local (SHA-256) |

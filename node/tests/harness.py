@@ -27,7 +27,10 @@ from app.server import create_app
 
 FAST = {
     "replication_factor": 3, "write_quorum": 2, "read_quorum": 2, "chunk_size": 64 * 1024,
-    "peer_timeout_s": 1.0, "heartbeat_interval_s": 0.1, "suspect_after": 1, "down_after": 2, "recover_after": 1,
+    # El clúster virtual comparte un event loop entre cinco o más nodos. En
+    # Docker/Windows el event loop puede atrasarse bajo carga, por lo que los
+    # pings necesitan margen. Los tests de nodo congelado usan un override corto.
+    "peer_timeout_s": 5.0, "heartbeat_interval_s": 3.0, "suspect_after": 1, "down_after": 2, "recover_after": 1,
     "gossip_fanout": 10, "repair_delay_s": 0.0, "orphan_grace_s": 3600.0, "delete_grace_s": 0.0,
     "tombstone_ttl_s": 86_400.0, "max_copies_per_cycle": 10_000,
 }

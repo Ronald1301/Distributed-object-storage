@@ -1,0 +1,39 @@
+COMMAND: docker run --rm --mount type=bind,source=D:\Mrs Projects\Distributed-object-storage,target=/work --workdir /work/node boveda-node python -m unittest tests.test_cluster_failures.CrashTest.test_lost_write_quorum_publishes_nothing
+Executing <Task pending name='Task-1' coro=<FailureTest.asyncSetUp() running at /work/node/tests/test_cluster_failures.py:26> wait_for=<Future pending cb=[_chain_future.<locals>._call_check_cancel() at /usr/local/lib/python3.13/asyncio/futures.py:384, Task.task_wakeup()] created at /usr/local/lib/python3.13/asyncio/base_events.py:460> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.164 seconds
+Executing <Task pending name='Task-1' coro=<FailureTest.asyncSetUp() running at /work/node/tests/test_cluster_failures.py:26> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.178 seconds
+Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<TaskHandle._run_coro() running at /usr/local/lib/python3.13/site-packages/anyio/_core/_tasks.py:326> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.13/asyncio/base_events.py:460> cb=[TaskGroup._spawn.<locals>.task_done() at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:705] created at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:779> took 0.270 seconds
+Executing <Task pending name='Task-1' coro=<FailureTest.asyncSetUp() running at /work/node/tests/test_cluster_failures.py:26> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.107 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.712 seconds
+Executing <Task pending name='Task-207' coro=<Rpc.ping() running at /work/node/app/rpc.py:79> cb=[gather.<locals>._done_callback() at /usr/local/lib/python3.13/asyncio/tasks.py:829] created at /usr/local/lib/python3.13/asyncio/tasks.py:757> took 0.106 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.702 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.827 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.13/asyncio/tasks.py:774> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.104 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.757 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.687 seconds
+Executing <Task pending name='Task-552' coro=<BovedaNode.heartbeat_round() running at /work/node/app/node.py:141> wait_for=<_GatheringFuture pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.13/asyncio/tasks.py:774> cb=[gather.<locals>._done_callback() at /usr/local/lib/python3.13/asyncio/tasks.py:829] created at /usr/local/lib/python3.13/asyncio/tasks.py:757> took 0.101 seconds
+Executing <Task pending name='Task-586' coro=<Rpc.ping() running at /work/node/app/rpc.py:79> cb=[gather.<locals>._done_callback() at /usr/local/lib/python3.13/asyncio/tasks.py:829] created at /usr/local/lib/python3.13/asyncio/tasks.py:757> took 0.157 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.673 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.696 seconds
+Executing <Task pending name='Task-71' coro=<CrashTest.test_lost_write_quorum_publishes_nothing() running at /work/node/tests/test_cluster_failures.py:76> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.661 seconds
+FExecuting <Task finished name='Task-786' coro=<FailureTest.asyncTearDown() done, defined at /work/node/tests/test_cluster_failures.py:28> result=None created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.128 seconds
+
+======================================================================
+FAIL: test_lost_write_quorum_publishes_nothing (tests.test_cluster_failures.CrashTest.test_lost_write_quorum_publishes_nothing)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/asyncio/runners.py", line 119, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/usr/local/lib/python3.13/asyncio/base_events.py", line 726, in run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "/work/node/tests/test_cluster_failures.py", line 77, in test_lost_write_quorum_publishes_nothing
+    self.assertEqual((await c.client("n3").get("/buckets/demo/objects/doc")).content, b"version 1")
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: b'{\n  "error": "Sin qu\xc3\xb3rum de lectu[117 chars]n}\n' != b'version 1'
+
+----------------------------------------------------------------------
+Ran 1 test in 61.892s
+
+FAILED (failures=1)
+EXIT_CODE=1

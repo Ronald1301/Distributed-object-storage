@@ -164,6 +164,10 @@ class SloppyQuorumTest(FailureTest):
 
 
 class SlowAndFrozenTest(FailureTest):
+    # El nodo congelado debe dejar vencer el GET en menos de 10 s; otras
+    # pruebas del clúster usan un timeout mayor para tolerar carga del event loop.
+    overrides: ClassVar[dict] = {"peer_timeout_s": 2.0}
+
     async def test_frozen_node_times_out_but_writes_and_reads_succeed(self) -> None:
         c = self.cluster
         info = (await c.client("n1").get("/cluster/locate", params={"bucket": "demo", "key": "k"})).json()

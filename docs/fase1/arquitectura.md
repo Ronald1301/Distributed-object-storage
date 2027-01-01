@@ -43,9 +43,9 @@ flowchart TB
 
 | Componente | Código | Qué guarda | Cómo se encuentra |
 |---|---|---|---|
-| Cliente + driver | [`driver.py`](../../ray_proto/driver.py) | Nada duradero; es el dueño de los `ObjectRef` en tránsito. Recuerda en memoria los blobs huérfanos que no pudo borrar | `register_storage_node` registra cada StorageNode en la membresía del MetadataService; `discover_named_nodes` los encuentra después por esa membresía |
-| MetadataService | [`metadata_actor.py`](../../ray_proto/metadata_actor.py), [`metadata_log.py`](../../ray_proto/metadata_log.py) | Objetos, versiones, réplicas, cola de borrados, membresía y `request_id` recientes, en memoria; duradero en el WAL y el snapshot | `get_or_create_metadata_service` / `get_metadata_service` (`p16-metadata` en `p16`) |
-| StorageNode | [`storage_actor.py`](../../ray_proto/storage_actor.py) sobre el `BlobStore` de `storage-node/app/blob_store.py` | Nada en memoria; blobs inmutables y sidecars con el SHA-256 en su directorio | `create_named_storage_node` / `get_named_storage_node` (namespace `p16-storage-v1`) |
+| Cliente + driver | [`driver.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/driver.py) | Nada duradero; es el dueño de los `ObjectRef` en tránsito. Recuerda en memoria los blobs huérfanos que no pudo borrar | `register_storage_node` registra cada StorageNode en la membresía del MetadataService; `discover_named_nodes` los encuentra después por esa membresía |
+| MetadataService | [`metadata_actor.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/metadata_actor.py), [`metadata_log.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/metadata_log.py) | Objetos, versiones, réplicas, cola de borrados, membresía y `request_id` recientes, en memoria; duradero en el WAL y el snapshot | `get_or_create_metadata_service` / `get_metadata_service` (`p16-metadata` en `p16`) |
+| StorageNode | [`storage_actor.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/storage_actor.py) sobre el `BlobStore` de `storage-node/app/blob_store.py` | Nada en memoria; blobs inmutables y sidecars con el SHA-256 en su directorio | `create_named_storage_node` / `get_named_storage_node` (namespace `p16-storage-v1`) |
 | Nodo cabeza (GCS) | Ray | Nombres de actores, estado de los actores, membresía del clúster (en memoria) | Dirección del clúster (`ray.init`) |
 
 Qué todavía no está completo en el código:
@@ -227,7 +227,7 @@ físico en los StorageNode disponibles. Los fallos quedan en la cola para reinte
 consulta objetos activos al MetadataService con prefijo, cursor y límite.
 
 Los flujos experimentales adaptados de `escenarios/` y sus límites están en
-[`escenarios/ray/README.md`](../../escenarios/ray/README.md); los resultados observados se
+[`escenarios/ray/README.md`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/escenarios/ray/README.md); los resultados observados se
 enlazan en [`experimentos.md`](experimentos.md).
 
 ## 6. Imágenes exportadas

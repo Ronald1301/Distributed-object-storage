@@ -52,11 +52,11 @@ recogía.
   nodo que ve ese disco. En un solo nodo se cumple; en varios hay que fijarlo (fila 7).
 - **Evidencia propia:**
   - `test_killed_actor_is_restarted_by_ray_and_rebuilds_state_from_disk`
-    ([test_metadata_ray.py](../../ray_proto/tests/test_metadata_ray.py)): tras
+    ([test_metadata_ray.py](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/tests/test_metadata_ray.py)): tras
     `ray.kill(no_restart=False)` responde otro proceso en unos 1,5 s. Durante el reinicio
     se ve `ActorUnavailableError`, se reaplican 2 registros y el estado es idéntico.
   - `test_named_detached_actor_recovers_blob_after_process_restart`
-    ([test_storage_actor.py](../../ray_proto/tests/test_storage_actor.py)): el StorageNode
+    ([test_storage_actor.py](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/tests/test_storage_actor.py)): el StorageNode
     reiniciado devuelve el blob confirmado.
   - `test_restart_reopens_confirmed_blob_from_disk` y
     `test_max_restarts_must_be_explicit_and_allow_restarts` (sin Ray).
@@ -111,7 +111,7 @@ recogía.
 - **Evidencia propia:** `test_conditional_writes`,
   `test_commit_after_concurrent_delete_conflicts` y
   `test_replica_guards_match_the_native_repository`
-  ([test_metadata_actor.py](../../ray_proto/tests/test_metadata_actor.py)).
+  ([test_metadata_actor.py](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/tests/test_metadata_actor.py)).
 - **Pregunta nativa:** ¿quién ordena los commits cuando hay varias réplicas de metadatos:
   un líder elegido, un lock replicado o metadatos particionados por clave?
 
@@ -202,7 +202,7 @@ recogía.
   - Todos los StorageNode registrados responden cuando el driver les pregunta su máquina.
     Si uno está caído, `ray_node_id()` falla y el PUT termina en `NodePlacementError`,
     aunque queden nodos sanos en máquinas distintas (`_distinct_ray_candidates` en
-    [driver.py](../../ray_proto/driver.py)). En modo estricto, un StorageNode caído bloquea
+    [driver.py](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/driver.py)). En modo estricto, un StorageNode caído bloquea
     todos los PUT hasta que vuelve o sale de la membresía.
   - En el clúster local de un solo nodo, con el modo estricto desactivado, dos réplicas en
     "nodos distintos" son dos actores en la **misma máquina**, sin aislamiento de fallos
@@ -230,7 +230,7 @@ recogía.
   un PUT, los bytes en tránsito se pierden y el cliente tiene que reintentar.
 - **Evidencia propia:**
   - Código: `commit_version` registra `blob_id` y `node_ids`
-    ([metadata_actor.py](../../ray_proto/metadata_actor.py)).
+    ([metadata_actor.py](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/metadata_actor.py)).
   - `test_put_writes_blob_and_checksum_sidecar` y
     `test_checksum_mismatch_does_not_publish_partial_blob`.
   - `ray_proto/tests/e2e_test.py` cubre PUT/GET/DELETE/LIST, fallback por checksum, PUT

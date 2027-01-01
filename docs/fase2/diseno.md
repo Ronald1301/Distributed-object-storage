@@ -6,7 +6,7 @@ del enunciado (`docs/ORIENTACION.md`). El manejo desde la consola está en
 
 ## 1. Idea general
 
-Bóveda es un almacén de objetos estilo S3 (bucket + clave → bytes + metadatos) formado por
+Bóveda es un almacén distribuido de objetos (bucket + clave → bytes + metadatos) formado por
 **nodos iguales**:
 
 ```text
@@ -141,7 +141,7 @@ lápida se conserva `TOMBSTONE_TTL` (24 h por defecto) y después se elimina en 
   la anti-entropía converge todas las réplicas a la versión de sello mayor (**last-writer-wins**).
   Un lado con menos de W nodos rechaza las escrituras con 503.
 - **Escrituras concurrentes a la misma clave:** una gana y la otra se pierde (LWW), pero todas
-  las réplicas acaban con la misma. Es la misma semántica que S3 para PUT concurrentes. No hay
+  las réplicas acaban con la misma. No hay
   versiones hermanas ni relojes vectoriales.
 - **Lecturas de tu propia escritura:** sí cuando no hay partición. Si el cliente cambia de lado
   durante una partición, puede ver la versión del otro lado hasta que se cure.
@@ -267,7 +267,7 @@ quórum estricto. Hay un test con 7 nodos que lo comprueba.
 
 ## 15. Limitaciones conocidas
 
-- **LWW pierde una de dos escrituras concurrentes** a la misma clave, igual que S3. No hay
+- **LWW pierde una de dos escrituras concurrentes** a la misma clave. No hay
   versiones hermanas.
 - **Relojes:** el HLC ordena bien aunque los relojes difieran. Pero un nodo con el reloj muy
   adelantado gana los empates entre escrituras *concurrentes*. Una escritura que *conoce* la
@@ -295,7 +295,8 @@ quórum estricto. Hay un test con 7 nodos que lo comprueba.
 | Integridad | SHA-256 por bloque + scrub | Checksums | Deep scrub | Bitrot (HighwayHash) + heal |
 | Reparación | Cada nodo, anti-entropía + entrega | Interna | Recovery/backfill por PG | Heal en segundo plano |
 
-La principal diferencia de diseño: Ceph y MinIO dan consistencia fuerte con un componente de
+Esta tabla compara decisiones de diseño y no declara compatibilidad de API. La principal diferencia:
+Ceph y MinIO dan consistencia fuerte con un componente de
 consenso (monitores de Ceph) o con bloqueos distribuidos. Bóveda evita ambos, porque el curso
 no permite delegarlos en librerías y porque un líder sería un punto de fallo. A cambio acepta
 LWW, que es la familia de diseño de Dynamo, Cassandra y Riak.

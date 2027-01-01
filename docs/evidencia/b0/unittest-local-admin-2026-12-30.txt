@@ -1,0 +1,11 @@
+COMMAND: docker run --rm --mount type=bind,source=D:\Mrs Projects\Distributed-object-storage,target=/work --workdir /work/node boveda-node python -m unittest tests.test_local_admin
+Executing <Task pending name='Task-2' coro=<ExamplesPageTest.test_ui_serves_the_examples_script() running at /work/node/tests/test_local_admin.py:81> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.319 seconds
+.Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<TaskHandle._run_coro() running at /usr/local/lib/python3.13/site-packages/anyio/_core/_tasks.py:326> cb=[TaskGroup._spawn.<locals>.task_done() at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:705] created at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:779> took 0.239 seconds
+Executing <Task pending name='starlette.middleware.base.BaseHTTPMiddleware.__call__.<locals>.call_next.<locals>.coro' coro=<TaskHandle._run_coro() running at /usr/local/lib/python3.13/site-packages/anyio/_core/_tasks.py:326> wait_for=<Future pending cb=[Task.task_wakeup()] created at /usr/local/lib/python3.13/asyncio/base_events.py:460> cb=[TaskGroup._spawn.<locals>.task_done() at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:705] created at /usr/local/lib/python3.13/site-packages/anyio/_backends/_asyncio.py:779> took 0.113 seconds
+Executing <Task pending name='Task-13' coro=<LocalAdminTest.test_full_lifecycle_of_a_real_process() running at /work/node/tests/test_local_admin.py:54> cb=[_run_until_complete_cb() at /usr/local/lib/python3.13/asyncio/base_events.py:181] created at /usr/local/lib/python3.13/asyncio/runners.py:101> took 0.105 seconds
+...
+----------------------------------------------------------------------
+Ran 4 tests in 15.618s
+
+OK
+EXIT_CODE=0

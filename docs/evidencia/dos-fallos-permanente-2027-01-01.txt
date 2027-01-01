@@ -1,0 +1,109 @@
+▶ escenarios/dos-fallos-permanente.txt (21 acciones)
+
+Estado inicial
+[1/21] $ wait members 7 --timeout 60
+✔ haya 7 nodos HEALTHY
+[2/21] $ -b dosfallos2 put --text "dato A" a.txt
+✔ creado dosfallos2/a.txt · 6 B en 1 bloque(s) · 0.24 s
+  coordinó node1 · copias en node4, node7, node5, node2, node1 (ubicación HRW: node4, node7, node5, node2, node1)
+  versión 1798833292272.00000.node1 · sha256 5be9f139a6f315b3…
+[3/21] $ -b dosfallos2 put --text "dato B" b.txt
+✔ creado dosfallos2/b.txt · 6 B en 1 bloque(s) · 0.09 s
+  coordinó node1 · copias en node3, node4, node1, node5, node2 (ubicación HRW: node3, node4, node1, node5, node2)
+  versión 1798833292421.00000.node1 · sha256 f7af03fd13045e1f…
+[4/21] $ -b dosfallos2 put --text "dato C" c.txt
+✔ creado dosfallos2/c.txt · 6 B en 1 bloque(s) · 0.11 s
+  coordinó node1 · copias en node3, node4, node7, node6, node2 (ubicación HRW: node3, node4, node7, node6, node2)
+  versión 1798833292516.00000.node1 · sha256 97907e99a0fa9040…
+[5/21] $ wait converged --timeout 120
+✔ el clúster converja
+[6/21] $ check
+✔ CONVERGIDO · 10 objeto(s) vivos, todos con 5 copias completas
+
+Cae node2 (temporal) y se pierde node4 con su disco (permanente)
+[7/21] $ kill node2
+✔ node2: matado con SIGKILL (como un corte de luz)
+[8/21] $ remove node4 --wipe --forget
+✔ node4: contenedor eliminado y disco borrado y retirado de la membresía
+
+Durante el fallo: se lee todo y se escribe
+[9/21] $ -b dosfallos2 get a.txt
+dato A
+[10/21] $ -b dosfallos2 get b.txt
+python : · 6 B · coordinó node1 · datos de node7 · intentos node7=ok
+En línea: 2 Carácter: 32
++ ... NG='utf-8'; python scripts/boveda.py run escenarios/dos-fallos-perman ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (· 6 B · coordin...tentos node7=ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+· 6 B · coordinó node1 · datos de node3 · intentos node3=ok
+dato B
+[11/21] $ -b dosfallos2 get c.txt
+· 6 B · coordinó node1 · datos de node3 · intentos node3=ok
+dato C
+[12/21] $ -b dosfallos2 put --text "escrito con dos nodos fuera" nuevo.txt
+✔ creado dosfallos2/nuevo.txt · 27 B en 1 bloque(s) · 0.16 s
+  coordinó node1 · copias en node5, node7, node1, node3, node6 (ubicación HRW: node5, node2, node7, node1, node3)
+  versión 1798833303749.00000.node1 · sha256 807f419c7b919b2e…
+  nodos que fallaron: {'node2': 'omitido: caído'}
+[13/21] $ -b dosfallos2 get nuevo.txt
+· 27 B · coordinó node1 · datos de node5 · intentos node5=ok
+escrito con dos nodos fuera
+[14/21] $ status
+Bóveda · visto desde node1 · N=5 W=3 R=3 · 5/7 nodos responden
+
+NODO   URL                    MEMBRESÍA   SALUD (vista de node1)  OBJ  BLOQUES  USADO  PESO  FALLOS SIMULADOS  PROCESO  REPARACIÓN  
+node1  http://localhost:9001  ACTIVE      ● HEALTHY               10   10       104 B  1     -                 running  … trabajando
+node2  http://localhost:9002  ACTIVE      ✖ DOWN                  -    -        -      1     -                 exited   -           
+node3  http://localhost:9003  ACTIVE      ● HEALTHY               10   10       126 B  1     -                 running  … trabajando
+node4  http://localhost:9004  ⊘ RETIRADO  ◐ SUSPECT               -    -        -      1     -                 -        -           
+node5  http://localhost:9005  ACTIVE      ● HEALTHY               10   10       126 B  1     -                 running  … trabajando
+node6  http://localhost:9006  ACTIVE      ● HEALTHY               9    9        120 B  1     -                 running  … trabajando
+node7  http://localhost:9007  ACTIVE      ● HEALTHY               8    8        91 B   1     -                 running  … trabajando
+
+Objetos: 11 vivos · 132 B · ✔ 2 con sus 5 copias · ▼ 8 de menos · ▲ 0 de más · ⇄ 1 fuera de sitio · ✖ 0 sin copia · lápidas 0
+OBJETO                ESTADO             COPIAS  TIENEN                         DEBERÍAN TENER               
+dosfallos2/nuevo.txt  ⇄ fuera de sitio   5       node1,node3,node5,node6,node7  node5,node2,node7,node1,node3
+dosfallos2/c.txt      ▼ copias de menos  4       node1,node3,node6,node7        node3,node7,node6,node2,node1
+dosfallos2/b.txt      ▼ copias de menos  4       node1,node3,node5,node6        node3,node1,node5,node2,node6
+dosfallos2/a.txt      ▼ copias de menos  4       node1,node3,node5,node7        node7,node5,node2,node1,node3
+dosfallos/nuevo2.txt  ▼ copias de menos  4       node1,node3,node5,node6        node5,node6,node2,node3,node1
+dosfallos/nuevo.txt   ▼ copias de menos  4       node3,node5,node6,node7        node3,node2,node7,node5,node6
+dosfallos/e.txt       ▼ copias de menos  4       node1,node3,node5,node6        node5,node6,node3,node1,node2
+dosfallos/d.txt       ▼ copias de menos  4       node1,node5,node6,node7        node6,node7,node5,node2,node1
+
+Últimos eventos
+  19:55:01 node7   meta.sync          node7 envió a node1 2 registro(s) de metadatos que le faltaban: dosfallos/d.txt, dosfallos2/c.txt
+  19:55:01 node3   meta.sync          node3 envió a node1 1 registro(s) de metadatos que le faltaban: dosfallos2/c.txt
+  19:55:01 node7   repair.copied      node7 copió 1 bloque(s) desde node1: ahora guarda la copia que le toca de dosfallos/a.txt
+  19:55:01 node1   repair.copied      node1 copió 2 bloque(s) desde node3, node6: ahora guarda la copia que le toca de dosfallos/d.txt, dosfallos2/c.txt
+  19:55:01 node6   repair.copied      node6 copió 2 bloque(s) desde node3: ahora guarda la copia que le toca de dosfallos/c.txt, dosfallos2/b.txt
+  19:55:03 node1   meta.read-repair   dosfallos2/c.txt: metadatos atrasados en node1 actualizados al leer
+  19:55:03 node3   repair.copied      node3 copió 1 bloque(s) desde node7: ahora guarda la copia que le toca de dosfallos2/a.txt
+  19:55:03 node1   object.put         dosfallos2/nuevo.txt (27 B, 1 bloque) confirmado en node5, node7, node1, node3, node6 (deseado: node5, node2, node7, node1, node3)
+
+Vuelve node2 y se re-replica lo de node4
+[15/21] $ start node2
+✔ node2: arrancado; volverá a unirse y se pondrá al día
+[16/21] $ wait node2 HEALTHY --timeout 90
+✔ node2 esté HEALTHY
+[17/21] $ wait converged --timeout 240
+✔ el clúster converja
+[18/21] $ check
+✔ CONVERGIDO · 11 objeto(s) vivos, todos con 5 copias completas
+[19/21] $ -b dosfallos2 get a.txt
+· 6 B · coordinó node1 · datos de node7 · intentos node7=ok
+dato A
+[20/21] $ -b dosfallos2 get nuevo.txt
+· 27 B · coordinó node1 · datos de node5 · intentos node5=ok
+escrito con dos nodos fuera
+[21/21] $ -b dosfallos2 ls
+CLAVE      TAMAÑO  TIPO        MODIFICADO           UBICACIÓN HRW                
+a.txt      6 B     text/plain  2027-01-01T19:54:52  node7,node5,node2,node1,node3
+b.txt      6 B     text/plain  2027-01-01T19:54:52  node3,node1,node5,node2,node6
+c.txt      6 B     text/plain  2027-01-01T19:54:52  node3,node7,node6,node2,node1
+nuevo.txt  27 B    text/plain  2027-01-01T19:55:03  node5,node2,node7,node1,node3
+4 objeto(s) en dosfallos2
+
+■ escenarios/dos-fallos-permanente.txt: 21/21 acciones correctas en 19 s

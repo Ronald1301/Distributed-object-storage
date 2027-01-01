@@ -3,11 +3,11 @@
 Qué hace Ray y qué hace la aplicación en el servicio de metadatos del prototipo.
 Es insumo para el [mapa de dependencias del middleware](mapa-dependencias.md).
 
-- Código: [`ray_proto/metadata_actor.py`](../../ray_proto/metadata_actor.py) (actor) y
-  [`ray_proto/metadata_log.py`](../../ray_proto/metadata_log.py) (WAL + snapshot).
-- Pruebas sin Ray: [`ray_proto/tests/test_metadata_actor.py`](../../ray_proto/tests/test_metadata_actor.py).
+- Código: [`ray_proto/metadata_actor.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/metadata_actor.py) (actor) y
+  [`ray_proto/metadata_log.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/metadata_log.py) (WAL + snapshot).
+- Pruebas sin Ray: [`ray_proto/tests/test_metadata_actor.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/tests/test_metadata_actor.py).
 - Pruebas con Ray (se omiten si no está instalado):
-  [`ray_proto/tests/test_metadata_ray.py`](../../ray_proto/tests/test_metadata_ray.py).
+  [`ray_proto/tests/test_metadata_ray.py`](https://github.com/Ronald1301/Distributed-object-storage/blob/ray-prototype/ray_proto/tests/test_metadata_ray.py).
 - Evidencia con Ray obtenida el 25 nov 2026: Ray 2.60.1, Python 3.13.2, macOS arm64, un
   solo nodo local. 34 tests en verde en dos pasadas seguidas. El 26 nov, con el reinicio
   del StorageNode y el MetadataService detached ya integrados, 37 tests en verde (ver el

@@ -5,7 +5,7 @@ Guía para agentes de código (Codex, Claude Code, etc.) que trabajen en este re
 ## Qué es este proyecto
 
 Almacén de objetos distribuido (proyecto de Sistemas Distribuidos).
-La integración de Bóveda se prepara para `main`: nodos iguales, sin gateway central,
+Bóveda está integrada en `main` desde el PR #68: nodos iguales, sin gateway central,
 sin PostgreSQL y sin dependencias de ejecución ajenas para las decisiones distribuidas.
 
 - `node/app/`: el código de cada nodo (todos ejecutan lo mismo). API pública, coordinador de
@@ -26,19 +26,20 @@ En las ramas `native-v1` y `ray-prototype` la estructura es la anterior (`gatewa
 
 ## Ramas y versiones (importante)
 
-El repositorio conserva ramas de referencia y una rama temporal de integración. Comprueba
-en qué rama estás antes de editar:
+El repositorio conserva ramas de referencia y ramas de trabajo. Comprueba en qué rama estás
+antes de editar. El PR #68 ya integró Bóveda en `main`.
 
 | Rama | Qué es | Reglas |
 |---|---|---|
-| `main` | Rama estable y destino público de la entrega de Bóveda. | Recibe cambios por PR con revisión. |
-| `native-v1` | Versión actual (gateway FastAPI + PostgreSQL + HRW). **Línea base de la Fase 2 y comparativa frente a Ray.** Tag `baseline-postgres-2026-11`. | Congelada: sólo correcciones de bugs, tests y docs. No añadas funcionalidades que acoplen más el sistema a PostgreSQL o FastAPI. |
-| `ray-prototype` | Rama de trabajo y referencia de la versión Ray para la entrega del 1 de diciembre (Fase 1); su estado entregado también está integrado en `main`. | Todo cambio específico de Ray se desarrolla aquí y entra por PR. Código en `ray_proto/`, documentos en `docs/fase1/`. |
-| `native-v2` | Rama temporal de integración de Bóveda; se retirará tras su integración en `main`. | No es destino del PR actual de Bóveda. |
-| `feat/native-v2-boveda` | Rama fuente de Bóveda, desarrollada por Agustín. | El PR de integración se dirige a `main`. |
+| `main` | Versión final Bóveda; PR #68 integrado. Destino público de la entrega. | Recibe cambios por PR con revisión. |
+| `native-v1` | Línea base histórica (gateway FastAPI + PostgreSQL + HRW), tag `baseline-postgres-2026-11`. | Congelada; referencia de comparación, sin funcionalidades nuevas. |
+| `ray-prototype` | Versión histórica Ray de la Fase 1; su estado entregado está integrado en `main`. | Rama de referencia. Código en `ray_proto/`, documentos en `docs/fase1/`. |
+| `native-v2` | Rama de integración conservada; Bóveda ya se integró a `main` mediante el PR #68. | No es destino de nuevos cambios de Bóveda. |
+| `feat/native-v2-boveda` | Rama fuente de Bóveda, desarrollada por Agustín; su PR #68 está integrado. | Referencia del trabajo fuente ya integrado. |
+| `merge/boveda-to-main` | Rama de integración del PR #68; existe en `origin`, pero fue borrada del checkout local tras el merge. | No continuar trabajo aquí. |
 
-Los cambios de Bóveda se proponen desde `feat/native-v2-boveda` hacia `main` mediante PR.
-Las ramas históricas `native-v1` y `ray-prototype` se mantienen separadas como referencias.
+Los cambios nuevos de Bóveda se proponen desde ramas de tarea hacia `main` mediante PR.
+Las ramas `native-v1` y `ray-prototype` se mantienen separadas como referencias históricas.
 
 ## Restricciones del curso (no negociables)
 

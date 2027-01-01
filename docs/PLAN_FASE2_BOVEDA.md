@@ -1,5 +1,9 @@
 # Plan de Fase 2 — Bóveda
 
+> **Documento histórico de planificación.** Bóveda se integró en `main` mediante el PR #68.
+> Conserva decisiones y estados de trabajo previos a la integración; consulta el README y el
+> informe en `docs/fase2/` para el estado técnico actual.
+
 **Corte del estado de GitHub:** 30 de diciembre de 2026
 
 **Objetivo:** revisar, validar y preparar Bóveda como versión nativa final, conservando las versiones anteriores como referencias comparativas.
@@ -73,10 +77,20 @@ La evidencia cruda de B0 está en [`docs/evidencia/b0/`](evidencia/b0/): respues
 - `ruff check node` encontró 3 `UP017` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se cambiaron tests ni código para ocultar esos resultados.
 - E2E en Docker Desktop (Windows), tras corregir la coordinación de acciones `stop`/`kill`/`restart`: build de la imagen y arranque de 4 nodos correctos; 7 tests en 58.387 s, `OK`. Salida cruda y limpieza en `docker-e2e-fix-2026-12-30.txt`.
 - Causa del fallo anterior: cuando la CLI elegía como coordinador al mismo nodo que iba a matar, el primer POST lo detenía antes de devolver la respuesta y la CLI lo repetía desde otro nodo; Docker contestaba 409 porque el contenedor ya estaba parado. `scripts/boveda.py` ahora selecciona otro nodo HEALTHY como coordinador para esas acciones; con `--via` explícito hacia el nodo objetivo, devuelve un error descriptivo antes de enviar la acción.
-- Suite unitaria en la imagen del proyecto (Linux/Python 3.13, workspace montado desde Windows): ejecutó 95 tests en 1933.124 s y terminó con 20 fallos y 4 errores. Evidencia completa en `unittest-docker-2026-12-30.txt`. Los fallos de clúster virtual reportan `n2`–`n5` como DOWN desde `n1` y quórum/convergencia insuficientes; la causa raíz de ese grupo no está aislada. Los 4 errores de `test_local_admin` se explican en la salida como `FileNotFoundError: ps`: la imagen `python:3.13-slim` no trae ese comando. No se añadió una dependencia de sistema ni se modificaron/debilitaron tests. Esta ejecución fue antes del ajuste semánticamente equivalente de `datetime.UTC`.
+- Suite unitaria en la imagen del proyecto (Linux/Python 3.13, workspace montado desde Windows): la primera ejecución completa del 30-dic ejecutó 95 tests en 1933.124 s y terminó con 20 fallos y 4 errores. Esa salida se conserva en `unittest-docker-2026-12-30.txt` como registro histórico; el diagnóstico y la corrección se detallan en la sección de validación final del 31-dic.
 - `uvx --from ruff ruff check node scripts tests`: **All checks passed!**; se corrigieron los tres `UP017` preexistentes usando `datetime.UTC`. La ejecución y salida están en `ruff-boveda-final-2026-12-30.txt`.
-- El clúster y sus volúmenes de prueba se apagaron y eliminaron. El e2e queda aprobado en esta ejecución; la suite unitaria sigue pendiente por sus fallos registrados.
+- El clúster y sus volúmenes de prueba se apagaron y eliminaron. En el corte del 30-dic el e2e estaba aprobado y la suite unitaria seguía pendiente; la sección del 31-dic registra su resolución.
 - GitHub no muestra PRs abiertos. Los issues abiertos siguen pendientes de auditoría; su listado y la salida de consulta están en `github-open-issues.json`.
+
+## Correcciones y validación final — 31 de diciembre de 2026
+
+- `node/app/local_admin.py`: se quitó la dependencia del ejecutable externo `ps` en Linux. El estado del proceso local se obtiene desde `/proc/<pid>/cmdline` y `/proc/<pid>/stat`, validando que el PID corresponda a `app.main:app` y al puerto registrado. No se añadió una dependencia de sistema. El grupo `tests.test_local_admin` pasó en Docker; su salida está en `unittest-local-admin-2026-12-30.txt`.
+- `node/tests/harness.py`: el clúster virtual usaba `heartbeat_interval_s=0.1`, y `Rpc.ping()` limita cada ping a `max(0.5, heartbeat_interval_s * 2)`. El timeout efectivo de heartbeat era 0.5 s. En la salida inicial del test se ven tareas del event loop demorándose aproximadamente 0.7 s, por lo que nodos vivos se marcaban `DOWN` y luego fallaban quórum, lectura y convergencia. Se fijó un intervalo de 3 s en el harness, que da hasta 5 s según el timeout del peer, y un timeout general de 5 s.
+- `node/tests/test_cluster_failures.py`: la clase que congela nodos usa `peer_timeout_s=2.0` para conservar su requisito de respuesta menor a 10 s, ya que las operaciones de blob multiplican por cuatro ese timeout. Así se evita que el margen de los tests de topologías grandes alargue la simulación de un nodo congelado.
+- La suite final confirma los escenarios dirigidos de pérdida de quórum, nodo congelado, nodo lento y reequilibrio: todos están incluidos en los 95 tests aprobados y su salida completa queda en `unittest-docker-final-2026-12-31.txt`.
+- Suite completa final: `docker run` en Docker Desktop Linux, Python 3.13, `python -m unittest discover -s tests -t .`: **95 tests en 1565.663 s, OK**. Salida íntegra en `unittest-docker-final-2026-12-31.txt`.
+- Ruff final: `uvx --from ruff ruff check node scripts tests`: **All checks passed!** Salida en `ruff-boveda-final-2026-12-31.txt`.
+- `git diff --check` también pasó en la revisión del cambio. La prueba e2e anterior permanece aprobada: 7 tests en 58.387 s, evidencia `docker-e2e-fix-2026-12-30.txt`.
 
 ## Issues abiertos en GitHub
 
@@ -97,7 +111,7 @@ Estos 22 issues aparecen abiertos al corte de este plan. Su estado abierto no de
 | #14 | Objetos grandes en streaming por bloques con SHA-256 por bloque | Comprobar contra el troceado y los límites ya implementados. |
 | #15 | Alta disponibilidad de PostgreSQL | Cerrar: Bóveda no utiliza PostgreSQL; dejar claro que era de la versión anterior. |
 | #16 | Varios gateways sin estado detrás de nginx | Cerrar o archivar: Bóveda elimina el gateway único y la arquitectura del issue ya no aplica. |
-| #17 | Versionado de objetos estilo S3 | Aclarar alcance: Bóveda usa LWW/HLC y no conserva necesariamente historial de versiones. |
+| #17 | Versionado de objetos | Aclarar alcance: Bóveda usa LWW/HLC y no conserva necesariamente historial de versiones. |
 | #18 | Autenticación por API key en el gateway | Replantear para nodos iguales o cerrar; ya no existe ese gateway. |
 | #19 | Métricas y gráficas en la UI | Decidir alcance y adaptar endpoints/componentes a Bóveda. |
 | #20 | Vista de detalle por nodo y buscador de objetos en la UI | Comparar con la interfaz nueva; mantener o reescribir criterios. |
