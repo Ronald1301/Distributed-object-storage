@@ -555,7 +555,7 @@ disponibilidad y devolvería datos no confirmados o ya borrados. Paginación por
 
 ## H. Demo
 
-Guion completo en [`docs/DEMO.md`](DEMO.md); se automatiza con `./scripts/demo.sh` y se
+El guion hist?rico de demostraci?n de native-v1 se retir?; esta p?gina documenta solo la l?nea base anterior.
 verifica con `python3 tests/e2e_test.py` (21 comprobaciones).
 
 La **interfaz visual** (`/ui`) muestra el sistema en vivo: el gateway registra cada petición y cada

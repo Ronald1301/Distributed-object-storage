@@ -5,12 +5,6 @@
 **Repositorio:** https://github.com/Ronald1301/Distributed-object-storage
 **Entrega:** informe de arquitectura de la versión nativa, 1 de enero de 2027
 
-> **Cómo leer este documento.** Las cinco partes siguen el modelo de informe de la metodología del
-> curso (servicio y garantías, arquitectura sin Ray, ficha por componente, operación de extremo a
-> extremo, dos fallos y recuperación). Cada afirmación técnica remite al código (`node/app/…`) o a
-> `docs/fase2/diseno.md`. Lo que **no** se ha verificado con una ejecución real se dice expresamente
-> en el apartado 5.5 y en las limitaciones (apartado 6); no se oculta.
-
 ---
 
 ## 0. Resumen
@@ -96,21 +90,7 @@ bizantinos, ni hay autenticación (limitación declarada, apartado 6).
 
 ### 2.1 Nodos, procesos y canales
 
-```text
-        cliente (consola ./boveda, interfaz web /ui, curl)     ← cualquier nodo
-           │            │             │
-      ┌────▼───┐   ┌────▼───┐    ┌────▼───┐
-      │ node1  │◄─►│ node2  │◄─►│ node3  │ ◄─► … nodeK (se añaden en caliente)
-      │ proceso│   │ proceso│   │ proceso│
-      │  único │   │  único │   │  único │
-      └────────┘   └────────┘   └────────┘
-   Cada nodo = un contenedor con su PROPIO volumen (disco):
-     • API pública (FastAPI) + API interna entre nodos (/internal/*)
-     • coordinador de las peticiones que le llegan
-     • bloques inmutables en disco + réplica local de metadatos (SQLite)
-     • tabla de membresía + detector de fallos local
-     • bucles de fondo: heartbeat, gossip, reparación, scrub
-```
+![Arquitectura de Boveda: procesos por nodo, almacenamiento y canales](img/arquitectura-boveda.svg)
 
 - **Nodo:** una instancia de Docker (o un proceso local, en modo `local`) con su propio volumen,
   que simula una máquina. La caída de un nodo afecta a todo lo que aloja.
@@ -391,7 +371,55 @@ fallos se manifiestan para los demás como un nodo no alcanzable.
 
 ### 5.3 Recorrido de diseño para un par representativo
 
-**Par:** `node2` y `node4` caen mediante dos comandos `kill` consecutivos, en un clúster de 7 nodos con N=5, W=3, R=3 y objetos previamente escritos. La tabla resume el comportamiento esperado del diseño; no es un registro de tiempos medidos.
+#### 5.3.1 Lo observado en la ejecución
+
+El guion [`escenarios/dos-fallos.txt`](../../escenarios/dos-fallos.txt) se ejecutó con siete
+nodos y `N=5`, `W=3`, `R=3`. La salida completa está en
+[`docs/evidencia/dos-fallos-2027-01-01.txt`](../evidencia/dos-fallos-2027-01-01.txt).
+Terminó con 31/31 acciones correctas en 21 s. Antes de los fallos, `check` confirmó cinco
+objetos con cinco copias completas.
+
+Se ejecutó `kill node2` y luego `kill node4`; fueron acciones consecutivas, no una caída
+simultánea coordinada. Ambos procesos quedaron `exited`. Después, las vistas registradas
+marcaron ambos nodos DOWN: `node5`, `node1` y `node7` lo registraron a las 19:53:47, y
+`node6` registró eventos a las 19:53:49. Con cinco de siete nodos respondiendo, el estado
+mostró cero objetos sin copia; cuatro tenían menos de cinco copias y dos figuraban fuera
+de sitio mientras la reparación seguía pendiente.
+
+Durante la caída, los GET de `a.txt` a `e.txt` terminaron y devolvieron sus contenidos. La
+salida de la primera lectura de `a.txt` no incluye el diagnóstico de réplica que sí aparece
+en otras lecturas, así que no se atribuye esa respuesta a un nodo concreto. La lectura de
+`a.txt` ejecutada después de que ambos nodos se confirmaran DOWN sí informa que los datos
+los sirvió `node1`. El objeto `a.txt` tenía como destinos HRW `node2`, `node4`, `node1`,
+`node5` y `node3`; `d.txt` tenía `node6`, `node7`, `node4`, `node5` y `node2`.
+
+El PUT de `nuevo.txt` terminó con copias en `node3`, `node7`, `node5`, `node6` y `node1`.
+Su lista HRW deseada incluía `node2`, y la salida indicó `node2: omitido: caído`. El GET
+posterior devolvió el contenido. Después de que los dos nodos se confirmaran DOWN, un
+segundo PUT (`nuevo2.txt`) también terminó y su GET devolvió el contenido.
+
+Se arrancaron `node2` y `node4`; ambos volvieron a HEALTHY. `wait converged` terminó y
+`check` informó siete objetos vivos, todos con cinco copias completas. La salida final
+cerró con 31/31 acciones correctas.
+
+En la variante con pérdida permanente, el guion
+[`escenarios/dos-fallos-permanente.txt`](../../escenarios/dos-fallos-permanente.txt)
+mató temporalmente `node2` y retiró `node4` con `--wipe --forget`. La evidencia
+[`docs/evidencia/dos-fallos-permanente-2027-01-01.txt`](../evidencia/dos-fallos-permanente-2027-01-01.txt)
+registra 21/21 acciones correctas en 19 s. Los GET de `a.txt`, `b.txt` y `c.txt` durante
+el fallo devolvieron su contenido; el PUT y GET de `nuevo.txt` también terminaron. Se
+registraron eventos `repair.copied` antes de que el nodo temporal regresara. Al arrancar
+`node2`, `wait converged` terminó y `check` informó 11 objetos vivos con cinco copias
+completas.
+
+**Límites de lo observado:** los dos fallos del primer guion se activaron en secuencia;
+solo se ejecutaron estos pares concretos; la consola usó `node1` como coordinador; y estos
+ensayos no prueban particiones de red ni pérdida simultánea de máquinas físicas.
+
+#### 5.3.2 Comportamiento esperado según el diseño
+
+La tabla describe el comportamiento que las reglas del diseño esperan; no añade mediciones
+fuera de las ejecuciones anteriores.
 
 | Instante | Qué ocurre | Qué observa el cliente |
 |---|---|---|

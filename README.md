@@ -1,217 +1,135 @@
-# P16 — Bóveda: almacén distribuido de objetos
+# P16 — Bóveda, almacén distribuido de objetos
 
-Bóveda es un almacén distribuido de objetos (`bucket + clave → bytes + metadatos`) formado por
-**nodos iguales**. Cada nodo:
+Bóveda guarda objetos identificados por `bucket + clave` y distribuye réplicas entre nodos
+iguales. Cada nodo puede recibir peticiones, conservar bloques y metadatos locales, y
+participar en la reparación. La versión nativa no usa Ray, PostgreSQL ni un gateway central.
 
-- atiende peticiones;
-- guarda bloques en su disco;
-- guarda una réplica de los metadatos que le tocan;
-- vigila a los demás y repara sus propias copias.
+## Documentación
 
-No hay gateway, ni base de datos central, ni líder, ni Ray: **ningún componente es un punto
-único de fallo**.
-
-Funciones principales:
-
-- **Replicación** N=3 con quórums W=2/R=2 (configurables). El PUT se confirma cuando el objeto
-  está con `fsync` en W nodos.
-- **Ubicación** con rendezvous hashing ponderado (HRW): los nodos se añaden y se quitan en
-  caliente y sólo se mueve lo necesario.
-- **Integridad:** SHA-256 por bloque al escribir, al leer y en el *scrub* periódico. Una copia
-  corrupta nunca se sirve y se repone sola.
-- **Fallos:** detector por heartbeats, membresía por gossip, sloppy quorum, hinted handoff,
-  read-repair, anti-entropía y re-replicación tras una caída.
-- **Versiones** con reloj lógico híbrido (HLC). Gana la última escritura, de forma
-  determinista en todos los nodos.
-- **Manejo completo desde la consola** (`./boveda`) y una interfaz web en vivo (`/ui`) para
-  **crear y parar nodos**, operar con objetos y lanzar **ejemplos explicados**.
-
-| Documento | Para qué |
+| Documento | Contenido |
 |---|---|
-| [`docs/fase2/GUIA_CLI.md`](docs/fase2/GUIA_CLI.md) | **Cómo usarlo todo desde la consola:** crear nodos, peticiones, provocar fallos, observar, guiones, recetas |
-| [`docs/fase2/diseno.md`](docs/fase2/diseno.md) | Diseño y justificación, respuesta a los puntos del enunciado |
-| [`docs/fase2/INFORME_ARQUITECTURA.md`](docs/fase2/INFORME_ARQUITECTURA.md) | Informe de arquitectura y evidencia de escenarios con dos fallos |
-| [`docs/ORIENTACION.md`](docs/ORIENTACION.md) | Enunciado oficial |
-| [`docs/fase1/`](docs/fase1/) | Fase 1 (prototipo con Ray), como referencia histórica |
+| [Guía de exposición](docs/fase2/GUIA_EXPOSICION.md) | Arranque, UI, comandos básicos, guion oral y preguntas frecuentes. |
+| [Guía CLI](docs/fase2/GUIA_CLI.md) | Referencia completa de consola, operaciones, fallos y escenarios. |
+| [Diseño de Bóveda](docs/fase2/diseno.md) | Arquitectura, algoritmos, garantías y límites. |
+| [Informe de arquitectura](docs/fase2/INFORME_ARQUITECTURA.md) | Componentes, flujos y evidencia de fallos. |
+| [Comparación Ray/Bóveda](docs/fase2/COMPARACION_RAY_BOVEDA.md) | Diferencias de responsabilidades y límites de las pruebas. |
+| [Borrador de entrega](docs/ENTREGA_FASE2_BORRADOR.md) | Texto para el issue del curso; completar integrantes y grupos antes de publicar. |
+| [Estado de issues](docs/ESTADO_ISSUES.md) | Resumen de issues abiertos y alcance respecto a Bóveda. |
+| [Orientación oficial](docs/ORIENTACION.md) | Enunciado del proyecto. |
+| [Documentos de Fase 1](docs/fase1/) | Implementación Ray, experimentos y análisis históricos. |
 
-## Arranque rápido
+## Inicio rápido
 
-Con Docker Desktop abierto:
+Con Docker Desktop abierto en Windows, desde PowerShell:
 
-```bash
-REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 5
+```powershell
+.\boveda.cmd up --nodes 3
+.\boveda.cmd status
+.\boveda.cmd ui
 ```
 
-Para la prueba de tolerancia a dos fallos, usa al menos siete nodos y quórums N=5, W=3, R=3:
+En Linux:
 
 ```bash
-REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 \
-REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 7
-```
-
-```bash
+./boveda up --nodes 3
 ./boveda status
+./boveda ui
 ```
 
-```bash
-./boveda put README.md docs/readme.md && ./boveda get docs/readme.md
-```
+La interfaz está en `http://localhost:9001/ui`. Para detener el clúster:
 
-```bash
-./boveda kill node2 && ./boveda status        # todo sigue funcionando
-```
-
-```bash
-./boveda add --count 3 --wait                 # 3 nodos más en caliente
-```
-
-```bash
-./boveda ui                                   # interfaz web en http://localhost:9001/ui
+```powershell
+.\boveda.cmd down
 ```
 
 ```bash
 ./boveda down
 ```
 
-Sin Docker, con procesos locales:
+Para probar tolerancia a dos nodos fallidos, inicia siete nodos con `N=5`, `W=3`, `R=3`:
 
-```bash
-python3 -m venv .venv && .venv/bin/python -m pip install -r node/requirements.txt
+```powershell
+$env:REPLICATION_FACTOR = '5'
+$env:WRITE_QUORUM = '3'
+$env:READ_QUORUM = '3'
+$env:REPAIR_DELAY_SECONDS = '10'
+$env:REPAIR_INTERVAL_SECONDS = '3'
+.\boveda.cmd up --nodes 7
 ```
 
 ```bash
-./boveda local up -n 5
+REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 \
+REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 7
 ```
 
-En Windows se usa `.\boveda.cmd` en lugar de `./boveda`. La referencia completa está en la
-[guía de la consola](docs/fase2/GUIA_CLI.md).
+La configuración activa depende de estas variables y del número de nodos: siete procesos
+no cambian por sí solos el factor de replicación.
 
-## Ramas y versiones
+## Operaciones habituales
 
-| Rama | Qué contiene |
-|---|---|
-| `main` | **Bóveda**: versión final; PR #68 integrado |
-| `native-v2` | Rama de integración conservada; no es destino de nuevos cambios de Bóveda |
-| `feat/native-v2-boveda` | Rama fuente de Agustín; su trabajo se integró mediante el PR #68 |
-| `merge/boveda-to-main` | Rama remota del PR #68, ya integrado; su copia local se eliminó |
-| `native-v1` | Línea base anterior: gateway FastAPI + PostgreSQL + HRW. Congelada (tag `baseline-postgres-2026-11`) |
-| `ray-prototype` | Prototipo de la Fase 1 con Ray (`ray_proto/`), para la comparación |
+```bash
+./boveda put README.md documentos/readme.md
+./boveda get documentos/readme.md copia.md
+./boveda verify README.md documentos/readme.md
+./boveda status
+./boveda check
+./boveda run escenarios/demo-completa.txt
+```
 
-## Contrato que ofrece el sistema
+En Windows, reemplaza `./boveda` por `.\boveda.cmd`. La [Guía CLI](docs/fase2/GUIA_CLI.md)
+incluye las variantes de PowerShell y Linux, modo local, operaciones y escenarios.
 
-| Pregunta | Respuesta |
-|---|---|
-| ¿Cuándo es durable un PUT? | Con 2xx: bloques con SHA-256 verificado y registro de metadatos con `fsync` en ≥ W nodos distintos. Si no se llega a W: 503 y no se publica nada |
-| ¿Qué devuelve un GET? | La versión de sello mayor entre R réplicas de metadatos; cada bloque se verifica antes de enviarlo |
-| ¿Qué pasa si se cae un nodo? | Cualquier otro atiende; se escribe en el siguiente de la lista HRW; pasado `REPAIR_DELAY` se re-crean sus copias |
-| ¿Y con dos escrituras a la vez? | Gana la de sello HLC mayor en todas las réplicas (last-writer-wins) |
-| ¿Y con una partición? | Cada lado con ≥ W nodos sigue aceptando escrituras; al curar, todas las réplicas convergen |
+## Versiones conservadas
 
-## Estructura
+- **`main`:** Bóveda, versión nativa de entrega.
+- **`native-v1`:** línea base histórica anterior; su diseño está en
+  [`docs/DISENO.md`](docs/DISENO.md), que no describe Bóveda.
+- **`ray-prototype`:** versión Ray de Fase 1, conservada para análisis comparativo.
+
+Las demás ramas son de trabajo o integración. Verifica su estado en GitHub antes de basar
+trabajo nuevo en ellas; los cambios a `main` se proponen mediante PR.
+
+## Estructura del repositorio
 
 ```text
-node/app/                  código del nodo (todos los nodos ejecutan lo mismo)
-  coordinator.py           PUT/GET/HEAD/DELETE/LIST: ubicación, troceado, quórums, read-repair
-  placement.py             rendezvous hashing ponderado (HRW)
-  membership.py            membresía por gossip + detector de fallos por heartbeats
-  hlc.py                   reloj lógico híbrido (orden de versiones)
-  repair.py                anti-entropía, re-replicación, entrega, GC, drenado, scrub
-  blob_store.py            bloques en disco: SHA-256, tmp + fsync + rename atómico
-  meta_store.py            réplica local de metadatos (SQLite)
-  rpc.py, local_ops.py     protocolo entre nodos
-  api_objects.py           API HTTP de objetos
-  api_cluster.py           administración: nodos, fallos, reparación, estado
-  api_internal.py          API entre nodos (/internal)
-  faults.py                inyección de fallos de red para pruebas
-  docker_admin.py          crear y parar nodos con la API de Docker (sólo infraestructura)
-  local_admin.py           lo mismo con procesos de esta máquina, sin Docker
-  static/ui.html           interfaz web en vivo (/ui)
-  static/ejemplos.js       ejemplos ejecutables de la interfaz
-node/tests/                tests unitarios y de escenarios (clúster virtual de 3 a 10 nodos)
-node/tools/                simulación comparativa de estrategias de ubicación
-scripts/boveda.py          consola (sólo biblioteca estándar); atajos ./boveda y boveda.cmd
-escenarios/                guiones de situaciones para ./boveda run
-tests/e2e_test.py          prueba de extremo a extremo contra un clúster real
-docker-compose.yml         3 nodos iniciales; el resto se crea con ./boveda add
-docs/fase2/                guía de consola, diseño e informe de arquitectura de la versión final
+node/app/                 código de los nodos nativos y UI
+node/tests/               pruebas unitarias y clúster virtual
+scripts/boveda.py         CLI
+escenarios/               guiones reproducibles de Bóveda
+tests/e2e_test.py         pruebas contra el clúster real
+docs/fase1/               documentación y evidencia histórica de Ray
+docs/fase2/               diseño, operación e informe de Bóveda
+docs/evidencia/           salidas crudas de ejecuciones guardadas
 ```
 
-## Tests
+## Comprobaciones
+
+Con dependencias instaladas desde `node/requirements.txt`:
 
 ```bash
 cd node && python3 -m unittest discover -s tests -t .
 ```
 
 ```bash
-python3 tests/e2e_test.py        # con un clúster de ≥ 4 nodos levantado
+ruff check node scripts tests
 ```
+
+Con un clúster de cuatro o más nodos levantado:
 
 ```bash
-./boveda run escenarios/demo-completa.txt
+python3 tests/e2e_test.py
 ```
 
----
-
-<!-- ai_use:start -->
-## ai_use — Declaración de uso de inteligencia artificial
+## Uso de inteligencia artificial (`ai_use`)
 
 - **Herramientas registradas:** OpenAI Codex y Claude Code (Anthropic).
-- **Uso de Codex:** explorar el repositorio, preparar y revisar cambios de código, diagnosticar
-  fallos de pruebas, ejecutar y registrar validaciones, redactar y mantener documentación, y
-  preparar guiones de experimentación (versiones anteriores y Fase 1).
-- **Uso de Claude Code:** en la versión final (Bóveda), redactar y probar código del nodo, la
-  consola, la interfaz web, los tests y los guiones de escenarios, y la documentación de
-  `docs/fase2/`.
-- **Decisiones y responsabilidad:** las decisiones de diseño distribuido y la aceptación de
-  cambios corresponden a Ronald y Agustín. El equipo revisa las propuestas y responde por el
-  código y los documentos integrados.
-- **Resultados:** los informes experimentales deben reflejar sólo ejecuciones observadas; la
-  asistencia de IA no sustituye la ejecución ni la revisión de la evidencia.
-- **Alcance de esta declaración:** registra el uso de Codex y Claude Code visible en el trabajo
-  del repo. Cada integrante debe añadir otras herramientas que haya usado antes de la entrega.
+- **Uso de Codex:** exploración del repositorio, preparación y revisión de código, diagnóstico
+  de pruebas, registro de validaciones, documentación y guiones de experimentación.
+- **Uso de Claude Code:** código del nodo, consola, UI, pruebas, escenarios y documentación
+  de Bóveda, según el historial de trabajo del repositorio.
+- **Responsabilidad:** las decisiones de diseño y la aceptación corresponden a Ronald y
+  Agustín; el equipo revisa y responde por lo integrado.
+- **Evidencia:** los resultados documentados deben corresponder a ejecuciones observadas.
 
-<!-- ai_use:end -->
-
-## Enunciado inicial del proyecto
-
-# 🥈 P16 — Almacenamiento distribuido de objetos
-
-Una arquitectura posible:
-
-```text
-             ┌──────────┐
-             │ Cliente  │
-             └────┬─────┘
-                  │
-             ┌────▼─────┐
-             │  Server  │
-             └────┬─────┘
-                  │
-        ┌─────────┼─────────┐
-        │         │         │
-   ┌────▼───┐ ┌───▼────┐ ┌──▼─────┐
-   │ Nodo 1 │ │ Nodo 2 │ │ Nodo 3 │
-   └────────┘ └────────┘ └────────┘
-```
-
-Metodos a implementar primero:
-
-```text
-PUT
-GET
-DELETE
-LIST
-```
-
-Propiedades a cumplir:
-
-- Replicación.
-- Hashing/ubicación.
-- Checksums.
-- Fallo de nodos.
-- Recuperación.
-- Reconciliación.
-
-Esto permite empezar con algo sencillo y añadir progresivamente los conceptos de distribución.
-
----
+Cada integrante debe confirmar que esta lista incluye todas las herramientas de IA que usó
+antes de la entrega.

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="760" viewBox="0 0 1200 760" role="img" aria-labelledby="title desc">
+  <title id="title">Arquitectura de Bóveda</title>
+  <desc id="desc">Un cliente puede hablar con cualquiera de tres nodos iguales. Cada nodo ejecuta un proceso con API pública e interna, coordinador, heartbeat, gossip, reparación y scrub, y conserva bloques y SQLite en su propio volumen. Los nodos se comunican por HTTP interno, gossip y heartbeat. Docker Engine solo administra contenedores.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#245b8f"/></marker>
+    <marker id="arrow-dash" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 Z" fill="#64748b"/></marker>
+    <style>
+      text { font-family: system-ui, Segoe UI, sans-serif; fill: #172033; }
+      .title { font-size: 27px; font-weight: 700; }
+      .head { font-size: 19px; font-weight: 700; }
+      .body { font-size: 15px; }
+      .small { font-size: 13px; }
+      .node { fill: #f1f7ff; stroke: #245b8f; stroke-width: 2; }
+      .proc { fill: #fff; stroke: #9bb4ce; stroke-width: 1.2; }
+      .disk { fill: #e8f5e9; stroke: #34834a; stroke-width: 1.5; }
+      .client { fill: #fff4dc; stroke: #a76a00; stroke-width: 1.5; }
+      .both { fill: none; stroke: #245b8f; stroke-width: 2; marker-start: url(#arrow); marker-end: url(#arrow); }
+      .admin { fill: none; stroke: #64748b; stroke-width: 2; stroke-dasharray: 7 6; marker-end: url(#arrow-dash); }
+    </style>
+  </defs>
+  <rect width="1200" height="760" fill="#ffffff"/>
+  <text x="600" y="42" text-anchor="middle" class="title">Bóveda · nodos iguales, sin coordinador central</text>
+  <rect x="400" y="68" width="400" height="60" rx="12" class="client"/>
+  <text x="600" y="94" text-anchor="middle" class="head">Cliente</text>
+  <text x="600" y="116" text-anchor="middle" class="body">consola ./boveda · interfaz /ui · curl</text>
+  <path d="M500 128 L220 174 M600 128 L600 174 M700 128 L980 174" fill="none" stroke="#245b8f" stroke-width="2" marker-end="url(#arrow)"/>
+  <text x="600" y="155" text-anchor="middle" class="small">API pública: entrada por cualquier nodo</text>
+
+  <rect x="60" y="180" width="320" height="430" rx="14" class="node"/>
+  <rect x="440" y="180" width="320" height="430" rx="14" class="node"/>
+  <rect x="820" y="180" width="320" height="430" rx="14" class="node"/>
+  <text x="220" y="212" text-anchor="middle" class="head">node1</text>
+  <text x="600" y="212" text-anchor="middle" class="head">node2</text>
+  <text x="980" y="212" text-anchor="middle" class="head">nodeK · …</text>
+  <rect x="82" y="228" width="276" height="236" rx="10" class="proc"/>
+  <rect x="462" y="228" width="276" height="236" rx="10" class="proc"/>
+  <rect x="842" y="228" width="276" height="236" rx="10" class="proc"/>
+  <text x="220" y="254" text-anchor="middle" class="body" font-weight="700">Un proceso del sistema operativo</text>
+  <text x="600" y="254" text-anchor="middle" class="body" font-weight="700">Un proceso del sistema operativo</text>
+  <text x="980" y="254" text-anchor="middle" class="body" font-weight="700">Un proceso del sistema operativo</text>
+  <g class="body">
+    <text x="102" y="286">• API pública</text><text x="102" y="312">• API interna /internal/*</text><text x="102" y="338">• Coordinador</text><text x="102" y="364">• Heartbeat y gossip</text><text x="102" y="390">• Reparación y scrub</text>
+    <text x="482" y="286">• API pública</text><text x="482" y="312">• API interna /internal/*</text><text x="482" y="338">• Coordinador</text><text x="482" y="364">• Heartbeat y gossip</text><text x="482" y="390">• Reparación y scrub</text>
+    <text x="862" y="286">• API pública</text><text x="862" y="312">• API interna /internal/*</text><text x="862" y="338">• Coordinador</text><text x="862" y="364">• Heartbeat y gossip</text><text x="862" y="390">• Reparación y scrub</text>
+  </g>
+  <rect x="82" y="488" width="276" height="92" rx="10" class="disk"/><rect x="462" y="488" width="276" height="92" rx="10" class="disk"/><rect x="842" y="488" width="276" height="92" rx="10" class="disk"/>
+  <text x="220" y="520" text-anchor="middle" class="body" font-weight="700">Volumen propio</text><text x="220" y="546" text-anchor="middle" class="body">bloques + SQLite local</text>
+  <text x="600" y="520" text-anchor="middle" class="body" font-weight="700">Volumen propio</text><text x="600" y="546" text-anchor="middle" class="body">bloques + SQLite local</text>
+  <text x="980" y="520" text-anchor="middle" class="body" font-weight="700">Volumen propio</text><text x="980" y="546" text-anchor="middle" class="body">bloques + SQLite local</text>
+  <path d="M380 307 L440 307 M760 307 L820 307" class="both"/>
+  <text x="410" y="290" text-anchor="middle" class="small">HTTP interno</text><text x="790" y="290" text-anchor="middle" class="small">HTTP interno</text>
+  <path d="M380 420 C405 450 415 450 440 420 M760 420 C785 450 795 450 820 420" class="both"/>
+  <text x="410" y="470" text-anchor="middle" class="small">gossip / heartbeat</text><text x="790" y="470" text-anchor="middle" class="small">gossip / heartbeat</text>
+  <text x="600" y="642" text-anchor="middle" class="body">Canales entre nodos: HTTP interno (/internal/*), gossip y heartbeat</text>
+
+  <rect x="365" y="675" width="200" height="50" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="465" y="706" text-anchor="middle" class="body">Docker Engine API</text>
+  <rect x="650" y="675" width="230" height="50" rx="9" fill="#f1f5f9" stroke="#64748b"/>
+  <text x="765" y="696" text-anchor="middle" class="body">docker_admin.py</text><text x="765" y="714" text-anchor="middle" class="small">crear / parar contenedores</text>
+  <path d="M650 700 L565 700" class="admin"/>
+  <text x="600" y="748" text-anchor="middle" class="small">Docker administra contenedores; no decide replicación ni transporta objetos.</text>
+</svg>

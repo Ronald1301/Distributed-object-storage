@@ -16,9 +16,11 @@ sin PostgreSQL y sin dependencias de ejecución ajenas para las decisiones distr
 - `scripts/boveda.py`: la consola (sólo biblioteca estándar); atajos `./boveda` y `boveda.cmd`.
 - `tests/e2e_test.py`: prueba de extremo a extremo contra un clúster real.
 - `escenarios/`: guiones para `./boveda run`.
-- `docs/fase2/`: `GUIA_CLI.md` (manejo por consola) y `diseno.md` (diseño y justificación).
-  `docs/ORIENTACION.md` es el enunciado oficial. `docs/DISENO.md`, `COMANDOS.md`, `DEMO.md`,
-  `INFORME_TECNICO.md` y `MANUAL_USUARIO.md` describen la versión anterior (`native-v1`).
+- `docs/fase2/`: guía de exposición, guía CLI, diseño e informe de Bóveda; también contiene
+  la comparación con la versión Ray.
+- `docs/ORIENTACION.md` es el enunciado oficial. `docs/DISENO.md` queda como referencia
+  histórica `native-v1`, citada por el análisis de brechas de Fase 1; no describe Bóveda.
+  Los manuales operativos antiguos de `native-v1` se retiraron.
 - `docker-compose.yml`: 3 nodos iniciales; el resto se crea en caliente con `./boveda add`.
 
 En las ramas `native-v1` y `ray-prototype` la estructura es la anterior (`gateway/`,
@@ -27,19 +29,17 @@ En las ramas `native-v1` y `ray-prototype` la estructura es la anterior (`gatewa
 ## Ramas y versiones (importante)
 
 El repositorio conserva ramas de referencia y ramas de trabajo. Comprueba en qué rama estás
-antes de editar. El PR #68 ya integró Bóveda en `main`.
+antes de editar. Bóveda está integrada en `main`.
 
 | Rama | Qué es | Reglas |
 |---|---|---|
-| `main` | Versión final Bóveda; PR #68 integrado. Destino público de la entrega. | Recibe cambios por PR con revisión. |
+| `main` | Versión Bóveda y destino público de la entrega. | Recibe cambios por PR con revisión. |
 | `native-v1` | Línea base histórica (gateway FastAPI + PostgreSQL + HRW), tag `baseline-postgres-2026-11`. | Congelada; referencia de comparación, sin funcionalidades nuevas. |
 | `ray-prototype` | Versión histórica Ray de la Fase 1; su estado entregado está integrado en `main`. | Rama de referencia. Código en `ray_proto/`, documentos en `docs/fase1/`. |
-| `native-v2` | Rama de integración conservada; Bóveda ya se integró a `main` mediante el PR #68. | No es destino de nuevos cambios de Bóveda. |
-| `feat/native-v2-boveda` | Rama fuente de Bóveda, desarrollada por Agustín; su PR #68 está integrado. | Referencia del trabajo fuente ya integrado. |
-| `merge/boveda-to-main` | Rama de integración del PR #68; existe en `origin`, pero fue borrada del checkout local tras el merge. | No continuar trabajo aquí. |
 
-Los cambios nuevos de Bóveda se proponen desde ramas de tarea hacia `main` mediante PR.
-Las ramas `native-v1` y `ray-prototype` se mantienen separadas como referencias históricas.
+Las ramas de tarea e integración pueden aparecer o desaparecer. Comprueba `git branch -a`
+y GitHub antes de usar una; no trates una rama antigua como destino solo porque siga en
+un clon. Los cambios nuevos de Bóveda se proponen hacia `main` mediante PR.
 
 ## Restricciones del curso (no negociables)
 
@@ -52,9 +52,10 @@ Las ramas `native-v1` y `ray-prototype` se mantienen separadas como referencias 
 - Documenta qué hace cada componente y qué responsabilidades implementa la aplicación.
 - Si usas IA para generar código o documentos, mantén al día el bloque `ai_use` del repo.
 
-Antes de cambiar nada, lee `README.md` y `docs/fase2/diseno.md` (en `native-v1`,
-`docs/DISENO.md`). Visión general del plan y fechas: `PIPELINE.md`. Si algo de esta guía no
-coincide con el repo, manda el repo y corrige este archivo.
+Antes de cambiar nada, lee `README.md` y `docs/fase2/diseno.md`. Para usar la consola,
+consulta `docs/fase2/GUIA_CLI.md`; para los flujos y evidencia, consulta
+`docs/fase2/INFORME_ARQUITECTURA.md`. Si algo de esta guía no coincide con el repo, manda
+el repo y corrige este archivo.
 
 ## Comandos (Bóveda en `main`)
 
