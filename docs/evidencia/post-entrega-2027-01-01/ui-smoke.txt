@@ -1,0 +1,3 @@
+UI_STATUS=200
+UI_CHARS=48299
+HEALTH_JSON={"status":"ok","node_id":"node1","membership":"ACTIVE","boot":"e73e0948","members":3}

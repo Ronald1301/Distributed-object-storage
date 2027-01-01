@@ -1,0 +1,107 @@
+﻿ Image boveda-node Building 
+ Image boveda-node Building 
+ Image boveda-node Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.46kB 0.0s done
+#1 DONE 0.0s
+
+#2 [node2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 604B 0.0s done
+#2 DONE 0.1s
+
+#3 [node2 internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 1.8s
+
+#4 [node2 internal] load .dockerignore
+#4 transferring context: 91B 0.0s done
+#4 DONE 0.0s
+
+#5 [node2 1/6] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#5 DONE 0.0s
+
+#6 [node1 internal] load build context
+#6 transferring context: 2.48kB 0.0s done
+#6 DONE 0.0s
+
+#7 [node3 2/6] WORKDIR /srv
+#7 CACHED
+
+#8 [node3 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#8 CACHED
+
+#9 [node3 5/6] COPY app ./app
+#9 CACHED
+
+#10 [node3 3/6] COPY requirements.txt .
+#10 CACHED
+
+#11 [node3 6/6] RUN mkdir -p /data
+#11 CACHED
+
+#12 [node3] exporting to image
+#12 exporting layers done
+#12 writing image sha256:8f0bf01a1676c138d001c3d772358b18cf0b6e074c75de4bf6bd8419699deb3b 0.0s done
+#12 naming to docker.io/library/boveda-node 0.0s done
+#12 DONE 0.0s
+
+#13 [node1] exporting to image
+#13 exporting layers done
+#13 writing image sha256:41816115d108605ea74c64183edcf421fc18d69fbf0bb328f6fcf7b108cefd8e done
+#13 naming to docker.io/library/boveda-node 0.0s done
+#13 DONE 0.1s
+
+#14 [node2] exporting to image
+#14 exporting layers done
+#14 writing image sha256:5682fc848eb9a0fd28e5c7a7c9fa764244bfc5daac82a6a1dcc9156b4bccdbb3 0.0s done
+#14 naming to docker.io/library/boveda-node 0.0s done
+#14 DONE 0.1s
+
+#15 [node3] resolving provenance for metadata file
+#15 DONE 0.1s
+
+#16 [node1] resolving provenance for metadata file
+#16 DONE 0.0s
+
+#17 [node2] resolving provenance for metadata file
+#17 DONE 0.0s
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Volume boveda-node1 Creating 
+ Network boveda-net Creating 
+ Volume boveda-node2 Creating 
+ Volume boveda-node3 Creating 
+ Volume boveda-node1 Created 
+ Volume boveda-node3 Created 
+ Volume boveda-node2 Created 
+ Network boveda-net Created 
+ Container boveda-node3 Creating 
+ Container boveda-node2 Creating 
+ Container boveda-node1 Creating 
+ Container boveda-node2 Created 
+ Container boveda-node1 Created 
+ Container boveda-node3 Created 
+ Container boveda-node3 Starting 
+ Container boveda-node1 Starting 
+ Container boveda-node2 Starting 
+ Container boveda-node3 Started 
+ Container boveda-node1 Started 
+ Container boveda-node2 Started 
+ Container boveda-node3 Waiting 
+ Container boveda-node1 Waiting 
+ Container boveda-node2 Waiting 
+ Container boveda-node3 Healthy 
+ Container boveda-node1 Healthy 
+ Container boveda-node2 Healthy 
+▶ docker compose up -d --wait --build
+✔ haya 3 nodos HEALTHY
+
+✔ Bóveda en marcha. Interfaz: http://localhost:9001/ui
+Bóveda · visto desde node1 · N=3 W=2 R=2 · 3/3 nodos responden
+
+NODO   URL                    MEMBRESÍA  SALUD (vista de node1)  OBJ  BLOQUES  USADO  PESO  FALLOS SIMULADOS  PROCESO  REPARACIÓN
+node1  http://localhost:9001  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node2  http://localhost:9002  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node3  http://localhost:9003  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+
+Objetos: 0 vivos · 0 B · ✔ 0 con sus 3 copias · ▼ 0 de menos · ▲ 0 de más · ⇄ 0 fuera de sitio · ✖ 0 sin copia · lápidas 0

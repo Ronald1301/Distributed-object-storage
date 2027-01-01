@@ -1,0 +1,13 @@
+﻿test_1_every_node_reads_what_any_node_writes (__main__.E2ETest.test_1_every_node_reads_what_any_node_writes) ... ok
+test_2_large_object_is_chunked (__main__.E2ETest.test_2_large_object_is_chunked) ... ok
+test_3_node_crash_rereplication_and_return (__main__.E2ETest.test_3_node_crash_rereplication_and_return) ... ok
+test_4_partition_both_sides_write_then_last_writer_wins (__main__.E2ETest.test_4_partition_both_sides_write_then_last_writer_wins) ... ok
+test_5_corruption_is_never_served_and_is_repaired (__main__.E2ETest.test_5_corruption_is_never_served_and_is_repaired) ... ok
+test_6_add_and_drain_a_node_with_docker (__main__.E2ETest.test_6_add_and_drain_a_node_with_docker) ... ok
+test_7_cleanup (__main__.E2ETest.test_7_cleanup) ... ok
+System.Management.Automation.RemoteException
+----------------------------------------------------------------------
+Ran 7 tests in 55.019s
+System.Management.Automation.RemoteException
+OK
+Bóveda e2e contra http://localhost:9001 (bucket e2e-6b3811f6)

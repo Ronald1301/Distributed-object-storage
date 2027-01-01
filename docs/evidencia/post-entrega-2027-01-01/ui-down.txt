@@ -1,0 +1,10 @@
+﻿ Volume boveda-node1 Removing 
+ Volume boveda-node2 Removing 
+ Volume boveda-node3 Removing 
+ Network boveda-net Removing 
+ Volume boveda-node1 Removed 
+ Volume boveda-node2 Removed 
+ Volume boveda-node3 Removed 
+ Network boveda-net Removed 
+▶ eliminando 3 contenedor(es) de nodos
+✔ clúster apagado y datos borrados (0 volumen(es))

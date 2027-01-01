@@ -4,6 +4,8 @@ from __future__ import annotations
 import contextlib
 import importlib.util
 import io
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -63,6 +65,11 @@ class HelpersTest(unittest.TestCase):
 
 
 class ScenarioTest(unittest.TestCase):
+    @staticmethod
+    def shell_python(code: str) -> str:
+        """Construye un comando de shell portable para probar la acción `!`."""
+        return subprocess.list2cmdline([sys.executable, "-c", code])
+
     def run_script(self, text: str, *params: str) -> tuple[int, str]:
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "guion.txt"
@@ -77,20 +84,23 @@ class ScenarioTest(unittest.TestCase):
             return code, buf.getvalue()
 
     def test_echo_sleep_and_shell(self) -> None:
-        code, out = self.run_script("# comentario\necho Hola $1\nsleep 0\n!true\n", "mundo")
+        code, out = self.run_script(
+            f"# comentario\necho Hola $1\nsleep 0\n!{self.shell_python('pass')}\n", "mundo"
+        )
         self.assertEqual(code, 0, out)
         self.assertIn("Hola mundo", out)
         self.assertIn("2/2 acciones correctas", out)
 
     def test_optional_and_expected_failures(self) -> None:
-        code, out = self.run_script("-!false\n?!false\n")
+        fail = self.shell_python("raise SystemExit(1)")
+        code, out = self.run_script(f"-!{fail}\n?!{fail}\n")
         self.assertEqual(code, 0, out)  # '-' tolera el fallo y '?' lo exige
-        code, out = self.run_script("?!true\n")
+        code, out = self.run_script(f"?!{self.shell_python('pass')}\n")
         self.assertEqual(code, 1)
         self.assertIn("debía fallar", out)
 
     def test_dash_option_is_not_optional_marker(self) -> None:
-        code, out = self.run_script("!false\necho no llega\n")
+        code, out = self.run_script(f"!{self.shell_python('raise SystemExit(1)')}\necho no llega\n")
         self.assertEqual(code, 1)
         self.assertNotIn("no llega", out)
 
