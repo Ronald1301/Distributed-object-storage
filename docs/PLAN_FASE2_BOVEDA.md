@@ -1,5 +1,9 @@
 # Plan de Fase 2 — Bóveda
 
+> **Documento histórico de planificación.** Bóveda se integró en `main` mediante el PR #68.
+> Conserva decisiones y estados de trabajo previos a la integración; consulta el README y el
+> informe en `docs/fase2/` para el estado técnico actual.
+
 **Corte del estado de GitHub:** 30 de diciembre de 2026
 
 **Objetivo:** revisar, validar y preparar Bóveda como versión nativa final, conservando las versiones anteriores como referencias comparativas.
@@ -107,7 +111,7 @@ Estos 22 issues aparecen abiertos al corte de este plan. Su estado abierto no de
 | #14 | Objetos grandes en streaming por bloques con SHA-256 por bloque | Comprobar contra el troceado y los límites ya implementados. |
 | #15 | Alta disponibilidad de PostgreSQL | Cerrar: Bóveda no utiliza PostgreSQL; dejar claro que era de la versión anterior. |
 | #16 | Varios gateways sin estado detrás de nginx | Cerrar o archivar: Bóveda elimina el gateway único y la arquitectura del issue ya no aplica. |
-| #17 | Versionado de objetos estilo S3 | Aclarar alcance: Bóveda usa LWW/HLC y no conserva necesariamente historial de versiones. |
+| #17 | Versionado de objetos | Aclarar alcance: Bóveda usa LWW/HLC y no conserva necesariamente historial de versiones. |
 | #18 | Autenticación por API key en el gateway | Replantear para nodos iguales o cerrar; ya no existe ese gateway. |
 | #19 | Métricas y gráficas en la UI | Decidir alcance y adaptar endpoints/componentes a Bóveda. |
 | #20 | Vista de detalle por nodo y buscador de objetos en la UI | Comparar con la interfaz nueva; mantener o reescribir criterios. |

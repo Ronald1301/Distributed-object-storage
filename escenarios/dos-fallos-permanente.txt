@@ -1,0 +1,35 @@
+# Dos fallos consecutivos, uno TEMPORAL (node2, disco intacto) y otro PERMANENTE (node4, disco perdido).
+# El nodo perdido obliga a re-replicar; el temporal vuelve por anti-entropia.
+#
+# Uso:
+#   REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 7
+#   ./boveda run escenarios/dos-fallos-permanente.txt --yes
+
+echo Estado inicial
+wait members 7 --timeout 60
+-b dosfallos2 put --text "dato A" a.txt
+-b dosfallos2 put --text "dato B" b.txt
+-b dosfallos2 put --text "dato C" c.txt
+wait converged --timeout 120
+check
+
+echo Cae node2 (temporal) y se pierde node4 con su disco (permanente)
+kill node2
+remove node4 --wipe --forget
+
+echo Durante el fallo: se lee todo y se escribe
+-b dosfallos2 get a.txt
+-b dosfallos2 get b.txt
+-b dosfallos2 get c.txt
+-b dosfallos2 put --text "escrito con dos nodos fuera" nuevo.txt
+-b dosfallos2 get nuevo.txt
+status
+
+echo Vuelve node2 y se re-replica lo de node4
+start node2
+wait node2 HEALTHY --timeout 90
+wait converged --timeout 240
+check
+-b dosfallos2 get a.txt
+-b dosfallos2 get nuevo.txt
+-b dosfallos2 ls

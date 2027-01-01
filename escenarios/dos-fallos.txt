@@ -1,0 +1,48 @@
+# Dos fallos consecutivos (nivel dos de tolerancia): DOS nodos caen con disco intacto.
+# Se comprueba que durante el fallo se sigue LEYENDO y ESCRIBIENDO, y que al volver todo converge.
+#
+# Uso:
+#   REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 7
+#   ./boveda run escenarios/dos-fallos.txt --yes
+#   (guardar la salida COMPLETA en docs/evidencia/ y citarla en el informe, apartado 5.5)
+
+echo Estado inicial
+wait members 7 --timeout 60
+-b dosfallos put --text "dato A" a.txt
+-b dosfallos put --text "dato B" b.txt
+-b dosfallos put --text "dato C" c.txt
+-b dosfallos put --text "dato D" d.txt
+-b dosfallos put --text "dato E" e.txt
+wait converged --timeout 120
+check
+
+echo Caen node2 y node4 a la vez
+kill node2
+kill node4
+
+echo Durante el fallo: se lee todo y se escribe
+-b dosfallos get a.txt
+-b dosfallos get b.txt
+-b dosfallos get c.txt
+-b dosfallos get d.txt
+-b dosfallos get e.txt
+-b dosfallos put --text "escrito con dos nodos caidos" nuevo.txt
+-b dosfallos get nuevo.txt
+wait node2 DOWN --timeout 60
+wait node4 DOWN --timeout 60
+-b dosfallos get a.txt
+-b dosfallos put --text "escrito tras detectar los dos" nuevo2.txt
+status
+
+echo Vuelven los dos nodos
+start node2
+start node4
+wait node2 HEALTHY --timeout 90
+wait node4 HEALTHY --timeout 90
+
+echo Convergencia
+wait converged --timeout 180
+check
+-b dosfallos get nuevo.txt
+-b dosfallos get nuevo2.txt
+-b dosfallos ls

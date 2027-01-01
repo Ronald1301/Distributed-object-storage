@@ -1,0 +1,1168 @@
+python : EEEEE.........EEEEEE.......EEEEEEEEEEE.........
+En línea: 2 Carácter: 1
++ python -m unittest discover -s tests -t . 2>&1 | Tee-Object -FilePath ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (EEEEE.........E...EEEEEE.........:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+======================================================================
+ERROR: test_checksum_mismatch_leaves_no_file 
+(tests.test_building_blocks.BlobStoreTest.test_checksum_mismatch_leaves_no_file)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 72, in asyncSetUp
+    self.store.init()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\blob_store.py", line 62, in init
+    self.blobs.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp5hmsi56s\\blobs'
+
+======================================================================
+ERROR: test_corrupt_changes_digest_not_sidecar 
+(tests.test_building_blocks.BlobStoreTest.test_corrupt_changes_digest_not_sidecar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 72, in asyncSetUp
+    self.store.init()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\blob_store.py", line 62, in init
+    self.blobs.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpw_jvs2wy\\blobs'
+
+======================================================================
+ERROR: test_init_cleans_tmp_leftovers (tests.test_building_blocks.BlobStoreTest.test_init_cleans_tmp_leftovers)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 72, in asyncSetUp
+    self.store.init()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\blob_store.py", line 62, in init
+    self.blobs.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmphq4c3r97\\blobs'
+
+======================================================================
+ERROR: test_rejects_path_traversal (tests.test_building_blocks.BlobStoreTest.test_rejects_path_traversal)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 72, in asyncSetUp
+    self.store.init()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\blob_store.py", line 62, in init
+    self.blobs.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpezi9z3y4\\blobs'
+
+======================================================================
+ERROR: test_write_read_and_sidecar (tests.test_building_blocks.BlobStoreTest.test_write_read_and_sidecar)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 72, in asyncSetUp
+    self.store.init()
+    ~~~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\blob_store.py", line 62, in init
+    self.blobs.mkdir(parents=True, exist_ok=True)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 1011, in mkdir
+    os.mkdir(self, mode)
+    ~~~~~~~~^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb2tn2we4\\blobs'
+
+======================================================================
+ERROR: test_concurrent_upserts_are_serialized 
+(tests.test_building_blocks.MetaStoreTest.test_concurrent_upserts_are_serialized)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_conditional_delete_and_tombstone_expiry 
+(tests.test_building_blocks.MetaStoreTest.test_conditional_delete_and_tombstone_expiry)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_last_writer_wins_in_any_order (tests.test_building_blocks.MetaStoreTest.test_last_writer_wins_in_any_order)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_list_records_by_prefix_and_after 
+(tests.test_building_blocks.MetaStoreTest.test_list_records_by_prefix_and_after)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_members_persist (tests.test_building_blocks.MetaStoreTest.test_members_persist)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_superseded_blobs_are_tracked (tests.test_building_blocks.MetaStoreTest.test_superseded_blobs_are_tracked)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\runners.py", line 128, in run
+    return self._loop.run_until_complete(task)
+           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\asyncio\base_events.py", line 720, in 
+run_until_complete
+    return future.result()
+           ~~~~~~~~~~~~~^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_building_blocks.py", line 126, in asyncSetUp
+    await self.meta.init()
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 87, in init
+    await self._run(self._open)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 71, in _run
+    return await asyncio.get_running_loop().run_in_executor(self._pool, fn, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 86, in run
+    result = ctx.run(self.task)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\concurrent\futures\thread.py", line 73, in run
+    return fn(*args, **kwargs)
+  File "D:\Mrs Projects\Distributed-object-storage\node\app\meta_store.py", line 75, in _open
+    db = sqlite3.connect(self.path, isolation_level=None)  # autocommit; transacciones expl�citas
+sqlite3.OperationalError: unable to open database file
+
+======================================================================
+ERROR: test_dash_option_is_not_optional_marker (tests.test_cli.ScenarioTest.test_dash_option_is_not_optional_marker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 69, in run_script
+    path.write_text(text, encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpmrawe8_l\\guion.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpmrawe8_l'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 93, in 
+test_dash_option_is_not_optional_marker
+    code, out = self.run_script("!false\necho no llega\n")
+                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 67, in run_script
+    with tempfile.TemporaryDirectory() as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1051, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1055, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpmrawe8_l'
+
+======================================================================
+ERROR: test_echo_sleep_and_shell (tests.test_cli.ScenarioTest.test_echo_sleep_and_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 69, in run_script
+    path.write_text(text, encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp9moktudy\\guion.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp9moktudy'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 80, in test_echo_sleep_and_shell
+    code, out = self.run_script("# comentario\necho Hola $1\nsleep 0\n!true\n", "mundo")
+                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 67, in run_script
+    with tempfile.TemporaryDirectory() as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1051, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1055, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp9moktudy'
+
+======================================================================
+ERROR: test_missing_local_file_stops_before_running_anything 
+(tests.test_cli.ScenarioTest.test_missing_local_file_stops_before_running_anything)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 69, in run_script
+    path.write_text(text, encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb8vg5x_3\\guion.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb8vg5x_3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 98, in 
+test_missing_local_file_stops_before_running_anything
+    code, out = self.run_script("!echo NO-DEBE-EJECUTARSE\n-b x put /no/existe.txt clave\n")
+                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 67, in run_script
+    with tempfile.TemporaryDirectory() as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1051, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1055, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb8vg5x_3'
+
+======================================================================
+ERROR: test_missing_parameter_is_reported (tests.test_cli.ScenarioTest.test_missing_parameter_is_reported)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 69, in run_script
+    path.write_text(text, encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpxquofp0b\\guion.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpxquofp0b'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 103, in 
+test_missing_parameter_is_reported
+    code, _ = self.run_script("echo $3\n", "a")
+              ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 67, in run_script
+    with tempfile.TemporaryDirectory() as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1051, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1055, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpxquofp0b'
+
+======================================================================
+ERROR: test_optional_and_expected_failures (tests.test_cli.ScenarioTest.test_optional_and_expected_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 69, in run_script
+    path.write_text(text, encoding="utf-8")
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 809, in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\pathlib\__init__.py", line 771, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [Errno 13] Permission denied: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpbod_jrye\\guion.txt'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpbod_jrye'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 86, in 
+test_optional_and_expected_failures
+    code, out = self.run_script("-!false\n?!false\n")
+                ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 67, in run_script
+    with tempfile.TemporaryDirectory() as tmp:
+         ~~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1051, in __exit__
+    self.cleanup()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1055, in cleanup
+    self._rmtree(self.name, ignore_errors=self._ignore_cleanup_errors)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpbod_jrye'
+
+======================================================================
+ERROR: tests.test_cluster_basic (unittest.loader._FailedTest.tests.test_cluster_basic)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_basic
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_basic.py", line 11, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_failures (unittest.loader._FailedTest.tests.test_cluster_failures)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_failures
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_failures.py", line 12, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_membership (unittest.loader._FailedTest.tests.test_cluster_membership)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_membership
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_membership.py", line 10, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_partition (unittest.loader._FailedTest.tests.test_cluster_partition)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_partition
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_partition.py", line 10, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_docker_admin (unittest.loader._FailedTest.tests.test_docker_admin)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_docker_admin
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_docker_admin.py", line 7, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_local_admin (unittest.loader._FailedTest.tests.test_local_admin)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_local_admin
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_local_admin.py", line 10, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+----------------------------------------------------------------------
+Ran 47 tests in 2.034s
+
+FAILED (errors=22)
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpsn91tf48'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpsn91tf48'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpbph5nfo_'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpbph5nfo_'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp63gf6c10'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp63gf6c10'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmplfkjdgej'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmplfkjdgej'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpk7s03fv3'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpk7s03fv3'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpq3_w0ujf'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpq3_w0ujf'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb2tn2we4'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpb2tn2we4'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpezi9z3y4'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpezi9z3y4'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmphq4c3r97'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmphq4c3r97'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpw_jvs2wy'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmpw_jvs2wy'
+Traceback (most recent call last):
+  File "<frozen os>", line 377, in walk
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp5hmsi56s'
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 566, in _exitfunc
+    f()
+    ~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\weakref.py", line 490, in __call__
+    return info.func(*info.args, **(info.kwargs or {}))
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1040, in _cleanup
+    cls._rmtree(name, ignore_errors=ignore_errors)
+    ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 1035, in _rmtree
+    _shutil.rmtree(name, onexc=onexc, dir_fd=dir_fd, _onexc_kwargs=True)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 859, in rmtree
+    _rmtree_impl(path, dir_fd, onexc)
+    ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 689, in _rmtree_unsafe
+    for dirpath, dirnames, filenames in results:
+                                        ^^^^^^^
+  File "<frozen os>", line 413, in walk
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\shutil.py", line 687, in onerror
+    onexc(os.scandir, err.filename, err)
+    ~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 999, in onexc
+    _resetperms_at(base, dir_fd, fullpath)
+    ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 314, in _resetperms_at
+    _resetperms(path)
+    ~~~~~~~~~~~^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 287, in _resetperms
+    _dont_follow_symlinks(_os.chmod, path, 0o700)
+    ~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\tempfile.py", line 273, in _dont_follow_symlinks
+    func(path, *args, follow_symlinks=False)
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+PermissionError: [WinError 5] Acceso denegado: 'C:\\Users\\prova\\AppData\\Local\\Temp\\tmp5hmsi56s'

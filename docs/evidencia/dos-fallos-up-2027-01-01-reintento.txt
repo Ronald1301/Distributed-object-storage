@@ -1,0 +1,133 @@
+python :  Image boveda-node Building 
+En línea: 2 Carácter: 172
++ ... OENCODING='utf-8'; python scripts/boveda.py up --nodes 7 2>&1 | Tee-O ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Image boveda-node Building :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Image boveda-node Building 
+ Image boveda-node Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.46kB 0.0s done
+#1 DONE 0.0s
+
+#2 [node2 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 604B 0.1s done
+#2 DONE 0.1s
+
+#3 [node1 internal] load metadata for docker.io/library/python:3.13-slim
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [node1 internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 7.0s
+
+#5 [node2 internal] load .dockerignore
+#5 transferring context: 91B 0.0s done
+#5 DONE 0.1s
+
+#6 [node1 1/6] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 DONE 0.0s
+
+#7 [node1 internal] load build context
+#7 transferring context: 259.47kB 0.3s done
+#7 DONE 0.4s
+
+#8 [node2 2/6] WORKDIR /srv
+#8 CACHED
+
+#9 [node2 3/6] COPY requirements.txt .
+#9 CACHED
+
+#10 [node2 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [node2 5/6] COPY app ./app
+#11 DONE 0.3s
+
+#12 [node2 6/6] RUN mkdir -p /data
+#12 DONE 1.1s
+
+#13 [node2] exporting to image
+#13 exporting layers
+#13 exporting layers 0.3s done
+#13 ...
+
+#14 [node1] exporting to image
+#14 exporting layers 0.3s done
+#14 writing image sha256:05518891c78fb67ee29a23dce18cffc1994902648188e6580cbf319c768eaf2c 0.0s done
+#14 naming to docker.io/library/boveda-node 0.1s done
+#14 DONE 0.5s
+
+#13 [node2] exporting to image
+#13 writing image sha256:0e045e1f3a0532ee5598f2b4e3d0423c0622d51020363aa21cfae5579dfe444b 0.0s done
+#13 naming to docker.io/library/boveda-node 0.0s done
+#13 DONE 0.5s
+
+#15 [node3] exporting to image
+#15 exporting layers 0.3s done
+#15 writing image sha256:f11a5ba26e10964a931f289f1c1999e96c8285936922394b37922bb05ca1aeb9 0.0s done
+#15 naming to docker.io/library/boveda-node 0.1s done
+#15 DONE 0.6s
+
+#16 [node1] resolving provenance for metadata file
+#16 DONE 0.2s
+
+#17 [node2] resolving provenance for metadata file
+#17 DONE 0.1s
+
+#18 [node3] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Volume boveda-node3 Creating 
+ Volume boveda-node2 Creating 
+ Network boveda-net Creating 
+ Volume boveda-node1 Creating 
+ Volume boveda-node2 Created 
+ Volume boveda-node1 Created 
+ Volume boveda-node3 Created 
+ Network boveda-net Created 
+ Container boveda-node3 Creating 
+ Container boveda-node2 Creating 
+ Container boveda-node1 Creating 
+ Container boveda-node3 Created 
+ Container boveda-node2 Created 
+ Container boveda-node1 Created 
+ Container boveda-node3 Starting 
+ Container boveda-node1 Starting 
+ Container boveda-node2 Starting 
+ Container boveda-node3 Started 
+ Container boveda-node1 Started 
+ Container boveda-node2 Started 
+ Container boveda-node2 Waiting 
+ Container boveda-node3 Waiting 
+ Container boveda-node1 Waiting 
+ Container boveda-node3 Healthy 
+ Container boveda-node1 Healthy 
+ Container boveda-node2 Healthy 
+▶ docker compose up -d --wait --build
+✔ haya 3 nodos HEALTHY
+▶ creando 4 nodo(s) más
+  + node4  http://localhost:9004
+  + node5  http://localhost:9005
+  + node6  http://localhost:9006
+  + node7  http://localhost:9007
+✔ haya 7 nodos HEALTHY
+
+✔ Bóveda en marcha. Interfaz: http://localhost:9001/ui
+Bóveda · visto desde node1 · N=5 W=3 R=3 · 7/7 nodos responden
+
+NODO   URL                    MEMBRESÍA  SALUD (vista de node1)  OBJ  BLOQUES  USADO  PESO  FALLOS SIMULADOS  PROCESO  REPARACIÓN
+node1  http://localhost:9001  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node2  http://localhost:9002  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node3  http://localhost:9003  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node4  http://localhost:9004  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node5  http://localhost:9005  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  -         
+node6  http://localhost:9006  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  -         
+node7  http://localhost:9007  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  -         
+
+Objetos: 0 vivos · 0 B · ✔ 0 con sus 5 copias · ▼ 0 de menos · ▲ 0 de más · ⇄ 0 fuera de sitio · ✖ 0 sin copia · lápidas 0

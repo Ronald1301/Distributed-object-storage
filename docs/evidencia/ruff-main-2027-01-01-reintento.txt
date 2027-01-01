@@ -1,0 +1,7 @@
+python : C:\Users\prova\AppData\Local\Programs\Python\Python314\python.exe: No module named ruff
+En línea: 2 Carácter: 1
++ python -m ruff check node scripts tests 2>&1 | Tee-Object -FilePath d ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (C:\Users\prova\...dule named ruff:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 

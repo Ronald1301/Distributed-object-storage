@@ -1,6 +1,6 @@
 # P16 — Bóveda: almacén distribuido de objetos
 
-Bóveda es un almacén de objetos estilo S3 (`bucket + clave → bytes + metadatos`) formado por
+Bóveda es un almacén distribuido de objetos (`bucket + clave → bytes + metadatos`) formado por
 **nodos iguales**. Cada nodo:
 
 - atiende peticiones;
@@ -29,7 +29,8 @@ Funciones principales:
 | Documento | Para qué |
 |---|---|
 | [`docs/fase2/GUIA_CLI.md`](docs/fase2/GUIA_CLI.md) | **Cómo usarlo todo desde la consola:** crear nodos, peticiones, provocar fallos, observar, guiones, recetas |
-| [`docs/fase2/diseno.md`](docs/fase2/diseno.md) | Diseño y justificación, respuesta a cada punto del enunciado, comparación con S3, Ceph y MinIO |
+| [`docs/fase2/diseno.md`](docs/fase2/diseno.md) | Diseño y justificación, respuesta a los puntos del enunciado |
+| [`docs/fase2/INFORME_ARQUITECTURA.md`](docs/fase2/INFORME_ARQUITECTURA.md) | Informe de arquitectura y evidencia de escenarios con dos fallos |
 | [`docs/ORIENTACION.md`](docs/ORIENTACION.md) | Enunciado oficial |
 | [`docs/fase1/`](docs/fase1/) | Fase 1 (prototipo con Ray), como referencia histórica |
 
@@ -39,6 +40,13 @@ Con Docker Desktop abierto:
 
 ```bash
 REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 5
+```
+
+Para la prueba de tolerancia a dos fallos, usa al menos siete nodos y quórums N=5, W=3, R=3:
+
+```bash
+REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 \
+REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 7
 ```
 
 ```bash
@@ -82,9 +90,10 @@ En Windows se usa `.\boveda.cmd` en lugar de `./boveda`. La referencia completa 
 
 | Rama | Qué contiene |
 |---|---|
-| `main` | **Bóveda**: destino público de entrega tras aprobarse la integración de esta rama |
-| `native-v2` | Rama temporal de integración; se retirará después de integrar Bóveda en `main` |
-| `feat/native-v2-boveda` | Desarrollo de Agustín; fuente de la integración de Bóveda |
+| `main` | **Bóveda**: versión final; PR #68 integrado |
+| `native-v2` | Rama de integración conservada; no es destino de nuevos cambios de Bóveda |
+| `feat/native-v2-boveda` | Rama fuente de Agustín; su trabajo se integró mediante el PR #68 |
+| `merge/boveda-to-main` | Rama remota del PR #68, ya integrado; su copia local se eliminó |
 | `native-v1` | Línea base anterior: gateway FastAPI + PostgreSQL + HRW. Congelada (tag `baseline-postgres-2026-11`) |
 | `ray-prototype` | Prototipo de la Fase 1 con Ray (`ray_proto/`), para la comparación |
 
@@ -110,7 +119,7 @@ node/app/                  código del nodo (todos los nodos ejecutan lo mismo)
   blob_store.py            bloques en disco: SHA-256, tmp + fsync + rename atómico
   meta_store.py            réplica local de metadatos (SQLite)
   rpc.py, local_ops.py     protocolo entre nodos
-  api_objects.py           API S3 simplificada
+  api_objects.py           API HTTP de objetos
   api_cluster.py           administración: nodos, fallos, reparación, estado
   api_internal.py          API entre nodos (/internal)
   faults.py                inyección de fallos de red para pruebas
@@ -124,7 +133,7 @@ scripts/boveda.py          consola (sólo biblioteca estándar); atajos ./boveda
 escenarios/                guiones de situaciones para ./boveda run
 tests/e2e_test.py          prueba de extremo a extremo contra un clúster real
 docker-compose.yml         3 nodos iniciales; el resto se crea con ./boveda add
-docs/fase2/                guía de la consola y diseño de la versión final
+docs/fase2/                guía de consola, diseño e informe de arquitectura de la versión final
 ```
 
 ## Tests

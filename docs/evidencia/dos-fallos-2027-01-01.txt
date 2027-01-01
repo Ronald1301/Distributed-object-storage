@@ -1,0 +1,142 @@
+▶ escenarios/dos-fallos.txt (31 acciones)
+
+Estado inicial
+[1/31] $ wait members 7 --timeout 60
+✔ haya 7 nodos HEALTHY
+[2/31] $ -b dosfallos put --text "dato A" a.txt
+✔ creado dosfallos/a.txt · 6 B en 1 bloque(s) · 0.23 s
+  coordinó node1 · copias en node2, node4, node1, node5, node3 (ubicación HRW: node2, node4, node1, node5, node3)
+  versión 1798833216406.00000.node1 · sha256 5be9f139a6f315b3…
+[3/31] $ -b dosfallos put --text "dato B" b.txt
+✔ creado dosfallos/b.txt · 6 B en 1 bloque(s) · 0.26 s
+  coordinó node1 · copias en node3, node6, node1, node5, node7 (ubicación HRW: node3, node6, node1, node5, node7)
+  versión 1798833216739.00000.node1 · sha256 f7af03fd13045e1f…
+[4/31] $ -b dosfallos put --text "dato C" c.txt
+✔ creado dosfallos/c.txt · 6 B en 1 bloque(s) · 0.48 s
+  coordinó node1 · copias en node3, node1, node5, node4, node7 (ubicación HRW: node3, node1, node5, node4, node7)
+  versión 1798833217105.00000.node1 · sha256 97907e99a0fa9040…
+[5/31] $ -b dosfallos put --text "dato D" d.txt
+✔ creado dosfallos/d.txt · 6 B en 1 bloque(s) · 0.28 s
+  coordinó node1 · copias en node6, node7, node4, node5, node2 (ubicación HRW: node6, node7, node4, node5, node2)
+  versión 1798833217400.00000.node1 · sha256 2e27d6436f6c0f78…
+[6/31] $ -b dosfallos put --text "dato E" e.txt
+✔ creado dosfallos/e.txt · 6 B en 1 bloque(s) · 0.31 s
+  coordinó node1 · copias en node5, node4, node6, node3, node1 (ubicación HRW: node5, node4, node6, node3, node1)
+  versión 1798833217707.00000.node1 · sha256 5e06f4c727486154…
+[7/31] $ wait converged --timeout 120
+✔ el clúster converja
+[8/31] $ check
+✔ CONVERGIDO · 5 objeto(s) vivos, todos con 5 copias completas
+
+Caen node2 y node4 a la vez
+[9/31] $ kill node2
+✔ node2: matado con SIGKILL (como un corte de luz)
+[10/31] $ kill node4
+✔ node4: matado con SIGKILL (como un corte de luz)
+
+Durante el fallo: se lee todo y se escribe
+[11/31] $ -b dosfallos get a.txt
+dato A
+[12/31] $ -b dosfallos get b.txt
+python : · 6 B · coordinó node1 · datos de node1 · intentos node1=ok
+En línea: 2 Carácter: 32
++ ... NG='utf-8'; python scripts/boveda.py run escenarios/dos-fallos.txt -- ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (· 6 B · coordin...tentos node1=ok:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+dato B
+[13/31] $ -b dosfallos get c.txt
+· 6 B · coordinó node1 · datos de node3 · intentos node3=ok
+dato C
+[14/31] $ -b dosfallos get d.txt
+· 6 B · coordinó node1 · datos de node3 · intentos node3=ok
+· 6 B · coordinó node1 · datos de node6 · intentos node6=ok
+dato D
+[15/31] $ -b dosfallos get e.txt
+· 6 B · coordinó node1 · datos de node5 · intentos node5=ok
+dato E
+[16/31] $ -b dosfallos put --text "escrito con dos nodos caidos" nuevo.txt
+✔ creado dosfallos/nuevo.txt · 28 B en 1 bloque(s) · 0.23 s
+  coordinó node1 · copias en node3, node7, node5, node6, node1 (ubicación HRW: node3, node2, node7, node5, node6)
+  versión 1798833229568.00000.node1 · sha256 fb02fa4249b84f2b…
+  nodos que fallaron: {'node2': 'omitido: caído'}
+[17/31] $ -b dosfallos get nuevo.txt
+· 28 B · coordinó node1 · datos de node3 · intentos node3=ok
+escrito con dos nodos caidos
+[18/31] $ wait node2 DOWN --timeout 60
+✔ node2 esté DOWN
+[19/31] $ wait node4 DOWN --timeout 60
+✔ node4 esté DOWN
+[20/31] $ -b dosfallos get a.txt
+· 6 B · coordinó node1 · datos de node1 · intentos node1=ok
+dato A
+[21/31] $ -b dosfallos put --text "escrito tras detectar los dos" nuevo2.txt
+✔ creado dosfallos/nuevo2.txt · 29 B en 1 bloque(s) · 0.12 s
+  coordinó node1 · copias en node5, node6, node3, node1, node7 (ubicación HRW: node5, node6, node2, node3, node1)
+  versión 1798833229816.00000.node1 · sha256 ab64bfa47e9fd0ad…
+  nodos que fallaron: {'node2': 'omitido: caído'}
+[22/31] $ status
+Bóveda · visto desde node1 · N=5 W=3 R=3 · 5/7 nodos responden
+
+NODO   URL                    MEMBRESÍA  SALUD (vista de node1)  OBJ  BLOQUES  USADO  PESO  FALLOS SIMULADOS  PROCESO  REPARACIÓN  
+node1  http://localhost:9001  ACTIVE     ● HEALTHY               6    6        81 B   1     -                 running  … trabajando
+node2  http://localhost:9002  ACTIVE     ✖ DOWN                  -    -        -      1     -                 exited   -           
+node3  http://localhost:9003  ACTIVE     ● HEALTHY               6    6        81 B   1     -                 running  … trabajando
+node4  http://localhost:9004  ACTIVE     ✖ DOWN                  -    -        -      1     -                 exited   -           
+node5  http://localhost:9005  ACTIVE     ● HEALTHY               7    7        87 B   1     -                 running  … trabajando
+node6  http://localhost:9006  ACTIVE     ● HEALTHY               5    5        75 B   1     -                 running  … trabajando
+node7  http://localhost:9007  ACTIVE     ● HEALTHY               5    5        75 B   1     -                 running  … trabajando
+
+Objetos: 7 vivos · 87 B · ✔ 1 con sus 5 copias · ▼ 4 de menos · ▲ 0 de más · ⇄ 2 fuera de sitio · ✖ 0 sin copia · lápidas 0
+OBJETO                ESTADO             COPIAS  TIENEN                         DEBERÍAN TENER               
+dosfallos/nuevo2.txt  ⇄ fuera de sitio   5       node1,node3,node5,node6,node7  node5,node6,node2,node3,node1
+dosfallos/nuevo.txt   ⇄ fuera de sitio   5       node1,node3,node5,node6,node7  node3,node2,node7,node5,node6
+dosfallos/e.txt       ▼ copias de menos  4       node1,node3,node5,node6        node5,node4,node6,node3,node1
+dosfallos/d.txt       ▼ copias de menos  3       node5,node6,node7              node6,node7,node4,node5,node2
+dosfallos/c.txt       ▼ copias de menos  4       node1,node3,node5,node7        node3,node1,node5,node4,node7
+dosfallos/a.txt       ▼ copias de menos  3       node1,node3,node5              node2,node4,node1,node5,node3
+
+Últimos eventos
+  19:53:47 node5   node.down          node2: DOWN tras 4 heartbeats fallidos (node2: ConnectTimeout)
+  19:53:47 node5   node.down          node4: DOWN tras 4 heartbeats fallidos (node4: ConnectTimeout)
+  19:53:47 node1   node.down          node2: DOWN tras 4 heartbeats fallidos (node2: ConnectTimeout)
+  19:53:47 node7   node.down          node2: DOWN tras 4 heartbeats fallidos (node2: ConnectTimeout)
+  19:53:49 node6   node.down          node2: DOWN tras 4 heartbeats fallidos (node2: ConnectTimeout)
+  19:53:49 node6   node.down          node4: DOWN tras 4 heartbeats fallidos (node4: ConnectTimeout)
+  19:53:49 node1   object.put         dosfallos/nuevo.txt (28 B, 1 bloque) confirmado en node3, node7, node5, node6, node1 (deseado: node3, node2, node7, node5, node6)
+  19:53:49 node1   object.put         dosfallos/nuevo2.txt (29 B, 1 bloque) confirmado en node5, node6, node3, node1, node7 (deseado: node5, node6, node2, node3, node1)
+
+Vuelven los dos nodos
+[23/31] $ start node2
+✔ node2: arrancado; volverá a unirse y se pondrá al día
+[24/31] $ start node4
+✔ node4: arrancado; volverá a unirse y se pondrá al día
+[25/31] $ wait node2 HEALTHY --timeout 90
+✔ node2 esté HEALTHY
+[26/31] $ wait node4 HEALTHY --timeout 90
+✔ node4 esté HEALTHY
+
+Convergencia
+[27/31] $ wait converged --timeout 180
+✔ el clúster converja
+[28/31] $ check
+✔ CONVERGIDO · 7 objeto(s) vivos, todos con 5 copias completas
+[29/31] $ -b dosfallos get nuevo.txt
+· 28 B · coordinó node1 · datos de node3 · intentos node3=ok
+escrito con dos nodos caidos
+[30/31] $ -b dosfallos get nuevo2.txt
+· 29 B · coordinó node1 · datos de node5 · intentos node5=ok
+escrito tras detectar los dos
+[31/31] $ -b dosfallos ls
+CLAVE       TAMAÑO  TIPO        MODIFICADO           UBICACIÓN HRW                
+a.txt       6 B     text/plain  2027-01-01T19:53:36  node2,node4,node1,node5,node3
+b.txt       6 B     text/plain  2027-01-01T19:53:36  node3,node6,node1,node5,node7
+c.txt       6 B     text/plain  2027-01-01T19:53:37  node3,node1,node5,node4,node7
+d.txt       6 B     text/plain  2027-01-01T19:53:37  node6,node7,node4,node5,node2
+e.txt       6 B     text/plain  2027-01-01T19:53:37  node5,node4,node6,node3,node1
+nuevo.txt   28 B    text/plain  2027-01-01T19:53:49  node3,node2,node7,node5,node6
+nuevo2.txt  29 B    text/plain  2027-01-01T19:53:49  node5,node6,node2,node3,node1
+7 objeto(s) en dosfallos
+
+■ escenarios/dos-fallos.txt: 31/31 acciones correctas en 21 s

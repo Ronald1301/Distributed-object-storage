@@ -1,0 +1,150 @@
+python : ..........................."false" no se reconoce como un comando interno o externo,
+En línea: 2 Carácter: 1
++ python -m unittest discover -s tests -t . 2>&1 | Tee-Object -FilePath ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (..................erno o externo,:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+programa o archivo por lotes ejecutable.
+."true" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+F.."false" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+"false" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+"true" no se reconoce como un comando interno o externo,
+programa o archivo por lotes ejecutable.
+FEEEEEE.........
+======================================================================
+ERROR: tests.test_cluster_basic (unittest.loader._FailedTest.tests.test_cluster_basic)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_basic
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_basic.py", line 11, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_failures (unittest.loader._FailedTest.tests.test_cluster_failures)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_failures
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_failures.py", line 12, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_membership (unittest.loader._FailedTest.tests.test_cluster_membership)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_membership
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_membership.py", line 10, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_cluster_partition (unittest.loader._FailedTest.tests.test_cluster_partition)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_cluster_partition
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cluster_partition.py", line 10, in <module>
+    from tests.harness import VirtualCluster
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\harness.py", line 23, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_docker_admin (unittest.loader._FailedTest.tests.test_docker_admin)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_docker_admin
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_docker_admin.py", line 7, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+ERROR: tests.test_local_admin (unittest.loader._FailedTest.tests.test_local_admin)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: tests.test_local_admin
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 433, in _find_test_path
+    module = self._get_module_from_name(name)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\unittest\loader.py", line 374, in 
+_get_module_from_name
+    __import__(name)
+    ~~~~~~~~~~^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_local_admin.py", line 10, in <module>
+    import httpx
+ModuleNotFoundError: No module named 'httpx'
+
+
+======================================================================
+FAIL: test_echo_sleep_and_shell (tests.test_cli.ScenarioTest.test_echo_sleep_and_shell)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 81, in test_echo_sleep_and_shell
+    self.assertEqual(code, 0, out)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+AssertionError: 1 != 0 : \u25b6 C:\Users\prova\AppData\Local\Temp\tmpils_nmoc\guion.txt (2 acciones)
+
+Hola mundo
+[1/2] $ sleep 0
+[2/2] $ !true
+\u2718 fall� la acci�n 2 (C:\Users\prova\AppData\Local\Temp\tmpils_nmoc\guion.txt:4)
+
+
+======================================================================
+FAIL: test_optional_and_expected_failures (tests.test_cli.ScenarioTest.test_optional_and_expected_failures)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\node\tests\test_cli.py", line 89, in 
+test_optional_and_expected_failures
+    self.assertEqual(code, 1)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^
+AssertionError: 0 != 1
+
+----------------------------------------------------------------------
+Ran 47 tests in 2.749s
+
+FAILED (failures=2, errors=6)

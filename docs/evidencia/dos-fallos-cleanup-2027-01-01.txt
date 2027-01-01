@@ -1,0 +1,16 @@
+python :  Volume boveda-node3 Removing 
+En línea: 2 Carácter: 32
++ ... :PYTHONIOENCODING='utf-8'; python scripts/boveda.py down 2>&1 | Tee-O ...
++                                ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ( Volume boveda-node3 Removing :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+ Volume boveda-node2 Removing 
+ Volume boveda-node1 Removing 
+ Network boveda-net Removing 
+ Volume boveda-node2 Removed 
+ Volume boveda-node3 Removed 
+ Volume boveda-node1 Removed 
+ Network boveda-net Removed 
+▶ eliminando 6 contenedor(es) de nodos
+✔ clúster apagado y datos borrados (3 volumen(es))
