@@ -1,0 +1,5 @@
+__pycache__/
+*.pyc
+tests/
+tools/
+.ruff_cache/

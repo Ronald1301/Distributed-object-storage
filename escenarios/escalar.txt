@@ -1,0 +1,27 @@
+# Crecer y decrecer el clúster en caliente: añadir nodos, cambiar pesos, drenar y retirar.
+#
+# Uso:   ./boveda run escenarios/escalar.txt
+# Antes: ./boveda up --nodes 3   (o ./boveda local up -n 3)
+
+fill 60 --size 4KB --prefix escalar/
+nodes
+pause
+
+echo Se añaden 2 nodos: los datos se reparten solos (sólo se mueve lo necesario)
+add --count 2 --wait
+wait converged --timeout 180
+nodes
+pause
+
+echo Un nodo con más capacidad (peso 3) recibe más objetos
+weight node4 3
+wait converged --timeout 180
+nodes
+pause
+
+echo Se retira node5 sin perder nada: drenado y después se elimina
+drain node5
+wait node5 DECOMMISSIONED --timeout 180
+wait converged --timeout 120
+remove node5 --wipe
+check

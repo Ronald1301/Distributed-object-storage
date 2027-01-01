@@ -1,0 +1,827 @@
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_cluster.py:54:36
+   |
+53 | @router.get("/nodes")
+54 | async def list_nodes(s: Services = Depends(get_services)) -> dict:
+   |                                    ^^^^^^^^^^^^^^^^^^^^^
+55 |     return {
+56 |         "replication_factor": s.settings.replication_factor,
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_cluster.py:62:48
+   |
+61 | @router.post("/nodes/join")
+62 | async def join(req: JoinRequest, s: Services = Depends(get_services)) -> dict:
+   |                                                ^^^^^^^^^^^^^^^^^^^^^
+63 |     before = s.membership.get(req.node_id)
+64 |     await s.membership.join(req.node_id, req.url.rstrip("/"), req.weight)
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_cluster.py:71:45
+   |
+70 | @router.post("/nodes/{node_id}/drain")
+71 | async def drain(node_id: str, s: Services = Depends(get_services)) -> dict:
+   |                                             ^^^^^^^^^^^^^^^^^^^^^
+72 |     _require_node(s, node_id)
+73 |     remaining = [n for n in s.membership.all() if n.membership == ACTIVE and n.node_id != node_id]
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_cluster.py:86:48
+   |
+85 | @router.post("/nodes/{node_id}/activate")
+86 | async def activate(node_id: str, s: Services = Depends(get_services)) -> dict:
+   |                                                ^^^^^^^^^^^^^^^^^^^^^
+87 |     _require_node(s, node_id)
+88 |     await s.membership.set_membership(node_id, ACTIVE)
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_cluster.py:94:70
+   |
+93 | @router.patch("/nodes/{node_id}")
+94 | async def set_weight(node_id: str, req: WeightRequest, s: Services = Depends(get_services)) -> dict:
+   |                                                                      ^^^^^^^^^^^^^^^^^^^^^
+95 |     _require_node(s, node_id)
+96 |     await s.membership.set_weight(node_id, req.weight)
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:102:38
+    |
+101 | @router.get("/distribution")
+102 | async def distribution(s: Services = Depends(get_services)) -> dict:
+    |                                      ^^^^^^^^^^^^^^^^^^^^^
+103 |     return await s.reconciler.distribution()
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:107:67
+    |
+106 | @router.get("/locate")
+107 | async def locate(key: str, bucket: str = "default", s: Services = Depends(get_services)) -> dict:
+    |                                                                   ^^^^^^^^^^^^^^^^^^^^^
+108 |     return await s.reconciler.locate(bucket, key)
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:112:35
+    |
+111 | @router.post("/reconcile")
+112 | async def reconcile(s: Services = Depends(get_services)) -> dict:
+    |                                   ^^^^^^^^^^^^^^^^^^^^^
+113 |     return await s.reconciler.run_cycle("manual")
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:117:31
+    |
+116 | @router.post("/scrub")
+117 | async def scrub(s: Services = Depends(get_services)) -> dict:
+    |                               ^^^^^^^^^^^^^^^^^^^^^
+118 |     return await s.reconciler.scrub("manual")
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:122:74
+    |
+121 | @router.get("/events")
+122 | async def events(limit: int = 30, type: str | None = None, s: Services = Depends(get_services)) -> dict:
+    |                                                                          ^^^^^^^^^^^^^^^^^^^^^
+123 |     return {"events": await s.events.recent(max(1, min(limit, 500)), type)}
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:127:46
+    |
+126 | @router.get("/feed")
+127 | async def feed(after: int = 0, s: Services = Depends(get_services)) -> dict:
+    |                                              ^^^^^^^^^^^^^^^^^^^^^
+128 |     """Actividad nueva desde `after` (after=-1: sólo sincronizar el contador)."""
+129 |     return {"boot": s.feed.boot_id, "seq": s.feed.seq, "items": s.feed.since(after)}
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:133:55
+    |
+132 | @router.get("/map")
+133 | async def cluster_map(limit: int = 400, s: Services = Depends(get_services)) -> dict:
+    |                                                       ^^^^^^^^^^^^^^^^^^^^^
+134 |     """Foto del estado para la interfaz visual: nodos, objetos, réplicas y borrados pendientes."""
+135 |     return {"boot": s.feed.boot_id, **(await s.reconciler.snapshot(max(1, min(limit, 2000))))}
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_cluster.py:139:32
+    |
+138 | @router.get("/config")
+139 | async def config(s: Services = Depends(get_services)) -> dict:
+    |                                ^^^^^^^^^^^^^^^^^^^^^
+140 |     return {"settings": s.settings.public(), "contract": contract(s)}
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_objects.py:76:38
+   |
+74 | # ---------------------------------------------------------------------- LIST
+75 | @router.get("/buckets")
+76 | async def list_buckets(s: Services = Depends(get_services)) -> dict:
+   |                                      ^^^^^^^^^^^^^^^^^^^^^
+77 |     return {"buckets": await s.meta.list_buckets()}
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+  --> gateway\app\api_objects.py:87:19
+   |
+85 |     after: str | None = None,
+86 |     limit: int = 100,
+87 |     s: Services = Depends(get_services),
+   |                   ^^^^^^^^^^^^^^^^^^^^^
+88 | ) -> dict:
+89 |     started = time.perf_counter()
+   |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_objects.py:99:77
+    |
+ 97 | @router.head("/objects/{key:path}")
+ 98 | @router.head("/buckets/{bucket}/objects/{key:path}")
+ 99 | async def head_object(key: str, bucket: str = DEFAULT_BUCKET, s: Services = Depends(get_services)) -> Response:
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+100 |     started = time.perf_counter()
+101 |     obj, replicas = await s.objects.head(bucket, key)
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_objects.py:113:77
+    |
+111 | @router.get("/buckets/{bucket}/objects/{key:path}")
+112 | async def get_object(
+113 |     request: Request, key: str, bucket: str = DEFAULT_BUCKET, s: Services = Depends(get_services)
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+114 | ) -> Response:
+115 |     if not key:  # "/objects/" se comporta como LIST
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_objects.py:134:77
+    |
+132 | @router.put("/buckets/{bucket}/objects/{key:path}")
+133 | async def put_object(
+134 |     request: Request, key: str, bucket: str = DEFAULT_BUCKET, s: Services = Depends(get_services)
+    |                                                                             ^^^^^^^^^^^^^^^^^^^^^
+135 | ) -> Response:
+136 |     started = time.perf_counter()
+    |
+
+B008 Do not perform function call `Depends` in argument defaults; instead, perform the call within the function, or read the default from a module-level singleton variable
+   --> gateway\app\api_objects.py:185:79
+    |
+183 | @router.delete("/objects/{key:path}")
+184 | @router.delete("/buckets/{bucket}/objects/{key:path}")
+185 | async def delete_object(key: str, bucket: str = DEFAULT_BUCKET, s: Services = Depends(get_services)) -> Response:
+    |                                                                               ^^^^^^^^^^^^^^^^^^^^^
+186 |     started = time.perf_counter()
+187 |     deleted = await s.objects.delete(bucket, key)
+    |
+
+UP035 [*] Import from `collections.abc` instead: `AsyncIterator`
+  --> gateway\app\db.py:13:1
+   |
+11 | import logging
+12 | from contextlib import asynccontextmanager
+13 | from typing import Any, AsyncIterator
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 |
+15 | import asyncpg
+   |
+help: Import from `collections.abc`
+   |
+12 | from contextlib import asynccontextmanager
+   - from typing import Any, AsyncIterator
+13 + from typing import Any
+14 + from collections.abc import AsyncIterator
+15 |
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> gateway\app\db.py:121:17
+    |
+119 |                       self._dsn, min_size=1, max_size=10, init=_init_connection
+120 |                   )
+121 | /                 async with self._pool.acquire() as conn:
+122 | |                     async with conn.transaction():
+    | |__________________________________________________^
+123 |                           await conn.execute("SELECT pg_advisory_xact_lock($1)", SCHEMA_LOCK)
+124 |                           await conn.execute(SCHEMA)
+    |
+help: Combine `with` statements
+
+SIM117 [*] Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> gateway\app\db.py:155:9
+    |
+153 |       @asynccontextmanager
+154 |       async def transaction(self) -> AsyncIterator[asyncpg.Connection]:
+155 | /         async with self.pool.acquire() as conn:
+156 | |             async with conn.transaction():
+    | |__________________________________________^
+157 |                   yield conn
+    |
+help: Combine `with` statements
+    |
+154 |     async def transaction(self) -> AsyncIterator[asyncpg.Connection]:
+    -         async with self.pool.acquire() as conn:
+    -             async with conn.transaction():
+    -                 yield conn
+155 +         async with self.pool.acquire() as conn, conn.transaction():
+156 +             yield conn
+157 |
+    |
+
+BLE001 Do not catch blind exception: `Exception`
+  --> gateway\app\events.py:35:16
+   |
+33 |                 type_, node_id, object_id, message, data,
+34 |             )
+35 |         except Exception as exc:  # el registro de eventos nunca debe romper una operación
+   |                ^^^^^^^^^
+36 |             log.warning("No se pudo registrar el evento %s: %s", type_, exc)
+   |
+
+FURB188 [*] Prefer `str.removeprefix()` over conditionally replacing with slice.
+  --> gateway\app\ids.py:44:9
+   |
+42 |       for candidate in header_value.split(","):
+43 |           candidate = candidate.strip()
+44 | /         if candidate.startswith("W/"):
+45 | |             candidate = candidate[2:]
+   | |_____________________________________^
+46 |           if candidate == "*" or candidate.strip('"') == checksum:
+47 |               return True
+   |
+help: Use removeprefix instead of assignment conditional upon startswith.
+   |
+43 |         candidate = candidate.strip()
+   -         if candidate.startswith("W/"):
+   -             candidate = candidate[2:]
+44 +         candidate = candidate.removeprefix("W/")
+45 |         if candidate == "*" or candidate.strip('"') == checksum:
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> gateway\app\live.py:29:51
+   |
+27 |         self._seq += 1
+28 |         self._items.append(
+29 |             {"seq": self._seq, "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+   |                                                   ^^^^^^^^^^^^
+30 |              "kind": kind, **data}
+31 |         )
+   |
+help: Convert to `datetime.UTC` alias
+   |
+11 | from collections import deque
+   - from datetime import datetime, timezone
+12 + from datetime import datetime, timezone, UTC
+13 | from typing import Any
+--------------------------------------------------------------------------------
+28 |         self._items.append(
+   -             {"seq": self._seq, "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+29 +             {"seq": self._seq, "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
+30 |              "kind": kind, **data}
+   |
+
+UP035 [*] Import from `collections.abc` instead: `AsyncIterator`
+  --> gateway\app\main.py:13:1
+   |
+11 | from contextlib import asynccontextmanager
+12 | from pathlib import Path
+13 | from typing import AsyncIterator
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+14 | from urllib.parse import unquote
+   |
+help: Import from `collections.abc`
+   |
+12 | from pathlib import Path
+   - from typing import AsyncIterator
+13 + from collections.abc import AsyncIterator
+14 | from urllib.parse import unquote
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Awaitable`, `Callable`
+  --> gateway\app\membership.py:21:1
+   |
+19 | from dataclasses import asdict, dataclass
+20 | from datetime import datetime, timezone
+21 | from typing import Awaitable, Callable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+22 |
+23 | import asyncpg
+   |
+help: Import from `collections.abc`
+   |
+20 | from datetime import datetime, timezone
+   - from typing import Awaitable, Callable
+21 + from collections.abc import Awaitable, Callable
+22 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> gateway\app\membership.py:39:25
+   |
+38 | def _now() -> datetime:
+39 |     return datetime.now(timezone.utc)
+   |                         ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+19 | from dataclasses import asdict, dataclass
+   - from datetime import datetime, timezone
+20 + from datetime import datetime, timezone, UTC
+21 | from typing import Awaitable, Callable
+--------------------------------------------------------------------------------
+38 | def _now() -> datetime:
+   -     return datetime.now(timezone.utc)
+39 +     return datetime.now(UTC)
+40 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`
+  --> gateway\app\metadata.py:15:1
+   |
+13 | from __future__ import annotations
+14 |
+15 | from typing import Iterable
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+16 |
+17 | from .db import Database
+   |
+help: Import from `collections.abc`
+   |
+14 |
+   - from typing import Iterable
+15 + from collections.abc import Iterable
+16 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Iterable`, `Sequence`
+  --> gateway\app\placement.py:26:1
+   |
+24 | import math
+25 | from dataclasses import dataclass
+26 | from typing import Iterable, Sequence
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+help: Import from `collections.abc`
+   |
+25 | from dataclasses import dataclass
+   - from typing import Iterable, Sequence
+26 + from collections.abc import Iterable, Sequence
+27 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `AsyncIterator`, `Coroutine`
+  --> gateway\app\reconciler.py:29:1
+   |
+27 | from dataclasses import asdict, dataclass, field
+28 | from datetime import datetime, timezone
+29 | from typing import AsyncIterator, Coroutine
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+30 |
+31 | import asyncpg
+   |
+help: Import from `collections.abc`
+   |
+28 | from datetime import datetime, timezone
+   - from typing import AsyncIterator, Coroutine
+29 + from collections.abc import AsyncIterator, Coroutine
+30 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> gateway\app\reconciler.py:54:25
+   |
+53 | def _now_iso() -> str:
+54 |     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+   |                         ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+27 | from dataclasses import asdict, dataclass, field
+   - from datetime import datetime, timezone
+28 + from datetime import datetime, timezone, UTC
+29 | from typing import AsyncIterator, Coroutine
+--------------------------------------------------------------------------------
+53 | def _now_iso() -> str:
+   -     return datetime.now(timezone.utc).isoformat(timespec="seconds")
+54 +     return datetime.now(UTC).isoformat(timespec="seconds")
+55 |
+   |
+
+SIM117 Use a single `with` statement with multiple contexts instead of nested `with` statements
+   --> gateway\app\reconciler.py:189:9
+    |
+187 |           """Un solo trabajo de reconciliación a la vez: asyncio.Lock dentro del
+188 |           proceso y advisory lock de PostgreSQL entre procesos."""
+189 | /         async with self._lock:
+190 | |             async with self._db.advisory_lock(RECONCILER_LOCK) as acquired:
+    | |___________________________________________________________________________^
+191 |                   yield acquired
+    |
+help: Combine `with` statements
+
+SIM102 Use a single `if` statement instead of nested `if` statements
+   --> gateway\app\reconciler.py:288:13
+    |
+287 |           for row in rows:
+288 | /             if row["status"] == "OK" and row["blob_id"] not in on_disk:
+289 | |                 if await self._meta.set_replica_status(row["object_id"], node_id, row["blob_id"], "MISSING"):
+    | |_____________________________________________________________________________________________________________^
+290 |                       report.missing_detected += 1
+291 |                       await self._events.record(
+    |
+help: Combine `if` statements using `and`
+
+UP035 [*] Import from `collections.abc` instead: `AsyncIterator`
+  --> gateway\tests\fakes.py:25:1
+   |
+23 | from dataclasses import dataclass, field
+24 | from datetime import datetime, timedelta, timezone
+25 | from typing import Any, AsyncIterator
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+26 |
+27 | from app.config import Settings
+   |
+help: Import from `collections.abc`
+   |
+24 | from datetime import datetime, timedelta, timezone
+   - from typing import Any, AsyncIterator
+25 + from typing import Any
+26 + from collections.abc import AsyncIterator
+27 |
+   |
+
+C408 Unnecessary `dict()` call (rewrite as a literal)
+  --> gateway\tests\fakes.py:39:30
+   |
+37 |   def make_settings(**overrides: Any) -> Settings:
+38 |       """Ajustes pensados para tests: sin esperas y con gracia de borrado 0."""
+39 |       values: dict[str, Any] = dict(
+   |  ______________________________^
+40 | |         database_url="memory://",
+41 | |         replication_factor=2,
+42 | |         write_acks=2,
+43 | |         max_object_bytes=64 * 1024 * 1024,
+44 | |         storage_timeout_s=1,
+45 | |         health_interval_s=1,
+46 | |         health_timeout_s=1,
+47 | |         suspect_after=1,
+48 | |         down_after=3,
+49 | |         repair_delay_s=30,
+50 | |         reconcile_interval_s=10,
+51 | |         scrub_interval_s=300,
+52 | |         orphan_grace_s=60,
+53 | |         delete_grace_s=0,
+54 | |         max_copies_per_cycle=200,
+55 | |     )
+   | |_____^
+56 |       values.update(overrides)
+57 |       return Settings(**values)
+   |
+help: Rewrite as a literal
+   |
+38 |     """Ajustes pensados para tests: sin esperas y con gracia de borrado 0."""
+   -     values: dict[str, Any] = dict(
+   -         database_url="memory://",
+   -         replication_factor=2,
+   -         write_acks=2,
+   -         max_object_bytes=64 * 1024 * 1024,
+   -         storage_timeout_s=1,
+   -         health_interval_s=1,
+   -         health_timeout_s=1,
+   -         suspect_after=1,
+   -         down_after=3,
+   -         repair_delay_s=30,
+   -         reconcile_interval_s=10,
+   -         scrub_interval_s=300,
+   -         orphan_grace_s=60,
+   -         delete_grace_s=0,
+   -         max_copies_per_cycle=200,
+   -     )
+39 +     values: dict[str, Any] = {
+40 +         "database_url": "memory://",
+41 +         "replication_factor": 2,
+42 +         "write_acks": 2,
+43 +         "max_object_bytes": 64 * 1024 * 1024,
+44 +         "storage_timeout_s": 1,
+45 +         "health_interval_s": 1,
+46 +         "health_timeout_s": 1,
+47 +         "suspect_after": 1,
+48 +         "down_after": 3,
+49 +         "repair_delay_s": 30,
+50 +         "reconcile_interval_s": 10,
+51 +         "scrub_interval_s": 300,
+52 +         "orphan_grace_s": 60,
+53 +         "delete_grace_s": 0,
+54 +         "max_copies_per_cycle": 200,
+55 +     }
+56 |     values.update(overrides)
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+UP017 [*] Use `datetime.UTC` alias
+   --> gateway\tests\fakes.py:104:28
+    |
+102 |     def add_node(self, node_id: str, *, weight: float = 1.0, membership: str = ACTIVE,
+103 |                  health: str = HEALTHY) -> NodeState:
+104 |         now = datetime.now(timezone.utc)
+    |                            ^^^^^^^^^^^^
+105 |         node = NodeState(
+106 |             node_id=node_id, url=f"http://{node_id}:9000", weight=weight, membership=membership,
+    |
+help: Convert to `datetime.UTC` alias
+    |
+23  | from dataclasses import dataclass, field
+    - from datetime import datetime, timedelta, timezone
+24  + from datetime import datetime, timedelta, timezone, UTC
+25  | from typing import Any, AsyncIterator
+--------------------------------------------------------------------------------
+103 |                  health: str = HEALTHY) -> NodeState:
+    -         now = datetime.now(timezone.utc)
+104 +         now = datetime.now(UTC)
+105 |         node = NodeState(
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+   --> gateway\tests\fakes.py:118:26
+    |
+116 |         node.health = health
+117 |         node.down_since = (
+118 |             datetime.now(timezone.utc) - timedelta(seconds=down_for_s) if health == DOWN else None
+    |                          ^^^^^^^^^^^^
+119 |         )
+    |
+help: Convert to `datetime.UTC` alias
+    |
+23  | from dataclasses import dataclass, field
+    - from datetime import datetime, timedelta, timezone
+24  + from datetime import datetime, timedelta, timezone, UTC
+25  | from typing import Any, AsyncIterator
+--------------------------------------------------------------------------------
+117 |         node.down_since = (
+    -             datetime.now(timezone.utc) - timedelta(seconds=down_for_s) if health == DOWN else None
+118 +             datetime.now(UTC) - timedelta(seconds=down_for_s) if health == DOWN else None
+119 |         )
+    |
+
+I001 [*] Import block is un-sorted or un-formatted
+ --> gateway\tests\test_placement.py:2:1
+  |
+1 |   """Tests de la estrategia de ubicación (sin dependencias: python -m unittest)."""
+2 | / from __future__ import annotations
+3 | |
+4 | | import unittest
+5 | |
+6 | | from app.ids import ULID_RE, etag_matches, new_ulid
+7 | | from app.placement import Candidate, desired_nodes, modulo_placement, preference_list, rank_nodes
+  | |_________________________________________________________________________________________________^
+8 |
+9 |   N_OBJECTS = 20_000
+  |
+help: Organize imports
+   |
+6  | from app.ids import ULID_RE, etag_matches, new_ulid
+   - from app.placement import Candidate, desired_nodes, modulo_placement, preference_list, rank_nodes
+7  + from app.placement import (
+8  +     Candidate,
+9  +     desired_nodes,
+10 +     modulo_placement,
+11 +     preference_list,
+12 +     rank_nodes,
+13 + )
+14 |
+   |
+
+UP035 [*] Import from `collections.abc` instead: `Callable`, `Sequence`
+  --> gateway\tools\simulate_placement.py:10:1
+   |
+ 8 | import statistics
+ 9 | import sys
+10 | from typing import Callable, Sequence
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+11 |
+12 | from app.placement import Candidate, ConsistentHashRing, desired_nodes, modulo_placement
+   |
+help: Import from `collections.abc`
+   |
+9  | import sys
+   - from typing import Callable, Sequence
+10 + from collections.abc import Callable, Sequence
+11 |
+   |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+  --> scripts\p16.py:80:12
+   |
+79 | def compose(*args: str) -> subprocess.CompletedProcess:
+80 |     return subprocess.run(["docker", "compose", *args], cwd=ROOT, capture_output=True, text=True)
+   |            ^^^^^^^^^^^^^^
+help: Add explicit `check=False`
+   |
+79 | def compose(*args: str) -> subprocess.CompletedProcess:
+   -     return subprocess.run(["docker", "compose", *args], cwd=ROOT, capture_output=True, text=True)
+80 +     return subprocess.run(["docker", "compose", *args], check=False, cwd=ROOT, capture_output=True, text=True)
+81 |
+   |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+ISC004 Unparenthesized implicit string concatenation in collection
+  --> scripts\p16.py:91:9
+   |
+89 |           f"{BOLD}P16 · RF={dist['replication_factor']} · W={dist['write_acks']} · {BASE}{RESET}",
+90 |           "",
+91 | /         f"{'NODO':<10} {'MEMBRESÍA':<15} {'SALUD':<11} {'PESO':>4}  {'RÉPLICAS':>8}  "
+92 | |         f"{'REPARTO':<24} {'DESEADO':>7}",
+   | |_________________________________________^
+93 |       ]
+94 |       for n in nodes:
+   |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+   |
+90 |         "",
+   -         f"{'NODO':<10} {'MEMBRESÍA':<15} {'SALUD':<11} {'PESO':>4}  {'RÉPLICAS':>8}  "
+   -         f"{'REPARTO':<24} {'DESEADO':>7}",
+91 +         (f"{'NODO':<10} {'MEMBRESÍA':<15} {'SALUD':<11} {'PESO':>4}  {'RÉPLICAS':>8}  "
+92 +         f"{'REPARTO':<24} {'DESEADO':>7}"),
+93 |     ]
+   |
+note: This is an unsafe fix and may change runtime behavior
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E731`)
+   --> scripts\p16.py:108:59
+    |
+106 |         )
+107 |     o = dist["objects"]
+108 |     warn = lambda v: f"{RED}{v}{RESET}" if v else f"{v}"  # noqa: E731
+    |                                                           ^^^^^^^^^^^^
+109 |     lines += [
+110 |         "",
+    |
+help: Remove unused `noqa` directive
+    |
+107 |     o = dist["objects"]
+    -     warn = lambda v: f"{RED}{v}{RESET}" if v else f"{v}"  # noqa: E731
+108 +     warn = lambda v: f"{RED}{v}{RESET}" if v else f"{v}"
+109 |     lines += [
+    |
+
+ISC004 Unparenthesized implicit string concatenation in collection
+   --> scripts\p16.py:111:9
+    |
+109 |       lines += [
+110 |           "",
+111 | /         f"Objetos: {o['total']} · completos {o['fully_replicated']} · mal ubicados {warn(o['misplaced'])}"
+112 | |         f" · degradados {warn(o['degraded'])} · infra-replicados {warn(o['under_replicated'])}"
+113 | |         f" · inaccesibles {warn(o['unavailable'])}",
+    | |___________________________________________________^
+114 |       ]
+115 |       backlog = ", ".join(f"{b['node_id']}={b['pending']}" for b in dist["deletion_backlog"]) or "ninguno"
+    |
+help: Did you forget a comma?
+help: Wrap implicitly concatenated strings in parentheses
+    |
+110 |         "",
+    -         f"Objetos: {o['total']} · completos {o['fully_replicated']} · mal ubicados {warn(o['misplaced'])}"
+111 +         (f"Objetos: {o['total']} · completos {o['fully_replicated']} · mal ubicados {warn(o['misplaced'])}"
+112 |         f" · degradados {warn(o['degraded'])} · infra-replicados {warn(o['under_replicated'])}"
+    -         f" · inaccesibles {warn(o['unavailable'])}",
+113 +         f" · inaccesibles {warn(o['unavailable'])}"),
+114 |     ]
+    |
+note: This is an unsafe fix and may change runtime behavior
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> scripts\p16.py:310:5
+    |
+308 |     for step in (["stop", node], ["rm", "-f", node]):
+309 |         compose(*profile, *step)
+310 |     subprocess.run(["docker", "volume", "rm", volume], capture_output=True, text=True)
+    |     ^^^^^^^^^^^^^^
+311 |     result = compose(*profile, "up", "-d", "--wait", node)
+312 |     if result.returncode != 0:
+    |
+help: Add explicit `check=False`
+    |
+309 |         compose(*profile, *step)
+    -     subprocess.run(["docker", "volume", "rm", volume], capture_output=True, text=True)
+310 +     subprocess.run(["docker", "volume", "rm", volume], check=False, capture_output=True, text=True)
+311 |     result = compose(*profile, "up", "-d", "--wait", node)
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+PLC3002 Lambda expression called directly. Execute the expression inline instead.
+   --> scripts\p16.py:329:25
+    |
+327 |       if args.what == "converged":
+328 |           desc = "todas las réplicas en su ubicación deseada"
+329 |           check = lambda: (lambda o: not (o["misplaced"] or o["under_replicated"] or o["degraded"]  # noqa: E731
+    |  _________________________^
+330 | |                                         or o["unavailable"]))(objects())
+    | |________________________________________________________________________^
+331 |       elif args.what == "repaired":
+332 |           desc = "ningún objeto con menos de RF copias accesibles"
+    |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E731`)
+   --> scripts\p16.py:329:99
+    |
+327 |     if args.what == "converged":
+328 |         desc = "todas las réplicas en su ubicación deseada"
+329 |         check = lambda: (lambda o: not (o["misplaced"] or o["under_replicated"] or o["degraded"]  # noqa: E731
+    |                                                                                                   ^^^^^^^^^^^^
+330 |                                         or o["unavailable"]))(objects())
+331 |     elif args.what == "repaired":
+    |
+help: Remove unused `noqa` directive
+    |
+328 |         desc = "todas las réplicas en su ubicación deseada"
+    -         check = lambda: (lambda o: not (o["misplaced"] or o["under_replicated"] or o["degraded"]  # noqa: E731
+329 +         check = lambda: (lambda o: not (o["misplaced"] or o["under_replicated"] or o["degraded"]
+330 |                                         or o["unavailable"]))(objects())
+    |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E731`)
+   --> scripts\p16.py:333:53
+    |
+331 |     elif args.what == "repaired":
+332 |         desc = "ningún objeto con menos de RF copias accesibles"
+333 |         check = lambda: objects()["degraded"] == 0  # noqa: E731
+    |                                                     ^^^^^^^^^^^^
+334 |     elif args.state:
+335 |         desc = f"{args.what} en estado {args.state}"
+    |
+help: Remove unused `noqa` directive
+    |
+332 |         desc = "ningún objeto con menos de RF copias accesibles"
+    -         check = lambda: objects()["degraded"] == 0  # noqa: E731
+333 +         check = lambda: objects()["degraded"] == 0
+334 |     elif args.state:
+    |
+
+RUF100 [*] Unused `noqa` directive (non-enabled: `E731`)
+   --> scripts\p16.py:336:115
+    |
+334 |     elif args.state:
+335 |         desc = f"{args.what} en estado {args.state}"
+336 |         check = lambda: args.state.upper() in (node(args.what).get("health"), node(args.what).get("membership"))  # noqa: E731
+    |                                                                                                                   ^^^^^^^^^^^^
+337 |     else:
+338 |         sys.exit("uso: wait converged | wait repaired | wait NODO ESTADO")
+    |
+help: Remove unused `noqa` directive
+    |
+335 |         desc = f"{args.what} en estado {args.state}"
+    -         check = lambda: args.state.upper() in (node(args.what).get("health"), node(args.what).get("membership"))  # noqa: E731
+336 +         check = lambda: args.state.upper() in (node(args.what).get("health"), node(args.what).get("membership"))
+337 |     else:
+    |
+
+PLW1510 `subprocess.run` without explicit `check` argument
+   --> scripts\p16.py:431:18
+    |
+429 |                 input(f"{DIM}[ENTER para continuar]{RESET} ")
+430 |         elif line.startswith("!"):
+431 |             ok = subprocess.run(expand(line[1:].strip(), lineno, quote=True), shell=True, cwd=ROOT).returncode == 0
+    |                  ^^^^^^^^^^^^^^
+432 |         else:
+433 |             tokens = [expand(t, lineno) for t in shlex.split(line)]
+    |
+help: Add explicit `check=False`
+    |
+430 |         elif line.startswith("!"):
+    -             ok = subprocess.run(expand(line[1:].strip(), lineno, quote=True), shell=True, cwd=ROOT).returncode == 0
+431 +             ok = subprocess.run(expand(line[1:].strip(), lineno, quote=True), check=False, shell=True, cwd=ROOT).returncode == 0
+432 |         else:
+    |
+note: This suggestion may be incorrect or produce invalid syntax. It requires manual review and cannot be applied automatically
+
+UP035 [*] Import from `collections.abc` instead: `AsyncIterator`
+  --> storage-node\app\main.py:23:1
+   |
+21 | import time
+22 | from contextlib import asynccontextmanager
+23 | from typing import AsyncIterator
+   | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+24 |
+25 | import httpx
+   |
+help: Import from `collections.abc`
+   |
+22 | from contextlib import asynccontextmanager
+   - from typing import AsyncIterator
+23 + from collections.abc import AsyncIterator
+24 |
+   |
+
+Found 51 errors.
+[*] 21 fixable with `--fix` (3 unsafe fixes available with `--fix --unsafe-fixes`).

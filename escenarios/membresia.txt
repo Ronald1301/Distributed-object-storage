@@ -1,18 +1,29 @@
-# Cambios de membresía: se añade storage4 y después se retira (drain).
+# Membresía: cualquier nodo acepta cambios administrativos y el gossip los difunde.
+# Detector de fallos: HEALTHY -> SUSPECT -> DOWN -> RECOVERING -> HEALTHY.
 #
-# Uso:   python3 scripts/p16.py run escenarios/membresia.txt
+# Uso:   ./boveda run escenarios/membresia.txt
+# Antes: REPAIR_DELAY_SECONDS=10 ./boveda up --nodes 4
 
-seed 20 membresia/
-status
+echo Congelar un nodo (no responde pero no se cae): SUSPECT y luego DOWN
+pause node4
+wait node4 DOWN --timeout 30
+events 4
+unpause node4
+wait node4 HEALTHY --timeout 30
 
-echo Se añade storage4: se registra solo y recibe ~25 % de las réplicas
-!docker compose --profile scale up -d --wait storage4
-wait storage4 HEALTHY
-wait converged
-status
+echo Un cambio pedido a node2 llega a todos por gossip
+--via node2 weight node3 2
+sleep 3
+--via node1 nodes
+--via node4 nodes
+weight node3 1
 
-echo Se retira storage4: sus copias pasan al resto antes de darlo de baja
-drain storage4
-wait storage4 DECOMMISSIONED
-status
-!docker compose --profile scale stop storage4
+echo Dar por perdido un nodo: se re-replica YA sin esperar REPAIR_DELAY
+fill 10 --size 2KB --prefix membresia/
+kill node4
+forget node4
+wait converged --timeout 120
+check
+start node4
+activate node4
+wait converged --timeout 120

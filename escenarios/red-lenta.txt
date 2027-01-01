@@ -1,0 +1,13 @@
+# Nodo lento y pérdida de mensajes: el sistema no se bloquea (timeouts) y converge.
+#
+# Uso:   ./boveda run escenarios/red-lenta.txt
+
+slow node2 6000
+-b lenta put --text "no espera al nodo lento" a.txt
+-b lenta get a.txt
+slow node2 0
+loss node3 0.3
+fill 15 --size 1KB --prefix lenta/
+heal
+wait converged --timeout 120
+check

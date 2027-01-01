@@ -1,0 +1,246 @@
+Docker Desktop e2e Boveda - 2026-12-30 (ejecuci?n en estado limpio)
+
+COMMAND: C:\Users\prova\AppData\Local\Programs\Python\Python314\python.exe scripts/boveda.py up --nodes 4
+ Image boveda-node Building 
+ Image boveda-node Building 
+ Image boveda-node Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.46kB 0.2s done
+#1 DONE 0.2s
+
+#2 [node1 internal] load build definition from Dockerfile
+#2 transferring dockerfile: 604B 0.0s done
+#2 DONE 0.1s
+
+#3 [node2 internal] load metadata for docker.io/library/python:3.13-slim
+#3 ...
+
+#4 [auth] library/python:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [node2 internal] load metadata for docker.io/library/python:3.13-slim
+#3 DONE 2.6s
+
+#5 [node1 internal] load .dockerignore
+#5 transferring context: 91B 0.0s done
+#5 DONE 0.1s
+
+#6 [node1 1/6] FROM docker.io/library/python:3.13-slim@sha256:8ecf205d1da0963036b80808e1d91b2a92c6eb305ecf9e663b5b4934e33d0f1f
+#6 DONE 0.0s
+
+#7 [node1 internal] load build context
+#7 transferring context: 2.36kB 0.0s done
+#7 DONE 0.1s
+
+#8 [node2 2/6] WORKDIR /srv
+#8 CACHED
+
+#9 [node2 3/6] COPY requirements.txt .
+#9 CACHED
+
+#10 [node2 4/6] RUN pip install --no-cache-dir -r requirements.txt
+#10 CACHED
+
+#11 [node2 5/6] COPY app ./app
+#11 CACHED
+
+#12 [node2 6/6] RUN mkdir -p /data
+#12 CACHED
+
+#13 [node2] exporting to image
+#13 exporting layers done
+#13 writing image sha256:fb86e37ff34023fcb201f57164a001c3e11afc1493bd0278a8a6cbcae8815fbb 0.0s done
+#13 naming to docker.io/library/boveda-node 0.0s done
+#13 DONE 0.1s
+
+#14 [node1] exporting to image
+#14 exporting layers done
+#14 writing image sha256:f5a082cede60055e94b3b3d5ae7193247658fd32d3ad454d7794e59afef65230 done
+#14 naming to docker.io/library/boveda-node 0.0s done
+#14 DONE 0.0s
+
+#15 [node3] exporting to image
+#15 exporting layers done
+#15 writing image sha256:7c5a6876b2825a70d55ff8882ac8ed3597277d177b0b7205b60f8edcaf53f5ae 0.0s done
+#15 naming to docker.io/library/boveda-node 0.0s done
+#15 DONE 0.1s
+
+#16 [node1] resolving provenance for metadata file
+#16 DONE 0.1s
+
+#17 [node2] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#18 [node3] resolving provenance for metadata file
+#18 DONE 0.0s
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Image boveda-node Built 
+ Volume boveda-node2 Creating 
+ Volume boveda-node1 Creating 
+ Volume boveda-node3 Creating 
+ Network boveda-net Creating 
+ Volume boveda-node2 Created 
+ Volume boveda-node1 Created 
+ Volume boveda-node3 Created 
+ Network boveda-net Created 
+ Container boveda-node3 Creating 
+ Container boveda-node2 Creating 
+ Container boveda-node1 Creating 
+ Container boveda-node1 Created 
+ Container boveda-node3 Created 
+ Container boveda-node2 Created 
+ Container boveda-node3 Starting 
+ Container boveda-node2 Starting 
+ Container boveda-node1 Starting 
+ Container boveda-node3 Started 
+ Container boveda-node2 Started 
+ Container boveda-node1 Started 
+ Container boveda-node2 Waiting 
+ Container boveda-node3 Waiting 
+ Container boveda-node1 Waiting 
+ Container boveda-node3 Healthy 
+ Container boveda-node2 Healthy 
+ Container boveda-node1 Healthy 
+▶ docker compose up -d --wait --build
+✔ haya 3 nodos HEALTHY
+▶ creando 1 nodo(s) más
+  + node4  http://localhost:9004
+✔ haya 4 nodos HEALTHY
+
+✔ Bóveda en marcha. Interfaz: http://localhost:9001/ui
+Bóveda · visto desde node1 · N=3 W=2 R=2 · 4/4 nodos responden
+
+NODO   URL                    MEMBRESÍA  SALUD (vista de node1)  OBJ  BLOQUES  USADO  PESO  FALLOS SIMULADOS  PROCESO  REPARACIÓN
+node1  http://localhost:9001  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node2  http://localhost:9002  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node3  http://localhost:9003  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  ✔ al día  
+node4  http://localhost:9004  ACTIVE     ● HEALTHY               0    0        0 B    1     -                 running  -         
+
+Objetos: 0 vivos · 0 B · ✔ 0 con sus 3 copias · ▼ 0 de menos · ▲ 0 de más · ⇄ 0 fuera de sitio · ✖ 0 sin copia · lápidas 0
+START_EXIT_CODE=0
+
+COMMAND: C:\Users\prova\AppData\Local\Programs\Python\Python314\python.exe tests/e2e_test.py
+test_1_every_node_reads_what_any_node_writes (__main__.E2ETest.test_1_every_node_reads_what_any_node_writes) ... ok
+test_2_large_object_is_chunked (__main__.E2ETest.test_2_large_object_is_chunked) ... ok
+test_3_node_crash_rereplication_and_return (__main__.E2ETest.test_3_node_crash_rereplication_and_return) ... FAIL
+test_4_partition_both_sides_write_then_last_writer_wins (__main__.E2ETest.test_4_partition_both_sides_write_then_last_writer_wins) ... FAIL
+test_5_corruption_is_never_served_and_is_repaired (__main__.E2ETest.test_5_corruption_is_never_served_and_is_repaired) ... ERROR
+test_6_add_and_drain_a_node_with_docker (__main__.E2ETest.test_6_add_and_drain_a_node_with_docker) ... FAIL
+test_7_cleanup (__main__.E2ETest.test_7_cleanup) ... ok
+
+======================================================================
+ERROR: test_5_corruption_is_never_served_and_is_repaired (__main__.E2ETest.test_5_corruption_is_never_served_and_is_repaired)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1333, in do_open
+    h.request(req.get_method(), req.selector, req.data, headers,
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+              encode_chunked=req.has_header('Transfer-encoding'))
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1386, in request
+    self._send_request(method, url, body, headers, encode_chunked)
+    ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1432, in _send_request
+    self.endheaders(body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1381, in endheaders
+    self._send_output(message_body, encode_chunked=encode_chunked)
+    ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1141, in _send_output
+    self.send(msg)
+    ~~~~~~~~~^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1085, in send
+    self.connect()
+    ~~~~~~~~~~~~^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\http\client.py", line 1051, in connect
+    self.sock = self._create_connection(
+                ~~~~~~~~~~~~~~~~~~~~~~~^
+        (self.host,self.port), self.timeout, self.source_address)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\socket.py", line 874, in create_connection
+    raise exceptions[0]
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\socket.py", line 859, in create_connection
+    sock.connect(sa)
+    ~~~~~~~~~~~~^^^^
+ConnectionRefusedError: [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 206, in test_5_corruption_is_never_served_and_is_repaired
+    self.assertEqual(self.get("corrupto.bin", base=public(n["node_id"])), data)
+                     ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 134, in get
+    status, _, raw = call("GET", opath(key), base=base)
+                     ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 55, in call
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+         ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 187, in urlopen
+    return opener.open(url, data, timeout)
+           ~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 487, in open
+    response = self._open(req, data)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 504, in _open
+    result = self._call_chain(self.handle_open, protocol, protocol +
+                              '_open', req)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 464, in _call_chain
+    result = func(*args)
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1362, in http_open
+    return self.do_open(http.client.HTTPConnection, req)
+           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\prova\AppData\Local\Programs\Python\Python314\Lib\urllib\request.py", line 1336, in do_open
+    raise URLError(err)
+urllib.error.URLError: <urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión>
+
+======================================================================
+FAIL: test_3_node_crash_rereplication_and_return (__main__.E2ETest.test_3_node_crash_rereplication_and_return)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 163, in test_3_node_crash_rereplication_and_return
+    cli("kill", victim)
+    ~~~^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 76, in cli
+    assert proc.returncode == 0, f"boveda {' '.join(args)} falló:\n{proc.stdout}\n{proc.stderr}"
+           ^^^^^^^^^^^^^^^^^^^^
+AssertionError: boveda kill node1 falló:
+
+· http://localhost:9001 no responde → sigo con http://localhost:9002
+✘ HTTP 400: Docker: cannot kill container: e2c1e5bb9f74: container e2c1e5bb9f74aea5ea930b78b015a89ebb965b77d35f71c1593e5ec5ad3c2c9e is not running
+{
+  "docker_status": 409
+}
+
+
+======================================================================
+FAIL: test_4_partition_both_sides_write_then_last_writer_wins (__main__.E2ETest.test_4_partition_both_sides_write_then_last_writer_wins)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 189, in test_4_partition_both_sides_write_then_last_writer_wins
+    wait(split, 30, "cada lado vea al otro caído")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 93, in wait
+    raise AssertionError(f"tiempo agotado esperando a que {what} ({last})")
+AssertionError: tiempo agotado esperando a que cada lado vea al otro caído (<urlopen error [WinError 10061] No se puede establecer una conexión ya que el equipo de destino denegó expresamente dicha conexión>)
+
+======================================================================
+FAIL: test_6_add_and_drain_a_node_with_docker (__main__.E2ETest.test_6_add_and_drain_a_node_with_docker)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 217, in test_6_add_and_drain_a_node_with_docker
+    wait(lambda: len([n for n in nodes() if n["health"] == "HEALTHY"]) == before + 1, 90, "se una el nodo")
+    ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "D:\Mrs Projects\Distributed-object-storage\tests\e2e_test.py", line 93, in wait
+    raise AssertionError(f"tiempo agotado esperando a que {what} ({last})")
+AssertionError: tiempo agotado esperando a que se una el nodo (None)
+
+----------------------------------------------------------------------
+Ran 7 tests in 147.926s
+
+FAILED (failures=3, errors=1)
+Bóveda e2e contra http://localhost:9001 (bucket e2e-6b357f9c)
+E2E_EXIT_CODE=1
+
+COMMAND: python scripts/boveda.py down
+CLEANUP_EXIT_CODE=0

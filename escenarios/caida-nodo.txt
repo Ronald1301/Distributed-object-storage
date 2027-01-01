@@ -1,30 +1,31 @@
-# Disponibilidad y reparación de UN fichero tuyo cuando se cae un nodo.
+# Disponibilidad y re-replicación de UN fichero tuyo cuando se cae un nodo que lo guarda.
 #
-# Uso:   python3 scripts/p16.py run escenarios/caida-nodo.txt RUTA/AL/FICHERO
-# Recomendado arrancar con tiempos cortos:
-#   REPAIR_DELAY_SECONDS=10 RECONCILE_INTERVAL_SECONDS=3 docker compose up -d --wait
+# Uso:   ./boveda run escenarios/caida-nodo.txt RUTA/AL/FICHERO NODO
+#        (NODO = uno de los que guardan la copia; míralo con "where" en el primer paso)
+# Antes: REPAIR_DELAY_SECONDS=10 REPAIR_INTERVAL_SECONDS=3 ./boveda up --nodes 4
 
 echo Subir el fichero y ver dónde quedan sus copias
-put $1 caida/$NAME
-locate caida/$NAME
+-b caida put $1 $NAME
+-b caida where $NAME
+pause
 
-echo Se cae storage2
-!docker compose stop storage2
-verify $1 caida/$NAME
-wait storage2 DOWN
+echo Se cae $2 (kill = corte de luz)
+kill $2
+-b caida verify $1 $NAME
+wait $2 DOWN --timeout 30
 
-echo Con un nodo caído se puede seguir escribiendo (2 nodos vivos)
-put $1 caida/copia-$NAME
-status
+echo Con el nodo caído se puede seguir escribiendo
+-b caida put $1 copia-$NAME
+-b caida where copia-$NAME
 
-echo Pasado REPAIR_DELAY las copias perdidas se re-crean en los nodos vivos
-wait repaired --timeout 300
+echo Pasado REPAIR_DELAY se re-crean las copias que tenía $2
+wait converged --timeout 180
+-b caida where $NAME
 events 8
 
-echo Vuelve storage2: reconciliación
-!docker compose start storage2
-wait storage2 HEALTHY
-wait converged
-status
-verify $1 caida/$NAME
-verify $1 caida/copia-$NAME
+echo Vuelve $2: se pone al día y el sistema vuelve a su ubicación ideal
+start $2
+wait $2 HEALTHY --timeout 60
+wait converged --timeout 120
+-b caida verify $1 $NAME
+-b caida verify $1 copia-$NAME

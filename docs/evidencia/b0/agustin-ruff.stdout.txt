@@ -1,0 +1,67 @@
+UP017 [*] Use `datetime.UTC` alias
+   --> node\app\blob_store.py:105:51
+    |
+103 |                         "sha256": actual,
+104 |                         "size": size,
+105 |                         "stored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    |                                                   ^^^^^^^^^^^^
+106 |                     },
+107 |                     fh,
+    |
+help: Convert to `datetime.UTC` alias
+    |
+22  | from collections.abc import AsyncIterator, Iterator
+    - from datetime import datetime, timezone
+23  + from datetime import datetime, timezone, UTC
+24  | from pathlib import Path
+--------------------------------------------------------------------------------
+104 |                         "size": size,
+    -                         "stored_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+105 +                         "stored_at": datetime.now(UTC).isoformat(timespec="seconds"),
+106 |                     },
+    |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> node\app\coordinator.py:48:25
+   |
+47 | def now_iso() -> str:
+48 |     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+   |                         ^^^^^^^^^^^^
+help: Convert to `datetime.UTC` alias
+   |
+31 | from dataclasses import dataclass, field
+   - from datetime import datetime, timezone
+32 + from datetime import datetime, timezone, UTC
+33 | from typing import TYPE_CHECKING
+--------------------------------------------------------------------------------
+47 | def now_iso() -> str:
+   -     return datetime.now(timezone.utc).isoformat(timespec="milliseconds")
+48 +     return datetime.now(UTC).isoformat(timespec="milliseconds")
+49 |
+   |
+
+UP017 [*] Use `datetime.UTC` alias
+  --> node\app\live.py:33:36
+   |
+31 |         self._seq += 1
+32 |         item = {"seq": self._seq, "node": self.node_id,
+33 |                 "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+   |                                    ^^^^^^^^^^^^
+34 |                 "kind": kind, **data}
+35 |         self._items.append(item)
+   |
+help: Convert to `datetime.UTC` alias
+   |
+12 | from collections import deque
+   - from datetime import datetime, timezone
+13 + from datetime import datetime, timezone, UTC
+14 | from typing import Any
+--------------------------------------------------------------------------------
+32 |         item = {"seq": self._seq, "node": self.node_id,
+   -                 "ts": datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+33 +                 "ts": datetime.now(UTC).isoformat(timespec="milliseconds"),
+34 |                 "kind": kind, **data}
+   |
+
+Found 3 errors.
+[*] 3 fixable with `--fix`.

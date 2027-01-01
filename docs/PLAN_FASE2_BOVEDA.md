@@ -1,6 +1,6 @@
 # Plan de Fase 2 — Bóveda
 
-**Corte del estado de GitHub:** 15 de diciembre de 2026
+**Corte del estado de GitHub:** 30 de diciembre de 2026
 
 **Objetivo:** revisar, validar y preparar Bóveda como versión nativa final, conservando las versiones anteriores como referencias comparativas.
 
@@ -8,59 +8,75 @@
 
 | Rama | Función | Estado / acción |
 |---|---|---|
-| `main` | Rama estable | Protegida; contiene Ray y el adaptador opcional de UI, PR #66. |
+| `main` | Rama estable y destino del enlace público ya entregado | Protegida; PR #67 fusionado el 29-dic. El enlace enviado para la Fase 1 apunta a `main` y debe conservarse. |
 | `native-v1` | Línea base FastAPI/PostgreSQL | Protegida; mantener congelada para comparación. |
-| `ray-prototype` | Referencia de la Fase 1 con Ray | Hoy no está protegida; solicitar protección para preservarla como referencia. |
-| `feat/native-v2-boveda` | Desarrollo de Bóveda | Un commit de Agustín, sin PR; conservar como trabajo de Fase 2. |
+| `ray-prototype` | Referencia de la Fase 1 | Protegida; mantenerla como referencia. |
+| `native-v2` | Rama temporal anterior | Creada desde `main` y protegida el 29-dic. Se retirará después de integrar Bóveda en `main`; no se borrará antes. |
+| `feat/native-v2-boveda` | Fuente de Bóveda | Actualizada al commit `bd7a01d` de Agustín. Su contenido ya está integrado localmente en `merge/boveda-to-main`, rama preparada para proponer el PR a `main`. |
+| `merge/boveda-to-main` | Integración propuesta | Publicada en GitHub; combina `main`, el árbol completo de Bóveda y la evidencia B0. El PR aún no está abierto; `main` remoto no ha cambiado. |
 
-Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. Durante la revisión de este plan también existe la rama temporal `docs/plan-fase2-boveda`; se elimina al integrar el PR #67.
+Las ramas históricas enumeradas más adelante ya fueron borradas de GitHub. La rama temporal `docs/plan-fase2-boveda` quedó integrada por el PR #67 y no se elimina automáticamente.
 
 ## Paso 1 completado: criterios de aceptación propuestos
 
 Para poder avanzar sin bloquear el trabajo, dejo estas decisiones de trabajo documentadas. Son revisables por Ronald y Agustín antes del PR de Bóveda.
 
 1. **Versión objetivo:** Bóveda será la implementación de Fase 2. `native-v1` y `ray-prototype` quedan como referencias; no se reemplazan ni se borran.
-2. **Integración:** crear `native-v2` desde `main` y dirigir allí el PR de `feat/native-v2-boveda`. La creación de ramas de versión corresponde a una persona, según `AGENTS.md`.
+2. **Integración (decisión del 30-dic):** llevar Bóveda directamente a `main` desde `merge/boveda-to-main`, mediante PR. Conservar el árbol de Bóveda al resolver conflictos. Retirar `native-v2` sólo después de que el PR llegue a `main`.
 3. **Dos fallos:** la demostración de disponibilidad de lectura y escritura usará `REPLICATION_FACTOR=5`, `WRITE_QUORUM=3`, `READ_QUORUM=3` y siete nodos. Durante dos fallos simultáneos se deben poder hacer GET y PUT, verificar checksums y comprobar la recuperación/convergencia posterior. La matriz incluirá dos nodos detenidos y un nodo más un proceso, si son fallos distintos en el entorno de defensa.
 4. **Prueba de dos fallos:** el test de clúster virtual existente es cobertura automatizada, pero no sustituye una ejecución e2e con procesos/nodos reales y evidencia guardada. `escenarios/sin-spof.txt` debe ampliarse o acompañarse con un guion de dos caídas simultáneas.
 5. **Lenguaje:** mantener Python en esta iteración porque Bóveda ya está implementada en Python; documentar la justificación técnica y contrastarla con el criterio del curso antes de presentar el diseño como final. No iniciar una reescritura a Go sin decisión del equipo.
 6. **Rama Ray protegida:** protección aplicada en GitHub el 15 de diciembre de 2026 con la cuenta propietaria `Ronald1301`: PR obligatorio, una aprobación, descartar aprobaciones obsoletas, aplicar reglas a administradores y bloquear force-push y borrado.
 
+## B0 completado — ramas y enlace de entrega (29 de diciembre de 2026)
+
+- El enlace público enviado para la Fase 1 apunta a la rama por defecto `main`. Se conserva ese enlace; no se cambia la rama por defecto como parte de B0.
+- En B0 se creó `native-v2` como rama temporal desde `main`. La decisión posterior de Ronald del 30-dic cambia el destino: integrar Bóveda directamente en `main` mediante PR, conservando el enlace público de entrega.
+- El PR #67 se fusionó como merge commit en `main` (`266533f`). No tenía aprobaciones registradas; se hizo el merge con autorización de Ronald y se restauró inmediatamente la aplicación de reglas a administradores.
+- `native-v2` se creó y publicó desde ese commit. Tiene PR obligatorio, una aprobación de CODEOWNER, reglas aplicadas a administradores y force-push/borrado bloqueados.
+- Agustín actualizó después `feat/native-v2-boveda` con `bd7a01d`: añadió administración de nodos como procesos locales, integró esa administración con la API y la UI, añadió ejemplos ejecutables a la interfaz, documentó el modo local y añadió tests para el ciclo de vida de esos procesos. El commit anterior (`d58ea0f`) es el reemplazo amplio por Bóveda.
+- El `native-v2` remoto todavía contiene los artefactos históricos de Ray. El árbol integrado de Bóveda elimina esos archivos del código final. La rama `merge/boveda-to-main` contiene la integración local; hasta que el PR sea revisado y fusionado, `main` y `native-v2` remotos no cambian.
+
 ## Plan de ejecución y dependencias
 
 | Orden | Trabajo | Depende de | Criterio de salida |
 |---:|---|---|---|
-| 1 | Crear `native-v2` desde `main` (acción humana) y confirmar base del PR | Paso 1 | `native-v2` existe y el cambio Bóveda se propondrá hacia esa rama. |
+| 1 | Crear `native-v2` desde `main` y confirmar base del PR | Paso 1 | **Completado el 29-dic**; `native-v2` apunta al merge del PR #67. |
 | 2 | Instalar `node/requirements.txt`; ejecutar unittest, lint aplicable y e2e; corregir fallos | 1 | Comandos y resultados reproducibles; los errores de dependencias se resuelven instalando el entorno documentado. |
 | 3 | Ejecutar campaña de dos fallos con N=5/W=3/R=3 en siete nodos; guardar resultados y checksums | 2 | Lecturas/escrituras durante los fallos y convergencia posterior comprobadas en clúster real. |
 | 4 | Añadir guion repetible para fallos simultáneos y aclarar el escenario de caída secuencial existente | 3 | Una persona puede repetir la demo desde cero con comandos exactos. |
 | 5 | Escribir informe técnico específico de Bóveda: garantías, responsabilidades antes cubiertas por Ray, ficha de componentes, flujo extremo a extremo y recuperación ante dos fallos | 2–4 | El informe describe Bóveda; no presenta `docs/INFORME_TECNICO.md` de `native-v1` como informe actual. |
-| 6 | Actualizar README, guía de demo, `AGENTS.md` y estado de ramas; corregir el texto obsoleto del PR #66 | 1–5 | Los documentos indican que el PR #66 ya está integrado y distinguen las cuatro ramas conservadas. |
+| 6 | Actualizar README, guía de demo, `AGENTS.md` y estado de ramas | 1–5 | Los documentos indican que Bóveda se propone directamente a `main` y conservan el enlace público. |
 | 7 | Auditar y reescribir/cerrar los issues abiertos que ya no correspondan | 2–6 | Cada issue tiene alcance vigente para Bóveda o una razón registrada para cerrarlo. |
-| 8 | Abrir PR de Bóveda hacia `native-v2`, pedir revisión cruzada y no fusionar hasta aprobación | 1–7 | PR con plantilla completa, pruebas/evidencia y una aprobación del otro integrante. |
+| 8 | Abrir PR desde `merge/boveda-to-main` hacia `main`, pedir revisión cruzada y esperar aprobación | 1–7 | PR con plantilla completa, limitaciones de pruebas declaradas y una aprobación del otro integrante. |
 | 9 | Ensayar defensa, vídeo de respaldo y revisión cruzada de módulos | 3–8 | Ambos integrantes pueden explicar decisiones, límites, fallos y resultados medidos. |
 
-## Avance de validación — 17 de diciembre de 2026
+## Validación y evidencia de B0 — 29 de diciembre de 2026
 
-La rama `feat/native-v2-boveda` se revisó sin modificar su código. Se instaló `node/requirements.txt` en un entorno virtual local ignorado por Git y se ejecutó la suite indicada para Bóveda:
+La evidencia cruda de B0 está en [`docs/evidencia/b0/`](evidencia/b0/): respuestas de GitHub para el PR y la protección, salida de unittest, salida completa de Ruff y códigos de salida.
 
-```powershell
-Push-Location node
-..\.venv\Scripts\python.exe -m unittest discover -s tests -t .
-Pop-Location
-```
+- Los tests de ubicación y reconciliación disponibles en el `main` usado como base de `native-v2` se ejecutaron con `python -m unittest tests.test_placement tests.test_reconciler` desde `gateway/`; la salida está en `unittest-gateway.stderr.txt` y `unittest-gateway.exit-code.txt`.
+- Ruff se ejecutó sobre `gateway storage-node scripts tests`; el resultado completo está en `ruff-main.stdout.txt` y su código de salida en `ruff-main.exit-code.txt`. Esta base reporta hallazgos preexistentes y B0 no modifica código para corregirlos.
+- La carpeta `node/` visible localmente no está versionada en `native-v2`; no se ejecutó allí la suite de Bóveda. La campaña de Bóveda en Linux y su e2e quedan **NO EJECUTADO** hasta que se prepare la rama con el código correspondiente y un entorno Linux/Docker disponible.
+- El resumen de una ejecución anterior en Windows, del 17-dic, no tiene salida cruda archivada. Por esa razón se retira como evidencia de aceptación y se debe repetir en Linux; sus cifras y diagnósticos anteriores no se usan como resultados verificados en este plan.
+- `native-v2`, creada desde `main`, aún contiene artefactos versionados de la etapa Ray: `ray_proto/`, `requirements-ray-ui.txt`, `gateway/app/ray_main.py` y referencias en `gateway/app/ray_backend.py`. No se instaló ni ejecutó ese software en B0. Hay que retirar/desacoplar esos restos durante B1–B6 antes de considerar nativa la rama.
 
-Resultado: **91 pruebas, 87 correctas y 4 fallidas** (527 segundos). Los fallos observados fueron:
+## Estado de la rama de Agustín — 30 de diciembre de 2026
 
-- `tests.test_cli.ScenarioTest.test_echo_sleep_and_shell` y `test_optional_and_expected_failures`: los guiones de escenario interpretan `!true` usando una expectativa/comando que no coincide con el comportamiento observado en Windows.
-- `tests.test_cluster_membership.MembershipTest.test_scale_out_rebalances_to_new_nodes`: la convergencia tras ampliar de tres a siete nodos no se alcanzó; el informe mostró 32 objetos subreplicados y los nodos nuevos inalcanzables desde `n1`.
-- `tests.test_cluster_membership.TenNodesTest.test_ten_nodes_many_objects_two_crashes_and_recovery`: una lectura tras dos caídas devolvió “Sin quórum de lectura” en vez del contenido esperado.
-
-Lint con `ruff check node`: **3 errores UP017** por uso de `datetime.timezone.utc` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se corrigieron porque esta validación se hizo sobre la rama de trabajo de Agustín; deben arreglarse mediante una rama y PR acordados.
-
-La prueba e2e de `tests/e2e_test.py` no se ejecutó: necesita un clúster Bóveda vivo, y Docker Desktop no estaba iniciado (no se pudo conectar al motor Linux). El README y el script describen también un modo local, que queda pendiente de preparar y ejecutar una vez corregidos/entendidos los fallos unitarios. El paso 2 sigue **bloqueado**, no aprobado.
-
-La creación de la rama de versión `native-v2` desde `main` sigue siendo una acción humana indicada por `AGENTS.md`; no se creó ni se cambió ninguna rama de versión.
+- `git fetch --all` encontró `bd7a01d` y la referencia local `feat/native-v2-boveda` se adelantó de forma fast-forward a ese commit. Las ramas remotas activas quedan descargadas; las ramas locales que ya no tienen rama remota se conservaron.
+- La rama contiene el sistema Bóveda bajo `node/` y elimina `gateway/`, `storage-node/`, `ray_proto/` y `requirements-ray-ui.txt`. No añadió dependencias a `node/requirements.txt` en el último commit.
+- No había PR abierto para Bóveda. La rama publicada `merge/boveda-to-main` parte de `main`, conserva el árbol de `feat/native-v2-boveda` y añade la evidencia B0. El PR preparado debe apuntar a `main` y requiere revisión antes del merge.
+- En Windows, la suite completa del commit `bd7a01d` ejecutó 95 tests y terminó con 3 fallos. La salida cruda está en `agustin-unittest.stderr.txt` y `agustin-unittest.exit-code.txt`:
+  - Dos fallos de CLI (`test_echo_sleep_and_shell`, `test_optional_and_expected_failures`) dependen de `true`/`false` como comandos del shell Unix; en esta ejecución de Windows `!true` falló. Queda decidir si se corrige portabilidad o se documenta tras ejecutar en Linux.
+  - `test_ten_nodes_many_objects_two_crashes_and_recovery` falló en la convergencia después de reiniciar las dos víctimas. El informe de `n1` marcó los demás nodos como `DOWN` y dejó 31 objetos subreplicados. La causa raíz no está aislada; este escenario no se da por aprobado.
+- La salida también contiene avisos de `PermissionError` durante limpieza final de algunos temporales de Windows. No aparecen como errores de unittest en el resumen, pero deben revisarse en una ejecución Linux antes de clasificar el resultado como limpio.
+- `ruff check node` encontró 3 `UP017` en `node/app/blob_store.py`, `node/app/coordinator.py` y `node/app/live.py`. No se cambiaron tests ni código para ocultar esos resultados.
+- E2E en Docker Desktop (Windows), tras corregir la coordinación de acciones `stop`/`kill`/`restart`: build de la imagen y arranque de 4 nodos correctos; 7 tests en 58.387 s, `OK`. Salida cruda y limpieza en `docker-e2e-fix-2026-12-30.txt`.
+- Causa del fallo anterior: cuando la CLI elegía como coordinador al mismo nodo que iba a matar, el primer POST lo detenía antes de devolver la respuesta y la CLI lo repetía desde otro nodo; Docker contestaba 409 porque el contenedor ya estaba parado. `scripts/boveda.py` ahora selecciona otro nodo HEALTHY como coordinador para esas acciones; con `--via` explícito hacia el nodo objetivo, devuelve un error descriptivo antes de enviar la acción.
+- Suite unitaria en la imagen del proyecto (Linux/Python 3.13, workspace montado desde Windows): ejecutó 95 tests en 1933.124 s y terminó con 20 fallos y 4 errores. Evidencia completa en `unittest-docker-2026-12-30.txt`. Los fallos de clúster virtual reportan `n2`–`n5` como DOWN desde `n1` y quórum/convergencia insuficientes; la causa raíz de ese grupo no está aislada. Los 4 errores de `test_local_admin` se explican en la salida como `FileNotFoundError: ps`: la imagen `python:3.13-slim` no trae ese comando. No se añadió una dependencia de sistema ni se modificaron/debilitaron tests. Esta ejecución fue antes del ajuste semánticamente equivalente de `datetime.UTC`.
+- `uvx --from ruff ruff check node scripts tests`: **All checks passed!**; se corrigieron los tres `UP017` preexistentes usando `datetime.UTC`. La ejecución y salida están en `ruff-boveda-final-2026-12-30.txt`.
+- El clúster y sus volúmenes de prueba se apagaron y eliminaron. El e2e queda aprobado en esta ejecución; la suite unitaria sigue pendiente por sus fallos registrados.
+- GitHub no muestra PRs abiertos. Los issues abiertos siguen pendientes de auditoría; su listado y la salida de consulta están en `github-open-issues.json`.
 
 ## Issues abiertos en GitHub
 
@@ -111,7 +127,7 @@ Se borraron de GitHub el 15 de diciembre de 2026 después de confirmar sus PRs c
 - `feat/65-ray-ui-adapter` (#66)
 - `feature/p16-metadata-actor-wal-recovery` (#43 y #51)
 
-Al terminar este plan y fusionar el PR #67 deben quedar `main`, `native-v1`, `ray-prototype` y `feat/native-v2-boveda` como las cuatro ramas remotas acordadas. Mientras el PR #67 esté abierto, su rama temporal permanece.
+Después de fusionar el PR #67, la lista de ramas acordadas cambió por la decisión de integrar Bóveda directamente en `main`. Una vez fusionado el PR de `merge/boveda-to-main`, retirar `native-v2`; conservar `main`, `native-v1`, `ray-prototype` y la rama fuente de Bóveda sólo mientras siga siendo necesaria para el equipo.
 
 ## Protección de `ray-prototype` — aplicada
 
@@ -125,7 +141,7 @@ GitHub confirmó estas reglas:
 
 ## Estado de PR y issues relacionados
 
-- PR #67 contiene este plan y está abierto para revisión.
+- PR #67, que contiene este plan, está fusionado en `main`.
 - PR #66 está fusionado en `main`; README y documentos de estado aún conservan frases que dicen que está pendiente.
 - Los issues #30–#38 y #45–#48 están cerrados; issue #65 también está cerrado por el PR #66.
 - Issues #3–#25 (excepto #6) siguen abiertos según GitHub y están enumerados arriba.
