@@ -472,12 +472,22 @@ REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR
 | Diagnóstico aislado de quórum (30-dic) | 1 test falló con «Sin quórum de lectura» | `docs/evidencia/b0/unittest-quorum-isolated-2026-12-30.txt` |
 | Reintento unitario con Python 3.14 en Windows (1-ene) | **47 tests descubiertos; 2 fallos de escenarios que invocan comandos Unix y 6 errores de importación por `httpx` ausente**. No representa una ejecución completa | `docs/evidencia/unittest-main-2027-01-01-reintento.txt` |
 | Ruff local (1-ene) | **No ejecutado:** Ruff no está instalado en el Python local; no se instaló una dependencia | `docs/evidencia/ruff-main-2027-01-01.txt` |
+| Suite unitaria Windows con `.venv`, tras hacer portables los comandos de shell de los tests (1-ene) | **95 tests, OK**; 415.164 s | `docs/evidencia/post-entrega-2027-01-01/unittest-final.txt` |
+| Tests de CLI dentro del contenedor Linux (1-ene) | **12 tests, OK**; 0.735 s | `docs/evidencia/post-entrega-2027-01-01/test-cli-linux-container.txt` |
+| Ruff Windows con `.venv`, después de limpiar los temporales del primer intento (1-ene) | **All checks passed** | `docs/evidencia/post-entrega-2027-01-01/ruff-final.txt` |
+| e2e real con Docker Desktop (4 nodos, 1-ene) | **7 tests, OK**; 55.019 s | `docs/evidencia/post-entrega-2027-01-01/e2e.txt` |
+| Smoke test de UI y salud (Docker Desktop, 1-ene) | `/ui` HTTP 200; `/health` devolvió `status=ok`, `members=3` | `docs/evidencia/post-entrega-2027-01-01/ui-smoke.txt` |
 | Dos nodos caídos y restaurados con disco intacto (Docker Desktop, N=5/W=3/R=3, 7 nodos) | **31/31 acciones correctas**; durante la caída hubo GET y PUT; tras volver, 7 objetos convergidos con 5 copias | `docs/evidencia/dos-fallos-2027-01-01.txt` |
 | Un nodo caído temporalmente y otro retirado con disco borrado (Docker Desktop, N=5/W=3/R=3, 7 nodos) | **21/21 acciones correctas**; GET y PUT durante el fallo; tras recuperar el temporal, 11 objetos convergidos con 5 copias | `docs/evidencia/dos-fallos-permanente-2027-01-01.txt` |
 
 La tabla conserva las ejecuciones registradas en las rutas de evidencia indicadas; no
 incorpora resultados de PRs posteriores que no están en este commit. Los escenarios de dos
 fallos se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
+La primera repetición en Windows encontró que los tests de la CLI invocaban `true` y `false`, comandos
+de Unix que no existen en `cmd.exe`. El test conservaba su intención (éxito/fallo de una orden de
+shell); se cambió a ejecutar `sys.executable -c` con argumentos citados por `subprocess.list2cmdline`,
+y luego la suite completa pasó. Los escenarios se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
+`kill` se ejecutan secuencialmente, no en paralelo. En ambos, `check` mostró menos copias mientras
 los nodos estaban fuera; después de recuperar el nodo temporal y esperar la convergencia, todos los
 objetos comprobados tenían las cinco copias requeridas. La salida completa se conserva en las rutas
 de evidencia indicadas.
@@ -489,7 +499,8 @@ de evidencia indicadas.
 - **Dos fallos:** probados con los dos escenarios guardados en `docs/evidencia/`; los `kill` se
   ejecutan consecutivamente y el caso permanente borra el disco de `node4`.
 - **Pruebas históricas:** las salidas fallidas del 30-dic se conservan como evidencia histórica;
-  la suite final del 31-dic pasó los 95 tests.
+  la suite final de 95 tests pasó en Linux/Docker (31-dic) y en Windows/.venv tras corregir la
+  portabilidad de las órdenes de shell de los tests (1-ene).
 - **Valores por defecto:** `docker-compose.yml` arranca con N=3/W=2/R=2; la tolerancia a dos fallos
   exige pasar `REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3` y al menos 7 nodos.
 - **LWW:** pierde una de dos escrituras concurrentes a la misma clave; no hay versiones hermanas.
