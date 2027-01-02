@@ -102,7 +102,9 @@ Lo que hace el nodo que recibe el PUT (cualquiera):
 4. Si quedan menos de W destinos con todos los bloques, aborta: **503 y no se publica nada**.
    La versión anterior sigue intacta y los bloques sueltos los recoge la GC como huérfanos.
 5. Envía el registro a los destinos. Cada uno lo fusiona por sello (LWW) en SQLite con `fsync`.
-6. Con **W** confirmaciones responde 201 (o 200 si sustituía a otra versión).
+6. Con **W** confirmaciones responde 201 (o 200 si sustituía a otra versión). Con menos de W
+   responde 503 con **resultado incierto**: algunos nodos pueden haber aplicado ya el registro
+   nuevo, y esa versión puede acabar ganando por LWW.
 
 > **Reconocimiento durable:** un 2xx significa que el objeto completo (bloques verificados) y
 > su registro están en almacenamiento estable en al menos W nodos distintos. Con W=2, perder
@@ -110,15 +112,20 @@ Lo que hace el nodo que recibe el PUT (cualquiera):
 
 ## 5. Lectura
 
-1. Pide el registro a los R primeros dueños (deseados ∪ responsables, en orden de salud). Si
-   alguno falla, pregunta a los demás.
+1. Pide el registro en paralelo a los N primeros candidatos vivos, en orden de preferencia, y
+   exige al menos R respuestas. Si no llega a R, pregunta a los siguientes.
 2. Gana el sello mayor. Las réplicas atrasadas se corrigen en segundo plano (**read-repair**).
 3. Lee cada bloque de la primera copia disponible y comprueba su SHA-256 **antes** de enviar
-   nada al cliente. Una copia corrupta se descarta: se prueba la siguiente, se avisa al nodo
+   ese bloque al cliente. Una copia corrupta se descarta: se prueba la siguiente, se avisa al nodo
    que la tenía, que la retira y la repone, y se registra el evento. El cliente nunca recibe
-   bytes corruptos ni un 5xx por una sola réplica mala.
-4. Responde 404 si el registro ganador es una lápida o no existe. Sólo responde 503 si no
-   encontró el objeto **y** contestaron menos de R dueños, porque no puede asegurar que no exista.
+   bytes corruptos ni un 5xx por una sola réplica mala. El primer bloque se verifica antes de
+   empezar la respuesta y los demás conforme se envían: si de un bloque posterior no queda
+   ninguna copia válida accesible, la respuesta se corta a medias.
+4. Responde 404 si el registro ganador es una lápida o no existe. Responde 503 en tres casos:
+   - contestan menos de R nodos;
+   - nadie tiene el registro y, entre los que contestaron, hay menos de R dueños (deseados ∪
+     responsables), porque no puede asegurar que el objeto no exista;
+   - el registro existe, pero no hay ninguna copia válida accesible de su primer bloque.
 
 Las cabeceras de respuesta muestran qué pasó: `X-Coordinator`, `X-Served-By`,
 `X-Read-Attempts`, `X-Object-Version`…
@@ -260,7 +267,8 @@ elección de líder, ni descubrimiento, ni colas, ni bases de datos replicadas, 
 | Pérdida de mensajes | Sí (reintento y otra copia) | Sí | La anti-entropía completa lo que faltó |
 | Partición | Sí en cada lado | Sí en cada lado con ≥ W nodos | LWW al curar |
 | Copia corrupta | Sí (se salta) | — | Scrub o lectura la reponen |
-| Caída a mitad de un PUT | Versión anterior | 503, nada publicado | GC de huérfanos |
+| Sin W al guardar los bloques de un PUT | Versión anterior | 503, nada publicado | GC de huérfanos |
+| Sin W al publicar los metadatos de un PUT | Versión anterior o nueva | 503, resultado incierto | LWW: si algún nodo aplicó el registro, puede ganar la versión nueva |
 
 Con `REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3` se toleran 2 caídas manteniendo el
 quórum estricto. Hay un test con 7 nodos que lo comprueba.

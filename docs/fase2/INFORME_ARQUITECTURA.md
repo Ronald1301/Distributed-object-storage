@@ -330,10 +330,10 @@ N=5, W=3, R=3 en un clúster de 7 nodos sanos, y después `GET bucket/foto` envi
 |---|---|---|
 | 1 | cliente → `node6` | `GET /buckets/bucket/objects/foto`; `node6` coordina |
 | 2 | `node6` | Calcula `object_id` y los candidatos vivos en orden HRW |
-| 3 | `node6` → R primeros | Pide el registro; si alguno falla, pregunta a los siguientes. Gana el sello mayor |
+| 3 | `node6` → N primeros vivos | Pide el registro en paralelo a los N=5 primeros candidatos y exige al menos R=3 respuestas; si no llega a R, pregunta a los siguientes. Gana el sello mayor |
 | 4 | `node6` | Si el registro ganador es una lápida o no existe: 404. Si respondieron menos de R nodos: 503 |
 | 5 | `node6` | Si alguna réplica respondió con un sello menor, lanza **read-repair** en segundo plano |
-| 6 | `node6` → copias | Lee cada bloque de la primera copia disponible y **verifica su SHA-256 antes de enviar nada**. Una copia corrupta se salta, se avisa al nodo que la tenía, que la retira y la repone |
+| 6 | `node6` → copias | Lee cada bloque de la primera copia disponible y **verifica su SHA-256 antes de enviar ese bloque**. Una copia corrupta se salta, se avisa al nodo que la tenía, que la retira y la repone. El primer bloque se verifica antes de empezar la respuesta; los demás, conforme se envían. Si de un bloque posterior no queda ninguna copia válida accesible, la respuesta se corta cuando el cliente ya recibió los anteriores |
 | 7 | `node6` → cliente | Responde con los bytes y cabeceras `X-Coordinator`, `X-Served-By`, `X-Read-Attempts`, `X-Object-Version` |
 
 ---
@@ -471,7 +471,7 @@ REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR
 | Diagnóstico aislado de reparación (30-dic) | 4 tests, OK | `docs/evidencia/b0/unittest-local-admin-2026-12-30.txt` |
 | Diagnóstico aislado de quórum (30-dic) | 1 test falló con «Sin quórum de lectura» | `docs/evidencia/b0/unittest-quorum-isolated-2026-12-30.txt` |
 | Reintento unitario con Python 3.14 en Windows (1-ene) | **47 tests descubiertos; 2 fallos de escenarios que invocan comandos Unix y 6 errores de importación por `httpx` ausente**. No representa una ejecución completa | `docs/evidencia/unittest-main-2027-01-01-reintento.txt` |
-| Ruff local (1-ene) | **No ejecutado:** Ruff no está instalado en el Python local; no se instaló una dependencia | `docs/evidencia/ruff-main-2027-01-01.txt` |
+| Ruff local (1-ene) | **No ejecutado:** Ruff no está instalado en el Python local; no se instaló una dependencia | `docs/evidencia/ruff-main-2027-01-01-reintento.txt` |
 | Suite unitaria Windows con `.venv`, tras hacer portables los comandos de shell de los tests (1-ene) | **95 tests, OK**; 415.164 s | `docs/evidencia/post-entrega-2027-01-01/unittest-final.txt` |
 | Tests de CLI dentro del contenedor Linux (1-ene) | **12 tests, OK**; 0.735 s | `docs/evidencia/post-entrega-2027-01-01/test-cli-linux-container.txt` |
 | Ruff Windows con `.venv`, después de limpiar los temporales del primer intento (1-ene) | **All checks passed** | `docs/evidencia/post-entrega-2027-01-01/ruff-final.txt` |
@@ -481,12 +481,14 @@ REPLICATION_FACTOR=5 WRITE_QUORUM=3 READ_QUORUM=3 REPAIR_DELAY_SECONDS=10 REPAIR
 | Un nodo caído temporalmente y otro retirado con disco borrado (Docker Desktop, N=5/W=3/R=3, 7 nodos) | **21/21 acciones correctas**; GET y PUT durante el fallo; tras recuperar el temporal, 11 objetos convergidos con 5 copias | `docs/evidencia/dos-fallos-permanente-2027-01-01.txt` |
 
 La tabla conserva las ejecuciones registradas en las rutas de evidencia indicadas; no
-incorpora resultados de PRs posteriores que no están en este commit. Los escenarios de dos
-fallos se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
+incorpora resultados de PRs posteriores que no están en este commit.
+
 La primera repetición en Windows encontró que los tests de la CLI invocaban `true` y `false`, comandos
 de Unix que no existen en `cmd.exe`. El test conservaba su intención (éxito/fallo de una orden de
 shell); se cambió a ejecutar `sys.executable -c` con argumentos citados por `subprocess.list2cmdline`,
-y luego la suite completa pasó. Los escenarios se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
+y luego la suite completa pasó.
+
+Los escenarios de dos fallos se ejecutaron en Windows usando Docker Desktop con contenedores Linux. Las acciones
 `kill` se ejecutan secuencialmente, no en paralelo. En ambos, `check` mostró menos copias mientras
 los nodos estaban fuera; después de recuperar el nodo temporal y esperar la convergencia, todos los
 objetos comprobados tenían las cinco copias requeridas. La salida completa se conserva en las rutas
@@ -519,8 +521,7 @@ usa **Python** (FastAPI, uvicorn, httpx, asyncio) bajo la hipótesis de que el s
 **E/S de red y de disco**: el trabajo de cada nodo es mover bloques por HTTP, escribir ficheros con
 `fsync`, consultar SQLite y calcular SHA-256 (que `hashlib` ejecuta en código nativo). La
 concurrencia es de E/S y `asyncio` la cubre. A cambio se pierde rendimiento de CPU, tipado estático
-y facilidad de despliegue frente a Go; el efecto sobre este proyecto no se ha medido [pendiente de
-medir, issue #13]. La elección **no oculta ningún mecanismo distribuido**: FastAPI solo enruta y
+y facilidad de despliegue frente a Go; el efecto sobre este proyecto no se ha medido. La elección **no oculta ningún mecanismo distribuido**: FastAPI solo enruta y
 valida peticiones; quórums, HRW, HLC, gossip, detección de fallos y reparación están en el código
 del proyecto (tabla del apartado 0 y `diseno.md` §13).
 
